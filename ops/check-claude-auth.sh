@@ -29,12 +29,27 @@ file_mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"; }
 file_mode() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
 
 if [ -s "$TOKEN_FILE" ]; then
-  # 토큰 값은 읽지 않는다 — 파일의 존재·권한·저장 시각만 본다.
+  # 토큰 값은 출력하지 않는다 — 형식만 확인하고, 나머지는 파일의 권한·저장 시각만 본다.
   mode=$(file_mode "$TOKEN_FILE")
   case "$mode" in
     600|400) ;;
     *) echo "warn: Claude 장기 토큰 파일 권한 $mode — chmod 600 필요"; exit 2 ;;
   esac
+  # 형식 검사. claude-headless.sh와 같이 공백을 지운 값이 setup-token 접두사로 시작하고
+  # 토큰 문자만 담아야 한다. 12/6 클립보드에 남은 명령어가 저장돼 잡이 401로 죽었는데도
+  # 이 점검은 ok를 냈다. 잘못된 파일이면 잡이 반드시 실패하므로 만료와 같은 fail(1)로
+  # 올려 session-retry 보류·watchdog 재트리거 경로를 그대로 탄다.
+  token=$(tr -d '[:space:]' < "$TOKEN_FILE")
+  case "$token" in
+    sk-ant-oat01-*[!A-Za-z0-9_-]*|sk-ant-oat01-) bad=1 ;;
+    sk-ant-oat01-*) bad=0 ;;
+    *) bad=1 ;;
+  esac
+  unset token
+  if [ "$bad" -eq 1 ]; then
+    echo "fail: Claude 장기 토큰 파일 형식 오류 (sk-ant-oat01- 토큰이 아님) — claude setup-token 재발급 후 다시 저장 필요"
+    exit 1
+  fi
   expires_s=$(( $(file_mtime "$TOKEN_FILE") + TOKEN_LIFETIME_SECS ))
   expires_str=$(fmt_date "$expires_s")
   remain=$(( expires_s - NOW ))

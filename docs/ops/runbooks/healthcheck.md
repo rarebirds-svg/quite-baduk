@@ -75,6 +75,7 @@ ops/check-claude-auth.sh
 - `warn: Claude 장기 토큰 D-12 (만료 추정 ...) — claude setup-token 재발급 권장` — 만료 14일 이내.
 - `fail: Claude 장기 토큰 만료 추정 (...) — claude setup-token 재발급 필요` — 만료.
 - `warn: Claude 장기 토큰 파일 권한 644 — chmod 600 필요` — 파일 권한이 넓음.
+- `fail: Claude 장기 토큰 파일 형식 오류 ...` — 파일 내용이 `sk-ant-oat01-` 토큰이 아님(예: 클립보드에 남은 명령어가 저장됨). 잡은 401로 실패한다.
 
 복구(키체인 /login 모드): 터미널에서 `claude` → `/login` → `/exit` 실행. 이후 `claude auth status`로 `loggedIn: true` 확인.
 재로그인 후 refresh 토큰은 약 30일 유효하며, 만료 시 헤드리스 잡은 `session-retry.sh`가 보류 마커를 남기고
@@ -91,12 +92,14 @@ claude.ai 커넥터·Remote Control에는 못 쓴다. 로컬 MCP·플러그인�
 ```bash
 claude setup-token                              # 브라우저 인증 후 토큰이 터미널에 출력된다(저장되지 않음)
 mkdir -p ~/.config/inkbaduk && chmod 700 ~/.config/inkbaduk
-pbpaste > ~/.config/inkbaduk/claude-oauth-token # 출력된 토큰을 복사한 뒤 실행
+read -rs T && printf '%s' "$T" > ~/.config/inkbaduk/claude-oauth-token && unset T  # 실행 후 토큰 붙여넣고 Enter
 chmod 600 ~/.config/inkbaduk/claude-oauth-token
 bash ops/check-claude-auth.sh                   # ok: Claude 장기 토큰 D-364 ... 확인
+CLAUDE_CODE_OAUTH_TOKEN=$(cat ~/.config/inkbaduk/claude-oauth-token) claude -p "say ok"  # 실제 인증 확인
 ```
 
 주의
+- `pbpaste`는 쓰지 않는다 — 런북 명령을 복사하는 순간 클립보드가 덮여 명령어가 저장된다(12/6 실제 사고).
 - 파일은 토큰 원문(bearer 자격증명)이다. 권한 600 유지, 리포·백업 경로에 두지 않는다.
 - 재발급 시에는 같은 파일을 덮어쓴다 — 저장 시각이 곧 만료 추정 기준이다.
 - 토큰을 쓰기로 했으면 러너가 `ANTHROPIC_API_KEY`·`ANTHROPIC_AUTH_TOKEN`을 비운다(공식 우선순위상 이 둘이 토큰을 이긴다).
