@@ -58,4 +58,19 @@ describe("middleware", () => {
     const res = middleware(req("/daily", { "accept-language": "en-US", rsc: "1" }));
     expect(res.headers.get("location")).toBeNull();
   });
+
+  it("passes the dev server's second pass over a rewritten /en request through", () => {
+    const first = middleware(req("/en", { "accept-language": "en-US" }));
+    const token = first.headers.get("x-middleware-request-x-inkbaduk-internal");
+    expect(token).toBeTruthy();
+    const second = middleware(
+      req("/", { "accept-language": "en-US", "x-inkbaduk-internal": token as string }),
+    );
+    expect(second.headers.get("location")).toBeNull();
+  });
+
+  it("ignores a forged internal marker", () => {
+    const res = middleware(req("/", { "accept-language": "en-US", "x-inkbaduk-internal": "x" }));
+    expect(res.status).toBe(307);
+  });
 });
