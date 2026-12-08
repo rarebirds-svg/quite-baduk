@@ -434,7 +434,7 @@
     "eyebrow": "Policy",
     "intro": "Baduk takes your privacy seriously. This policy explains what data we collect, why we collect it, how long we keep it, and the rights you have over it.",
     "lastUpdated": "Last updated",
-    "lastUpdatedDate": "2026-08-16",
+    "lastUpdatedDate": "2026-12-08",
     "backHome": "Back to home",
     "sections": {
       "collect": {
@@ -446,7 +446,8 @@
           "Connection time and last-activity time (auto-purged 7 days after your last visit)",
           "Server logs: IP address (rate-limiting and abuse prevention only), request path, response time — see the Retention section below for retention details",
           "We run self-hosted visit analytics: no raw IP is stored, only a country code and a daily anonymised hash",
-          "What we do NOT collect: email, phone number, payment details, location, device identifiers, profile photo"
+          "Google account link (optional): only if you choose to link, we receive your Google account ID, email address and display name, used solely to recognise your account and restore your games",
+          "What we do NOT collect: phone number, payment details, location, device identifiers, profile photo (email only if you choose to link Google)"
         ]
       },
       "purpose": {
@@ -463,6 +464,7 @@
         "items": [
           "Session token: discarded 7 days after your last visit or on explicit logout (each visit restarts the 7 days)",
           "Game history: kept with a nickname snapshot; deleted on user request (see rights below)",
+          "Google link data: kept after you unlink in Settings so your games come back if you link again; email us to delete the account together with its linked games",
           "Server logs: emitted as JSON to standard output; rotation and deletion follow the log-collection workload's retention configuration in the production environment (the exact retention window depends on the operations infrastructure)."
         ]
       },
@@ -470,6 +472,7 @@
         "title": "Third-party sharing and processors",
         "items": [
           "We do not share or transfer your data to any third party.",
+          "If you choose to link a Google account, you are sent to Google (OAuth) to sign in. Google only learns that inkbaduk asked to link your account; your games are never sent to Google.",
           "External services used: Pretendard font CDN (jsdelivr.net), KataGo model download (media.katagotraining.org). No personally identifiable information is transmitted."
         ]
       },
@@ -492,7 +495,7 @@
       "cookies": {
         "title": "Cookies",
         "items": [
-          "We use exactly one cookie: the session token (HttpOnly, SameSite=Lax; Secure in production).",
+          "We use only essential cookies: the session token (HttpOnly, SameSite=Lax; Secure in production), your chosen display language, and a one-time anti-forgery cookie during Google linking (deleted within 10 minutes).",
           "No analytics, advertising, or tracking cookies of any kind."
         ]
       },
@@ -670,5 +673,6 @@
   "glossary": { "heroVolume": "VOL. I · Glossary", "heroTitle": "Baduk Dictionary", "heroSubtitle": "{count} concepts you meet playing KataGo", "searchPlaceholder": "Search terms…", "filterAll": "All", "cardMore": "Read more →", "prevEntry": "Previous", "nextEntry": "Next", "startGameCta": "Start a game →", "empty": "No matches" },
   "faq": { "heroTitle": "FAQ", "heroSubtitle": "{count} answers", "notFoundCta": "Didn't find your question? Support →" },
   "breadcrumb": { "glossary": "Glossary", "faq": "FAQ" },
-  "offline": { "banner": "You're offline. Check your connection." }
+  "offline": { "banner": "You're offline. Check your connection." },
+  "account": { "nudge": {"afterGameTitle": "Want to keep this game?", "historyTitle": "Keep your record safe", "body": "Nickname sessions disappear 7 days after your last visit. Link a Google account to keep your record and game records on any device, with no time limit. Your email is used only to recognise your account and is never shared."} }
 }

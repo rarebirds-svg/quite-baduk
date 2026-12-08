@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { IS_APP_SHELL } from "@/lib/appShell";
+import { useGoogleLinkEnabled } from "@/lib/hooks/useGoogleLink";
 import { useAuthStore, type Session } from "@/store/authStore";
 import { Button } from "@/components/ui/button";
 
@@ -19,15 +20,8 @@ export default function AccountLink({ className = "" }: { className?: string }) 
   const params = useSearchParams();
   const session = useAuthStore((s) => s.session);
   const setSession = useAuthStore((s) => s.setSession);
-  const [enabled, setEnabled] = useState(false);
+  const enabled = useGoogleLinkEnabled(); // 앱 셸은 항상 false(OAuth 리다이렉트는 후속 과제)
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (IS_APP_SHELL) return; // 앱 셸의 OAuth 리다이렉트는 후속 과제
-    api<{ google: boolean }>("/api/auth/providers")
-      .then((p) => setEnabled(Boolean(p.google)))
-      .catch(() => setEnabled(false));
-  }, []);
 
   // 구글에서 돌아온 결과(?linked=1 / ?link_error=)를 한 번 알리고 URL을 정리한다.
   useEffect(() => {

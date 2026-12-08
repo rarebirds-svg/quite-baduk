@@ -27,6 +27,7 @@ import { HintNudge } from "@/components/HintNudge";
 import { PersonaIntro } from "@/components/PersonaIntro";
 import SoundToggle from "@/components/SoundToggle";
 import { ResultShare } from "@/components/ResultShare";
+import SaveGamesNudge from "@/components/SaveGamesNudge";
 import { useMovePref, resolveMoveConfirm } from "@/store/movePrefStore";
 import { usePersonaPref } from "@/store/personaPrefStore";
 import {
@@ -741,6 +742,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
               resultText={formatGameResult(g.result, locale)}
               lastMove={lastMoveXy ? { x: lastMoveXy[0], y: lastMoveXy[1] } : null}
             />
+            <SaveGamesNudge variant="afterGame" />
           </>
         )}
       </div>
