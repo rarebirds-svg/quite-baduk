@@ -167,6 +167,13 @@ class AdminStats(BaseModel):
     nickname_summary: list[NicknameSummary]
     window_days_daily: int
     window_days_hourly: int
+    # Totals for the window of the same length right before the daily
+    # window — lets the dashboard show period-over-period change.
+    prev_logins: int = 0
+    prev_games_started: int = 0
+    prev_games_finished: int = 0
+    # Offset (minutes east of UTC) the daily/hourly buckets were shifted by.
+    tz_offset_min: int = 0
 
 
 @router.get("/me", response_model=AdminIdentity)
@@ -724,29 +731,41 @@ async def stats(
     days: int = 30,
     hourly_days: int = 7,
     top: int = 10,
+    tz_offset_min: int = 0,
 ) -> AdminStats:
     """Activity stats — daily/weekly trends and pick distributions for the
-    admin dashboard. All windows are inclusive of today (UTC) so the
-    rightmost bucket is "so far today"."""
+    admin dashboard. All windows are inclusive of today so the rightmost
+    bucket is "so far today".
+
+    Timestamps are stored in UTC. ``tz_offset_min`` (minutes east of UTC,
+    e.g. 540 for KST) shifts day boundaries and hour-of-day buckets into the
+    viewer's local time; 0 keeps the historical UTC behaviour."""
     days = max(1, min(days, 90))
     hourly_days = max(1, min(hourly_days, 30))
     top = max(1, min(top, 50))
+    tz_offset_min = max(-720, min(tz_offset_min, 840))
+    offset = timedelta(minutes=tz_offset_min)
+    # SQLite datetime modifier, e.g. "+540 minutes".
+    shift = f"{tz_offset_min:+d} minutes"
 
-    # UTC — Game.started_at is server_default=func.now() (UTC in SQLite),
-    # and the daily buckets group by func.date() (also UTC). Using a local
-    # date here would offset every bucket by a day for part of each day.
-    today = datetime.utcnow().date()
+    now_utc = datetime.utcnow()
+    today = (now_utc + offset).date()
     daily_start = today - timedelta(days=days - 1)
-    hourly_cutoff = datetime.utcnow() - timedelta(days=hourly_days)
+    prev_start = daily_start - timedelta(days=days)
+    # Local midnight of the window start, expressed back in UTC for the
+    # WHERE clauses (columns are UTC).
+    daily_cutoff = datetime.combine(daily_start, datetime.min.time()) - offset
+    prev_cutoff = datetime.combine(prev_start, datetime.min.time()) - offset
+    hourly_cutoff = now_utc - timedelta(days=hourly_days)
 
     # ── Daily logins (from SessionHistory) ────────────────────────────────
     login_rows = (
         await db.execute(
             select(
-                func.date(SessionHistory.created_at).label("d"),
+                func.date(SessionHistory.created_at, shift).label("d"),
                 func.count(SessionHistory.id),
             )
-            .where(SessionHistory.created_at >= datetime.combine(daily_start, datetime.min.time()))
+            .where(SessionHistory.created_at >= daily_cutoff)
             .group_by("d")
         )
     ).all()
@@ -755,23 +774,50 @@ async def stats(
     # ── Daily games (started + finished) ──────────────────────────────────
     started_rows = (
         await db.execute(
-            select(func.date(Game.started_at).label("d"), func.count(Game.id))
-            .where(Game.started_at >= datetime.combine(daily_start, datetime.min.time()))
+            select(func.date(Game.started_at, shift).label("d"), func.count(Game.id))
+            .where(Game.started_at >= daily_cutoff)
             .group_by("d")
         )
     ).all()
     finished_rows = (
         await db.execute(
-            select(func.date(Game.finished_at).label("d"), func.count(Game.id))
+            select(func.date(Game.finished_at, shift).label("d"), func.count(Game.id))
             .where(
                 Game.finished_at.is_not(None),
-                Game.finished_at >= datetime.combine(daily_start, datetime.min.time()),
+                Game.finished_at >= daily_cutoff,
             )
             .group_by("d")
         )
     ).all()
     started_by_day = {str(r[0]): int(r[1]) for r in started_rows}
     finished_by_day = {str(r[0]): int(r[1]) for r in finished_rows}
+
+    # ── Previous window totals (same length, immediately before) ─────────
+    prev_logins = (
+        await db.execute(
+            select(func.count(SessionHistory.id)).where(
+                SessionHistory.created_at >= prev_cutoff,
+                SessionHistory.created_at < daily_cutoff,
+            )
+        )
+    ).scalar_one()
+    prev_started = (
+        await db.execute(
+            select(func.count(Game.id)).where(
+                Game.started_at >= prev_cutoff,
+                Game.started_at < daily_cutoff,
+            )
+        )
+    ).scalar_one()
+    prev_finished = (
+        await db.execute(
+            select(func.count(Game.id)).where(
+                Game.finished_at.is_not(None),
+                Game.finished_at >= prev_cutoff,
+                Game.finished_at < daily_cutoff,
+            )
+        )
+    ).scalar_one()
 
     daily_logins: list[DailyBucket] = []
     daily_games: list[DailyGameBucket] = []
@@ -791,7 +837,7 @@ async def stats(
     hourly_rows = (
         await db.execute(
             select(
-                func.strftime("%H", SessionHistory.created_at).label("h"),
+                func.strftime("%H", SessionHistory.created_at, shift).label("h"),
                 func.count(SessionHistory.id),
             )
             .where(SessionHistory.created_at >= hourly_cutoff)
@@ -891,4 +937,8 @@ async def stats(
         nickname_summary=nickname_summary,
         window_days_daily=days,
         window_days_hourly=hourly_days,
+        prev_logins=int(prev_logins),
+        prev_games_started=int(prev_started),
+        prev_games_finished=int(prev_finished),
+        tz_offset_min=tz_offset_min,
     )
