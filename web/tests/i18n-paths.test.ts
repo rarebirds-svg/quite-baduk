@@ -44,7 +44,7 @@ describe("hasEnglishVersion", () => {
     expect(hasEnglishVersion("/spectate/pro/42")).toBe(true);
   });
   it("excludes Korean-only content and private screens", () => {
-    expect(hasEnglishVersion("/glossary")).toBe(false);
+    expect(hasEnglishVersion("/spectate/picks")).toBe(false);
     expect(hasEnglishVersion("/faq/board-sizes")).toBe(false);
     expect(hasEnglishVersion("/game/new")).toBe(false);
   });

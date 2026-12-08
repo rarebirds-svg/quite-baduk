@@ -16,7 +16,7 @@ export function FaqClient({ items }: { items: AccordionContentItem[] }) {
     <>
       <Hero
         size="compact"
-        volume="자주 묻는 질문"
+        volume={t("faq.volume")}
         title={t("faq.heroTitle")}
         subtitle={subtitle}
       />

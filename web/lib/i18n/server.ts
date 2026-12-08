@@ -19,8 +19,8 @@ export function requestPath(): string {
 }
 
 /** 현재 요청 로케일 기준 canonical + hreflang. */
-export function alternatesFor(path: string) {
-  return buildAlternates(path, requestLocale());
+export function alternatesFor(path: string, hasEn?: boolean) {
+  return buildAlternates(path, requestLocale(), hasEn);
 }
 
 /** 로케일별 문구 중 현재 요청에 맞는 쪽. */

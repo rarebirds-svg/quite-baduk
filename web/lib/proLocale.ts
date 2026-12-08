@@ -125,9 +125,28 @@ export const TOURNAMENT_KO: Record<string, string> = {
   "Mission from Ryukyu Islands": "류큐 사절 대국",
 };
 
+/**
+ * UTF-8 바이트를 ISO-8859-1로 잘못 읽어 깨진 문자열('ç¦\u008fäº\u0095…')을 되돌린다.
+ * 백엔드 scripts/repair_pro_mojibake.py가 DB를 고치기 전에도 화면에는 바르게 보이도록 하는
+ * 표시 단계 안전망이다. 깨짐이 아니면(라틴-1 범위 밖 글자가 있거나 UTF-8로 읽히지 않으면) 원문 그대로.
+ */
+export function repairMojibake(text: string): string {
+  if (!/[\u0080-\u00ff]/.test(text) || /[^\u0000-\u00ff]/.test(text)) return text;
+  const bytes = Uint8Array.from(text, (ch) => ch.charCodeAt(0));
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return text;
+  }
+}
+
+// 이름 없이 색만 적힌 옛 기보(흑/백) — 영어판에서는 영어 색 이름으로.
+const COLOR_PLACEHOLDER_EN: Record<string, string> = { 흑: "Black", 백: "White" };
+
 export function localizePlayer(name: string, locale: Locale): string {
-  if (locale === "ko") return PLAYER_KO[name] ?? name;
-  return name;
+  const fixed = repairMojibake(name);
+  if (locale === "ko") return PLAYER_KO[fixed] ?? fixed;
+  return COLOR_PLACEHOLDER_EN[fixed] ?? fixed;
 }
 
 export function localizeRank(rank: string | null, locale: Locale): string {
