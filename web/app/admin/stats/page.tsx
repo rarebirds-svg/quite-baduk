@@ -1,15 +1,34 @@
 "use client";
-// 관리자 통계 페이지 — 접속자 추이, 대국 추이, 시간대 활동, AI/판 선호도 등.
-import { useEffect, useState } from "react";
+// 관리자 통계 페이지 — 핵심 지표 요약 → 일별 추이 → 시간대 → 선호도 → 닉네임 순위.
+// 일·시간 버킷은 보는 사람의 브라우저 시간대(tz_offset_min)로 집계한다.
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import { api, authFailure, type AuthFailure } from "@/lib/api";
 import { useT, useLocale } from "@/lib/i18n";
 import { AdminAuthNotice } from "@/components/admin/AdminAuthNotice";
 import { useAuthStore } from "@/store/authStore";
 import { Hero } from "@/components/editorial/Hero";
-import { RuleDivider } from "@/components/editorial/RuleDivider";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatRank } from "@/components/RankPicker";
+import {
+  BarChart,
+  ChartFacts,
+  KpiCard,
+  Legend,
+  NicknameTable,
+  Panel,
+  ShareList,
+  StatsSection,
+  StatsSkeleton,
+  formatInt,
+  shortDate,
+  type ChartSeries,
+  type KpiDelta,
+  type LabeledCount,
+  type NicknameRow,
+} from "@/components/admin/stats/StatsWidgets";
 
 interface DailyBucket {
   date: string;
@@ -24,18 +43,6 @@ interface HourlyBucket {
   hour: number;
   count: number;
 }
-interface LabeledCount {
-  label: string;
-  count: number;
-}
-interface NicknameSummary {
-  nickname: string;
-  games: number;
-  wins: number;
-  losses: number;
-  decisive: number;
-  win_rate: number;
-}
 interface AdminStats {
   daily_logins: DailyBucket[];
   daily_games: DailyGameBucket[];
@@ -45,14 +52,35 @@ interface AdminStats {
   ai_style_picks: LabeledCount[];
   board_size_picks: LabeledCount[];
   handicap_picks: LabeledCount[];
-  nickname_summary: NicknameSummary[];
+  nickname_summary: NicknameRow[];
   window_days_daily: number;
   window_days_hourly: number;
+  prev_logins?: number;
+  prev_games_started?: number;
+  prev_games_finished?: number;
+  tz_offset_min?: number;
 }
 
 const REFRESH_SEC = 30;
-const DAYS_OPTIONS = [7, 14, 30] as const;
+const DAYS_OPTIONS = [7, 14, 30, 90] as const;
 type DaysOption = (typeof DAYS_OPTIONS)[number];
+
+function browserTzOffsetMin(): number {
+  return -new Date().getTimezoneOffset();
+}
+
+function browserTzName(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+}
+
+function pctDelta(cur: number, prev: number | undefined): number | null {
+  if (prev === undefined || prev <= 0) return null;
+  return ((cur - prev) / prev) * 100;
+}
 
 export default function AdminStatsPage() {
   const t = useT();
@@ -62,6 +90,13 @@ export default function AdminStatsPage() {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [authError, setAuthError] = useState<AuthFailure | null>(null);
   const [days, setDays] = useState<DaysOption>(14);
+  const [loading, setLoading] = useState(true);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [tzName, setTzName] = useState("UTC");
+
+  useEffect(() => {
+    setTzName(browserTzName());
+  }, []);
 
   useEffect(() => {
     if (!session) {
@@ -74,9 +109,12 @@ export default function AdminStatsPage() {
     const poll = async () => {
       if (stopped) return;
       try {
-        const s = await api<AdminStats>(`/api/admin/stats?days=${days}`);
+        const s = await api<AdminStats>(
+          `/api/admin/stats?days=${days}&tz_offset_min=${browserTzOffsetMin()}`,
+        );
         if (cancelled) return;
         setStats(s);
+        setUpdatedAt(new Date());
         setAuthError(null);
       } catch (e) {
         if (cancelled) return;
@@ -88,8 +126,11 @@ export default function AdminStatsPage() {
           stopped = true;
           if (timer) clearInterval(timer);
         }
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     };
+    setLoading(true);
     poll();
     timer = setInterval(poll, REFRESH_SEC * 1000);
     return () => {
@@ -98,345 +139,391 @@ export default function AdminStatsPage() {
     };
   }, [session, days, router]);
 
+  const header = (
+    <div className="space-y-4">
+      <Link
+        href="/admin"
+        className="inline-flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline"
+      >
+        <ArrowLeft size={14} strokeWidth={1.5} aria-hidden />
+        {t("admin.backToConsoleShort")}
+      </Link>
+      <Hero size="compact" title={t("admin.statsHeading")} subtitle={t("admin.statsSubtitle")} />
+    </div>
+  );
+
   if (authError) {
     return (
       <div className="space-y-6">
-        <Hero title={t("admin.statsHeading")} subtitle={t("admin.statsSubtitle")} />
+        {header}
         <AdminAuthNotice kind={authError} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-baseline justify-between gap-3 flex-wrap">
-        <Hero title={t("admin.statsHeading")} subtitle={t("admin.statsSubtitle")} />
-        <Link
-          href="/admin"
-          className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline"
-        >
-          {t("admin.backToConsole")}
-        </Link>
-      </div>
+    <div className="space-y-10 pb-12">
+      {header}
 
-      <div className="flex items-baseline gap-2 font-sans text-xs">
-        <span className="text-ink-mute uppercase tracking-label">
-          {t("admin.statsWindow")}
-        </span>
-        {DAYS_OPTIONS.map((d) => (
-          <button
-            key={d}
-            type="button"
-            onClick={() => setDays(d)}
-            className={
-              "px-2 py-1 border transition-base " +
-              (days === d
-                ? "border-oxblood text-oxblood bg-paper-deep"
-                : "border-ink-faint text-ink-mute hover:border-ink-mute")
-            }
+      {/* 기간 선택 + 갱신 상태 */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <span className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+            {t("admin.statsWindow")}
+          </span>
+          <ToggleGroup
+            type="single"
+            value={String(days)}
+            onValueChange={(v) => {
+              if (v) setDays(Number(v) as DaysOption);
+            }}
+            aria-label={t("admin.statsWindow")}
           >
-            {d}d
-          </button>
-        ))}
+            {DAYS_OPTIONS.map((d) => (
+              <ToggleGroupItem key={d} value={String(d)} className="px-3 normal-case tracking-normal">
+                {t("admin.statsDaysOption", { n: d })}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
+        <div className="flex items-center gap-2 font-sans text-xs text-ink-mute" aria-live="polite">
+          <RefreshCw
+            size={14}
+            strokeWidth={1.5}
+            aria-hidden
+            className={loading ? "animate-spin text-oxblood" : "text-ink-faint"}
+          />
+          <span className="tabular-nums">
+            {updatedAt
+              ? t("admin.statsUpdated", {
+                  time: updatedAt.toLocaleTimeString(locale === "ko" ? "ko-KR" : "en-US", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                  }),
+                  n: REFRESH_SEC,
+                })
+              : t("admin.statsLoading")}
+          </span>
+          <span className="text-ink-faint">·</span>
+          <span>{t("admin.statsTimezone", { tz: tzName })}</span>
+        </div>
       </div>
 
       {!stats ? (
-        <p className="text-sm text-ink-faint">…</p>
+        <StatsSkeleton label={t("admin.statsLoading")} />
       ) : (
-        <>
-          <RuleDivider weight="strong" />
-
-          <section>
-            <h2 className="font-serif text-xl mb-3">{t("admin.statsDailyLogins")}</h2>
-            <DailyBarChart
-              buckets={stats.daily_logins}
-              valueLabel={t("admin.statsLogins")}
-            />
-          </section>
-
-          <RuleDivider weight="faint" />
-
-          <section>
-            <h2 className="font-serif text-xl mb-3">{t("admin.statsDailyGames")}</h2>
-            <DailyDualBarChart
-              buckets={stats.daily_games}
-              startedLabel={t("admin.statsStarted")}
-              finishedLabel={t("admin.statsFinished")}
-            />
-          </section>
-
-          <RuleDivider weight="faint" />
-
-          <section>
-            <div className="flex items-baseline justify-between mb-3">
-              <h2 className="font-serif text-xl">{t("admin.statsHourly")}</h2>
-              <span className="font-sans text-xs text-ink-mute">
-                {t("admin.statsHourlyWindow").replace(
-                  "{n}",
-                  String(stats.window_days_hourly),
-                )}
-              </span>
-            </div>
-            <HourlyChart buckets={stats.hourly_activity} />
-          </section>
-
-          <RuleDivider weight="faint" />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <section>
-              <h2 className="font-serif text-xl mb-3">{t("admin.statsRanks")}</h2>
-              <LabeledBarList
-                rows={stats.rank_distribution.map((r) => ({
-                  ...r,
-                  label: formatRank(r.label, locale),
-                }))}
-              />
-            </section>
-            <section>
-              <h2 className="font-serif text-xl mb-3">{t("admin.statsAiPlayers")}</h2>
-              <LabeledBarList
-                rows={stats.ai_player_picks.map((r) => ({
-                  ...r,
-                  label:
-                    r.label !== "—"
-                      ? t(`game.players.${r.label}.name`)
-                      : r.label,
-                }))}
-              />
-            </section>
-            <section>
-              <h2 className="font-serif text-xl mb-3">{t("admin.statsAiStyles")}</h2>
-              <LabeledBarList
-                rows={stats.ai_style_picks.map((r) => ({
-                  ...r,
-                  label:
-                    r.label !== "—"
-                      ? t(`game.aiStyleName.${r.label}`)
-                      : r.label,
-                }))}
-              />
-            </section>
-            <section>
-              <h2 className="font-serif text-xl mb-3">{t("admin.statsBoards")}</h2>
-              <LabeledBarList
-                rows={stats.board_size_picks.map((r) => ({
-                  ...r,
-                  label: r.label !== "—" ? `${r.label}×${r.label}` : r.label,
-                }))}
-              />
-            </section>
-            <section className="md:col-span-2">
-              <h2 className="font-serif text-xl mb-3">{t("admin.statsHandicaps")}</h2>
-              <LabeledBarList rows={stats.handicap_picks} />
-            </section>
-          </div>
-
-          <RuleDivider weight="faint" />
-
-          <section>
-            <h2 className="font-serif text-xl mb-3">{t("admin.statsNicknames")}</h2>
-            <NicknameTable rows={stats.nickname_summary} t={t} />
-          </section>
-        </>
+        <div className={loading ? "space-y-12 opacity-60 transition-base" : "space-y-12 transition-base"}>
+          <StatsBody stats={stats} />
+        </div>
       )}
     </div>
   );
 }
 
-function NicknameTable({
-  rows,
-  t,
-}: {
-  rows: NicknameSummary[];
-  t: (key: string) => string;
-}) {
-  if (rows.length === 0) {
-    return <p className="text-xs text-ink-faint font-sans">—</p>;
-  }
-  return (
-    <div className="overflow-x-auto border border-ink-faint">
-      <table className="w-full font-mono text-sm">
-        <thead>
-          <tr className="border-b border-ink-faint bg-paper-deep text-ink-mute">
-            <th className="text-left p-2 font-sans text-xs font-semibold uppercase tracking-label">
-              {t("admin.colNickname")}
-            </th>
-            <th className="text-right p-2 font-sans text-xs font-semibold uppercase tracking-label">
-              {t("admin.colGames")}
-            </th>
-            <th className="text-right p-2 font-sans text-xs font-semibold uppercase tracking-label">
-              {t("admin.statsWins")}
-            </th>
-            <th className="text-right p-2 font-sans text-xs font-semibold uppercase tracking-label">
-              {t("admin.statsLosses")}
-            </th>
-            <th className="text-right p-2 font-sans text-xs font-semibold uppercase tracking-label">
-              {t("admin.statsWinRate")}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.nickname} className="border-b border-ink-faint/40">
-              <td className="p-2 font-sans text-ink">{r.nickname}</td>
-              <td className="p-2 text-right tabular-nums">{r.games}</td>
-              <td className="p-2 text-right tabular-nums text-moss">{r.wins}</td>
-              <td className="p-2 text-right tabular-nums text-oxblood">{r.losses}</td>
-              <td className="p-2 text-right tabular-nums text-ink-mute">
-                {r.decisive > 0
-                  ? `${(r.win_rate * 100).toFixed(1)}%`
-                  : "—"}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+function StatsBody({ stats }: { stats: AdminStats }) {
+  const t = useT();
+  const [locale] = useLocale();
+  const n = stats.window_days_daily;
+  const fmt = (v: number) => formatInt(v, locale);
 
-function DailyBarChart({
-  buckets,
-  valueLabel,
-}: {
-  buckets: DailyBucket[];
-  valueLabel: string;
-}) {
-  const max = Math.max(1, ...buckets.map((b) => b.count));
-  return (
-    <div>
-      <div className="flex items-end gap-1 h-32 border-b border-ink-faint">
-        {buckets.map((b) => {
-          const pct = (b.count / max) * 100;
-          return (
-            <div
-              key={b.date}
-              className="flex-1 min-w-0 flex flex-col justify-end h-full"
-              title={`${b.date} · ${valueLabel} ${b.count}`}
-            >
-              <div
-                className="bg-oxblood/80 hover:bg-oxblood transition-base"
-                style={{ height: `${pct}%` }}
-              />
-            </div>
-          );
-        })}
-      </div>
-      <div className="flex justify-between text-[10px] text-ink-faint mt-1 font-mono tabular-nums">
-        <span>{buckets[0]?.date}</span>
-        <span>
-          {valueLabel} {valueLabel ? `(${buckets.reduce((acc, b) => acc + b.count, 0)})` : ""}
-        </span>
-        <span>{buckets[buckets.length - 1]?.date}</span>
-      </div>
-    </div>
-  );
-}
+  const derived = useMemo(() => {
+    const logins = stats.daily_logins.reduce((a, b) => a + b.count, 0);
+    const started = stats.daily_games.reduce((a, b) => a + b.started, 0);
+    const finished = stats.daily_games.reduce((a, b) => a + b.finished, 0);
+    const todayLogins = stats.daily_logins.at(-1)?.count ?? 0;
+    const todayGames = stats.daily_games.at(-1)?.started ?? 0;
+    const peakLogin = stats.daily_logins.reduce<DailyBucket | null>(
+      (best, b) => (b.count > 0 && (!best || b.count > best.count) ? b : best),
+      null,
+    );
+    const peakGame = stats.daily_games.reduce<DailyGameBucket | null>(
+      (best, b) => (b.started > 0 && (!best || b.started > best.started) ? b : best),
+      null,
+    );
+    const hourlyTotal = stats.hourly_activity.reduce((a, b) => a + b.count, 0);
+    const peakHour = stats.hourly_activity.reduce<HourlyBucket | null>(
+      (best, b) => (b.count > 0 && (!best || b.count > best.count) ? b : best),
+      null,
+    );
+    // 활동이 가장 많은 연속 3시간대
+    let bestBlock = { start: 0, count: 0 };
+    for (let h = 0; h < 24; h++) {
+      const c = [0, 1, 2].reduce(
+        (acc, k) => acc + (stats.hourly_activity[(h + k) % 24]?.count ?? 0),
+        0,
+      );
+      if (c > bestBlock.count) bestBlock = { start: h, count: c };
+    }
+    return {
+      logins,
+      started,
+      finished,
+      todayLogins,
+      todayGames,
+      peakLogin,
+      peakGame,
+      hourlyTotal,
+      peakHour,
+      bestBlock,
+      completion: started > 0 ? (finished / started) * 100 : null,
+    };
+  }, [stats]);
 
-function DailyDualBarChart({
-  buckets,
-  startedLabel,
-  finishedLabel,
-}: {
-  buckets: DailyGameBucket[];
-  startedLabel: string;
-  finishedLabel: string;
-}) {
-  const max = Math.max(
-    1,
-    ...buckets.map((b) => Math.max(b.started, b.finished)),
-  );
-  return (
-    <div>
-      <div className="flex items-end gap-1 h-32 border-b border-ink-faint">
-        {buckets.map((b) => {
-          const startedPct = (b.started / max) * 100;
-          const finishedPct = (b.finished / max) * 100;
-          return (
-            <div
-              key={b.date}
-              className="flex-1 min-w-0 flex items-end justify-center gap-px h-full"
-              title={`${b.date} · ${startedLabel} ${b.started} · ${finishedLabel} ${b.finished}`}
-            >
-              <div
-                className="flex-1 bg-oxblood/80"
-                style={{ height: `${startedPct}%` }}
-              />
-              <div
-                className="flex-1 bg-moss/80"
-                style={{ height: `${finishedPct}%` }}
-              />
-            </div>
-          );
-        })}
-      </div>
-      <div className="flex items-baseline justify-between text-[10px] text-ink-faint mt-1 font-mono tabular-nums">
-        <span>{buckets[0]?.date}</span>
-        <span className="flex gap-3">
-          <span className="text-oxblood">■ {startedLabel}</span>
-          <span className="text-moss">■ {finishedLabel}</span>
-        </span>
-        <span>{buckets[buckets.length - 1]?.date}</span>
-      </div>
-    </div>
-  );
-}
+  const vsLabel = t("admin.statsVsPrev", { n });
+  const delta = (cur: number, prev: number | undefined): KpiDelta => {
+    const pct = pctDelta(cur, prev);
+    return { pct, label: pct === null ? t("admin.statsNoPrev") : vsLabel };
+  };
 
-function HourlyChart({ buckets }: { buckets: HourlyBucket[] }) {
-  const max = Math.max(1, ...buckets.map((b) => b.count));
-  return (
-    <div>
-      <div className="flex items-end gap-1 h-24 border-b border-ink-faint">
-        {buckets.map((b) => {
-          const pct = (b.count / max) * 100;
-          return (
-            <div
-              key={b.hour}
-              className="flex-1 flex flex-col justify-end h-full"
-              title={`${String(b.hour).padStart(2, "0")}:00 · ${b.count}`}
-            >
-              <div className="bg-oxblood/70" style={{ height: `${pct}%` }} />
-            </div>
-          );
-        })}
-      </div>
-      <div className="flex justify-between text-[10px] text-ink-faint mt-1 font-mono tabular-nums">
-        <span>00</span>
-        <span>06</span>
-        <span>12</span>
-        <span>18</span>
-        <span>24</span>
-      </div>
-    </div>
-  );
-}
+  const todayKey = stats.daily_logins.at(-1)?.date;
+  const dateLabel = (key: string) =>
+    key === todayKey ? t("admin.statsToday") : shortDate(key);
 
-function LabeledBarList({ rows }: { rows: LabeledCount[] }) {
-  if (rows.length === 0) {
-    return <p className="text-xs text-ink-faint font-sans">—</p>;
-  }
-  const max = Math.max(1, ...rows.map((r) => r.count));
+  const loginSeries: ChartSeries[] = [
+    { key: "count", label: t("admin.statsLogins"), tone: "oxblood" },
+  ];
+  const gameSeries: ChartSeries[] = [
+    { key: "started", label: t("admin.statsStarted"), tone: "ink" },
+    { key: "finished", label: t("admin.statsFinished"), tone: "moss" },
+  ];
+  const hourSeries: ChartSeries[] = [
+    { key: "count", label: t("admin.statsLogins"), tone: "oxblood" },
+  ];
+  const hh = (h: number) => String(h).padStart(2, "0");
+  const lifetime = t("admin.statsLifetime");
+
   return (
-    <div className="border border-ink-faint divide-y divide-ink-faint">
-      {rows.map((r) => {
-        const pct = (r.count / max) * 100;
-        return (
-          <div
-            key={r.label}
-            className="px-3 py-2 grid grid-cols-[100px_1fr_auto] gap-3 items-center font-sans text-sm"
-          >
-            <span className="font-mono text-xs text-ink truncate" title={r.label}>
-              {r.label}
-            </span>
-            <div className="h-2 bg-paper-deep relative">
-              <div className="absolute inset-y-0 left-0 bg-oxblood/60" style={{ width: `${pct}%` }} />
-            </div>
-            <span className="font-mono tabular-nums text-xs text-ink-mute">
-              {r.count}
-            </span>
-          </div>
-        );
-      })}
-    </div>
+    <>
+      {/* 01 핵심 지표 */}
+      <StatsSection
+        index="01"
+        title={t("admin.statsSectionSummary")}
+        meta={t("admin.statsLastNDays", { n })}
+      >
+        <div className="grid grid-cols-2 gap-px border border-ink-faint bg-ink-faint lg:grid-cols-4">
+          <KpiCard
+            label={t("admin.statsKpiLogins")}
+            value={fmt(derived.logins)}
+            delta={delta(derived.logins, stats.prev_logins)}
+            footnote={t("admin.statsKpiToday", { n: fmt(derived.todayLogins) })}
+          />
+          <KpiCard
+            label={t("admin.statsKpiStarted")}
+            value={fmt(derived.started)}
+            delta={delta(derived.started, stats.prev_games_started)}
+            footnote={t("admin.statsKpiToday", { n: fmt(derived.todayGames) })}
+          />
+          <KpiCard
+            label={t("admin.statsKpiFinished")}
+            value={fmt(derived.finished)}
+            delta={delta(derived.finished, stats.prev_games_finished)}
+            footnote={t("admin.statsKpiPerDay", { n: (derived.finished / n).toFixed(1) })}
+          />
+          <KpiCard
+            label={t("admin.statsKpiCompletion")}
+            value={derived.completion === null ? "—" : derived.completion.toFixed(0)}
+            unit={derived.completion === null ? undefined : "%"}
+            footnote={t("admin.statsKpiCompletionHint")}
+          />
+        </div>
+      </StatsSection>
+
+      {/* 02 일별 추이 */}
+      <StatsSection
+        index="02"
+        title={t("admin.statsSectionTrends")}
+        meta={t("admin.statsTodayPartialNote")}
+      >
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+          <Panel title={t("admin.statsDailyLogins")} meta={<Legend series={loginSeries} />}>
+            <BarChart
+              ariaLabel={t("admin.statsDailyLogins")}
+              points={stats.daily_logins.map((b) => ({ key: b.date, values: { count: b.count } }))}
+              series={loginSeries}
+              xLabel={dateLabel}
+              partialKey={todayKey}
+            />
+            <ChartFacts
+              facts={[
+                { label: t("admin.statsTotal"), value: fmt(derived.logins) },
+                { label: t("admin.statsAvgPerDay"), value: (derived.logins / n).toFixed(1) },
+                {
+                  label: t("admin.statsPeakDay"),
+                  value: derived.peakLogin
+                    ? `${shortDate(derived.peakLogin.date)} · ${fmt(derived.peakLogin.count)}`
+                    : "—",
+                },
+                { label: t("admin.statsToday"), value: fmt(derived.todayLogins) },
+              ]}
+            />
+          </Panel>
+
+          <Panel title={t("admin.statsDailyGames")} meta={<Legend series={gameSeries} />}>
+            <BarChart
+              ariaLabel={t("admin.statsDailyGames")}
+              points={stats.daily_games.map((b) => ({
+                key: b.date,
+                values: { started: b.started, finished: b.finished },
+              }))}
+              series={gameSeries}
+              xLabel={dateLabel}
+              partialKey={todayKey}
+              showValues={n <= 7}
+            />
+            <ChartFacts
+              facts={[
+                { label: t("admin.statsStarted"), value: fmt(derived.started) },
+                { label: t("admin.statsFinished"), value: fmt(derived.finished) },
+                {
+                  label: t("admin.statsPeakDay"),
+                  value: derived.peakGame
+                    ? `${shortDate(derived.peakGame.date)} · ${fmt(derived.peakGame.started)}`
+                    : "—",
+                },
+                { label: t("admin.statsToday"), value: fmt(derived.todayGames) },
+              ]}
+            />
+          </Panel>
+        </div>
+      </StatsSection>
+
+      {/* 03 시간대 */}
+      <StatsSection
+        index="03"
+        title={t("admin.statsHourly")}
+        meta={t("admin.statsHourlyWindow", { n: stats.window_days_hourly })}
+      >
+        <Panel
+          title={t("admin.statsHourlyTitle")}
+          meta={
+            derived.peakHour
+              ? t("admin.statsPeakHour", { h: hh(derived.peakHour.hour) })
+              : undefined
+          }
+        >
+          <BarChart
+            ariaLabel={t("admin.statsHourly")}
+            points={stats.hourly_activity.map((b) => ({
+              key: String(b.hour),
+              values: { count: b.count },
+            }))}
+            series={hourSeries}
+            xLabel={(k) => hh(Number(k))}
+            highlightKey={derived.peakHour ? String(derived.peakHour.hour) : undefined}
+            heightClass="h-40"
+            tickEvery={3}
+            showValues={false}
+          />
+          <ChartFacts
+            facts={[
+              { label: t("admin.statsTotal"), value: fmt(derived.hourlyTotal) },
+              {
+                label: t("admin.statsPeakHourLabel"),
+                value: derived.peakHour
+                  ? `${hh(derived.peakHour.hour)}:00 · ${fmt(derived.peakHour.count)}`
+                  : "—",
+              },
+              {
+                label: t("admin.statsBusiestBlock"),
+                value:
+                  derived.bestBlock.count > 0
+                    ? `${hh(derived.bestBlock.start)}–${hh((derived.bestBlock.start + 3) % 24)}`
+                    : "—",
+              },
+              {
+                label: t("admin.statsBusiestBlockShare"),
+                value:
+                  derived.hourlyTotal > 0
+                    ? `${((derived.bestBlock.count / derived.hourlyTotal) * 100).toFixed(0)}%`
+                    : "—",
+              },
+            ]}
+          />
+        </Panel>
+      </StatsSection>
+
+      {/* 04 선호도 */}
+      <StatsSection index="04" title={t("admin.statsSectionPrefs")} meta={lifetime}>
+        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <Panel title={t("admin.statsAiPlayers")}>
+            <ShareList
+              locale={locale}
+              emptyLabel={t("admin.statsEmpty")}
+              rows={stats.ai_player_picks.map((r) => ({
+                ...r,
+                label: r.label !== "—" ? t(`game.players.${r.label}.name`) : r.label,
+              }))}
+            />
+          </Panel>
+          <Panel title={t("admin.statsAiStyles")}>
+            <ShareList
+              locale={locale}
+              emptyLabel={t("admin.statsEmpty")}
+              rows={stats.ai_style_picks.map((r) => ({
+                ...r,
+                label: r.label !== "—" ? t(`game.aiStyleName.${r.label}`) : r.label,
+              }))}
+            />
+          </Panel>
+          <Panel title={t("admin.statsRanks")}>
+            <ShareList
+              locale={locale}
+              emptyLabel={t("admin.statsEmpty")}
+              rows={stats.rank_distribution.map((r) => ({
+                ...r,
+                label: formatRank(r.label, locale),
+              }))}
+            />
+          </Panel>
+          <Panel title={t("admin.statsBoards")}>
+            <ShareList
+              locale={locale}
+              emptyLabel={t("admin.statsEmpty")}
+              rows={stats.board_size_picks.map((r) => ({
+                ...r,
+                label: r.label !== "—" ? `${r.label}×${r.label}` : r.label,
+              }))}
+            />
+          </Panel>
+          <Panel title={t("admin.statsHandicaps")}>
+            <ShareList
+              locale={locale}
+              emptyLabel={t("admin.statsEmpty")}
+              rows={stats.handicap_picks.map((r) => ({
+                ...r,
+                label:
+                  r.label === "0"
+                    ? t("game.handicapNone")
+                    : r.label === "—"
+                      ? r.label
+                      : t("game.handicapStones", { n: r.label }),
+              }))}
+            />
+          </Panel>
+        </div>
+      </StatsSection>
+
+      {/* 05 닉네임 순위 */}
+      <StatsSection
+        index="05"
+        title={t("admin.statsNicknames")}
+        meta={`${t("admin.statsTopN", { n: stats.nickname_summary.length })} · ${lifetime}`}
+      >
+        <NicknameTable
+          rows={stats.nickname_summary}
+          locale={locale}
+          labels={{
+            rank: "#",
+            nickname: t("admin.colNickname"),
+            games: t("admin.colGames"),
+            wins: t("admin.statsWins"),
+            losses: t("admin.statsLosses"),
+            winRate: t("admin.statsWinRate"),
+            empty: t("admin.statsEmpty"),
+          }}
+        />
+      </StatsSection>
+    </>
   );
 }

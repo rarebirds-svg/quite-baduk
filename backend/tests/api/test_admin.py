@@ -446,3 +446,24 @@ async def test_admin_stats_window_clamped(client: AsyncClient) -> None:
     body = r.json()
     assert body["window_days_daily"] <= 90
     assert body["window_days_hourly"] <= 30
+
+
+@pytest.mark.asyncio
+async def test_admin_stats_tz_offset_and_prev_window(client: AsyncClient) -> None:
+    """tz_offset_min shifts buckets into local time; prev totals are present."""
+    await _signup(client, ADMIN_NICK)
+    await _create_game(client)
+    r = await client.get("/api/admin/stats?days=7&tz_offset_min=540")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["tz_offset_min"] == 540
+    # The game we just created lands in "today" in the viewer's local day.
+    assert body["daily_games"][-1]["started"] >= 1
+    assert sum(b["count"] for b in body["hourly_activity"]) >= 1
+    for key in ("prev_logins", "prev_games_started", "prev_games_finished"):
+        assert body[key] == 0
+
+    # Out-of-range offsets are clamped, not rejected.
+    r = await client.get("/api/admin/stats?tz_offset_min=99999")
+    assert r.status_code == 200
+    assert r.json()["tz_offset_min"] == 840
