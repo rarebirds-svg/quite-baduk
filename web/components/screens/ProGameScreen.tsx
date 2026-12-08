@@ -1,7 +1,7 @@
 "use client";
 // 프로 기보 감상 화면 본체 — path/query 두 진입점이 공유한다.
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Board from "@/components/Board";
 import { api, ApiError } from "@/lib/api";
 import { useT, useLocale } from "@/lib/i18n";

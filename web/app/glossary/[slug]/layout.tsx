@@ -1,5 +1,6 @@
 // 글로서리 상세 페이지 SEO 메타.
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/i18n/server";
 import type { ReactNode } from "react";
 
 import { getContent } from "../../../lib/content";
@@ -18,7 +19,7 @@ export function generateMetadata(
     // absolute — 루트 template("%s — Inkbaduk")의 브랜드 재부착을 막아 이중 브랜딩 방지.
     title: { absolute: title },
     description,
-    alternates: { canonical },
+    alternates: alternatesFor(`/glossary/${c.slug}`),
     openGraph: {
       title,
       description,

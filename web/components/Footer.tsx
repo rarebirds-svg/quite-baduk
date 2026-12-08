@@ -1,6 +1,6 @@
 "use client";
 // 전 페이지 공통 푸터 — InkBaduk 워드마크·정책 링크·저작권을 담는다.
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import { useT } from "@/lib/i18n";
 import { BrandMark } from "@/components/editorial/BrandMark";
 import { IS_APP_SHELL } from "@/lib/appShell";

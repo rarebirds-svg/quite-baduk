@@ -2,7 +2,7 @@
 // 홈 랜딩의 "오늘의 한 수" 미니 프리뷰 — 오늘 문제의 판·차례·주제를 보여주고
 // /daily로 보낸다. 대국을 시작하지 않아도 매일 한 문제 풀고 가는 루틴용.
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import { ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";

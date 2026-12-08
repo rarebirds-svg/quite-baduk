@@ -1,5 +1,5 @@
 // 글로서리 상세 페이지 — 마크다운 본문을 server-side 렌더.
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import { notFound } from "next/navigation";
 
 import { getContent } from "../../../lib/content";

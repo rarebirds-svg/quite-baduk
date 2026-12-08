@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- URL 기반 다국어 — 영어판을 `/en/…` 경로로 제공한다(`web/middleware.ts`가 접두사를 떼어 같은 라우트로 rewrite). `<html lang>`·canonical·hreflang(ko/en/x-default=en)·OG locale이 요청 언어를 따르고, 사이트맵에 영어 URL과 `xhtml:link` 대안을 싣는다. 처음 온 비한국어권 브라우저는 `/en`으로 이동(로봇 제외), 언어 전환은 `locale` 쿠키로 기억한다. 본문이 아직 한국어뿐인 용어사전·FAQ·이 달의 명국·테마는 영어판 색인에서 제외(`lib/i18n/paths.ts`의 `hasEnglishVersion`).
 - Capacitor 8 Android 앱 셸 (`web/android/`) — 기존 Next.js 웹앱을 네이티브 WebView로 감싼 모바일 클라이언트.
   - Bearer 토큰 인증 (`lib/sessionToken.ts`, Capacitor Preferences) — HttpOnly 쿠키와 병행; 웹 브라우저는 쿠키, 앱은 Bearer.
   - 정적 export 빌드 스크립트 (`web/scripts/build-app.sh`): `BUILD_TARGET=app`으로 `output:"export"` 전환, 웹 전용 라우트 임시 제외 후 `web/out` 생성.

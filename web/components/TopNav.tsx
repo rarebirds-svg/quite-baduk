@@ -1,10 +1,9 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Sun, Moon, Laptop } from "lucide-react";
-import { useT, useLocale, setLocale } from "@/lib/i18n";
+import { useT, useLocale, switchLocale } from "@/lib/i18n";
 import { api } from "@/lib/api";
 import { setSessionToken } from "@/lib/sessionToken";
 import { useAuthStore } from "@/store/authStore";
@@ -19,13 +18,14 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
 
 export default function TopNav() {
   const t = useT();
   const [locale] = useLocale();
   const { theme, setTheme, resolvedTheme } = useTheme();
   const { session, setSession, isAdmin, setIsAdmin } = useAuthStore();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -133,7 +133,7 @@ export default function TopNav() {
           )}
 
           <button
-            onClick={() => setLocale(locale === "ko" ? "en" : "ko")}
+            onClick={() => switchLocale(locale === "ko" ? "en" : "ko")}
             aria-label={t("nav.toggleLanguage")}
             className="flex h-9 w-9 shrink-0 items-center justify-center border border-ink-faint font-mono text-[10px] font-semibold uppercase tracking-label text-ink-mute hover:bg-paper-deep"
           >

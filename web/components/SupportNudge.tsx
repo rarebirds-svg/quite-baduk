@@ -2,7 +2,7 @@
 // 한 세션당 한 번만 보이는 부드러운 후원 안내 카드. 게임 종료/일일 챌린지
 // streak 등 의미 있는 모먼트에 mount 시 자동 표시되도록 부모가 호출.
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import { X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 

@@ -1,6 +1,6 @@
 "use client";
 // FAQ 인덱스의 client 부분 — Hero + Accordion + 푸터 CTA (모두 i18n).
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 
 import { useT } from "@/lib/i18n";
 import { Hero } from "@/components/editorial/Hero";

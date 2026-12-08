@@ -1,5 +1,6 @@
 // 월간 픽 페이지 SEO 메타.
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/i18n/server";
 import type { ReactNode } from "react";
 import { formatGameResult } from "@/lib/formatResult";
 
@@ -34,7 +35,7 @@ export async function generateMetadata(
     return {
       title,
       description,
-      alternates: { canonical },
+      alternates: alternatesFor(`/spectate/picks/monthly/${p.yyyymm}`),
       openGraph: { title, description, url: canonical },
     };
   } catch {

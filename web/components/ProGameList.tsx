@@ -1,8 +1,7 @@
 "use client";
 // 프로 기보 목록 — 명국선·세계기전·최근 토글과 서버 검색·페이지네이션을 갖춘 관전 탭 본문.
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/components/LocaleLink";
 import { api, ApiError } from "@/lib/api";
 import { useT, useLocale } from "@/lib/i18n";
 import { formatProEvent } from "@/lib/proEvent";
@@ -15,6 +14,7 @@ import {
 import { proGameHref } from "@/lib/routes";
 import { formatGameResult } from "@/lib/formatResult";
 import { PAGE_SIZE } from "@/lib/proList";
+import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
 
 interface ProRow {
   id: number;
@@ -53,7 +53,7 @@ export function ProGameList({
 }) {
   const t = useT();
   const [locale] = useLocale();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const [collection, setCollection] = useState<Collection>("masterpiece");
   const [page, setPage] = useState(0);
   const [q, setQ] = useState("");

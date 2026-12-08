@@ -12,7 +12,7 @@ EXCLUDES=(
   "app/spectate/picks" "app/spectate/themes"
   "app/spectate/[id]" "app/spectate/pro/[id]" "app/spectate/pro/archive"
   "app/game/play/[id]" "app/game/review/[id]"
-  "app/sitemap.ts" "app/robots.ts"
+  "app/sitemap.ts" "app/robots.ts" "middleware.ts"
 )
 
 STASH="$WEB_DIR/.app-shell-excluded"

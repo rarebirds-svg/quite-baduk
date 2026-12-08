@@ -1,6 +1,6 @@
 // FAQ 상세 — Breadcrumb + Hero + editorial-prose 본문 + 체험 CTA + prev/next (글로서리 상세와 동일 패턴).
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 
 import { getContent, getContentSlugs, htmlToText } from "../../../lib/content";
 import { Hero } from "@/components/editorial/Hero";
