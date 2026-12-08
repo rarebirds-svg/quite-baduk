@@ -196,3 +196,24 @@ async def test_session_purge_sees_fresh_value(db_engine, monkeypatch):
     assert db_val is not None
     # SQLite는 tz 정보를 떨군다 — naive로 비교.
     assert db_val.replace(tzinfo=None) == fresh.replace(tzinfo=None)
+
+
+@pytest.mark.asyncio
+async def test_flush_also_stamps_open_session_history(session_factory, seeded_session):
+    """퍼널 재방문 판정용 — flush가 열린 session_history 행의 last_active_at도 갱신한다."""
+    from app.models import SessionHistory
+
+    async with session_factory() as s:
+        s.add(SessionHistory(session_id=seeded_session, nickname="qa", nickname_key="qa"))
+        s.add(SessionHistory(
+            session_id=seeded_session, nickname="qa", nickname_key="qa",
+            ended_at=dt.datetime(2026, 5, 1),
+        ))
+        await s.commit()
+    seen = dt.datetime(2026, 5, 27, 9, 30, tzinfo=dt.UTC)
+    lsc.stamp(seeded_session, when=seen)
+    assert await lsc.flush_due(session_factory, force=True) == 1
+    async with session_factory() as s:
+        rows = (await s.execute(select(SessionHistory).order_by(SessionHistory.id))).scalars().all()
+    assert rows[0].last_active_at == seen.replace(tzinfo=None)
+    assert rows[1].last_active_at is None

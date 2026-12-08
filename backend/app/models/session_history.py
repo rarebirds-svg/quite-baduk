@@ -23,3 +23,7 @@ class SessionHistory(Base):
     ended_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     # "logout" | "idle_purge" | "replaced" | None (still active)
     end_reason: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    # 퍼널 측정(migration 0021) — 세션 시작 시 국가·언어, 마지막 활동 시각(재방문 판정).
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    locale: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    last_active_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
