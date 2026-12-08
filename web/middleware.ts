@@ -12,6 +12,10 @@ import {
 } from "./lib/i18n/paths";
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+// next dev는 rewrite된 내부 요청(/en → /)에 미들웨어를 한 번 더 태운다. 그때 다시 언어 감지를
+// 하면 /en으로 되돌려 보내 무한 리디렉션이 된다. 프로세스마다 다른 표식으로 내부 요청만 통과시킨다.
+const INTERNAL_HEADER = "x-inkbaduk-internal";
+const INTERNAL_TOKEN = crypto.randomUUID();
 // 검색 로봇은 언어 자동 이동 대상에서 뺀다 — 각 언어판을 그대로 색인해야 한다.
 const BOT_RE = /bot|crawl|spider|slurp|yeti|daum|bingpreview|facebookexternalhit|embedly|preview/i;
 
@@ -31,13 +35,16 @@ function forward(req: NextRequest, locale: "ko" | "en", path: string, rewrite: b
   const headers = new Headers(req.headers);
   headers.set(LOCALE_HEADER, locale);
   headers.set(PATH_HEADER, path);
+  headers.delete(INTERNAL_HEADER);
   if (!rewrite) return NextResponse.next({ request: { headers } });
   const url = req.nextUrl.clone();
   url.pathname = path;
+  headers.set(INTERNAL_HEADER, INTERNAL_TOKEN);
   return NextResponse.rewrite(url, { request: { headers } });
 }
 
 export function middleware(req: NextRequest) {
+  if (req.headers.get(INTERNAL_HEADER) === INTERNAL_TOKEN) return NextResponse.next();
   const { pathname, search } = req.nextUrl;
   const { locale, path } = splitLocale(pathname);
   const saved = req.cookies.get(LOCALE_COOKIE)?.value;
