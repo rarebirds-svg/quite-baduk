@@ -401,6 +401,13 @@ class KataGoAdapter:
                     pipe_healthy = False
                 # Drain any trailing 'info move' lines plus the final
                 # GTP response ('= ...\\n\\n' or '? ...\\n\\n').
+                #
+                # KataGo ends a stopped kata-analyze stream with a single
+                # blank line. The info lines before it are usually already
+                # consumed by the loop above, so the drain often sees only
+                # b"\n" — the buffer then never ends with b"\n\n". Treat any
+                # bare blank line as the terminator; otherwise we waited
+                # 1.5s and killed a healthy process after every analyze.
                 buffer = b""
                 saw_terminator = False
                 try:
@@ -414,7 +421,11 @@ class KataGoAdapter:
                         text = line.decode("utf-8", errors="replace")
                         if text.strip().startswith("info move"):
                             collected.append(text)
-                        if buffer.endswith(b"\n\n") or buffer.endswith(b"\r\n\r\n"):
+                        if (
+                            not line.strip()
+                            or buffer.endswith(b"\n\n")
+                            or buffer.endswith(b"\r\n\r\n")
+                        ):
                             saw_terminator = True
                             break
                 except TimeoutError:

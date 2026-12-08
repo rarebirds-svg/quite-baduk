@@ -7,8 +7,13 @@ The backend talks to KataGo over GTP and expects the binary at
 
 ```bash
 brew install katago
+brew pin katago   # 운영 엔진이 `brew upgrade`로 무심코 바뀌지 않게 고정
 ln -sf /opt/homebrew/bin/katago bin/katago
 ```
+
+`KATAGO_MODEL_PATH`/`KATAGO_HUMAN_MODEL_PATH`는 `/opt/homebrew/share/katago/`가
+아니라 이 디렉터리의 `models/` 사본을 가리키게 둔다. brew 업그레이드가 공유
+폴더의 네트워크 파일을 바꾸거나 지우면 엔진이 뜨지 않는다.
 
 The Homebrew bottle is built with `USE_BACKEND=METAL`, the same path the
 production runbook expects. `bin/katago version` should report

@@ -422,3 +422,68 @@ async def test_stop_no_op_when_no_process() -> None:
     adapter._proc = None
     await adapter.stop()  # should not raise
     assert adapter._proc is None
+
+
+# ─── analyze stream termination ───────────────────────────────────────────────
+
+
+class _StopAwareStdin(_FakeStdin):
+    """Feeds scripted lines to stdout once the bare-newline stop arrives,
+    the way KataGo answers a stopped ``kata-analyze`` stream."""
+
+    def __init__(self, stdout: _FakeStdout, on_stop: list[bytes]) -> None:
+        super().__init__()
+        self._stdout = stdout
+        self._on_stop = on_stop
+
+    def write(self, data: bytes) -> None:
+        super().write(data)
+        if data == b"\n":
+            for line in self._on_stop:
+                self._stdout.feed(line)
+
+
+_INFO = (
+    b"info move D4 visits 10 utility 0.0 winrate 0.55 scoreMean 1.0 "
+    b"scoreLead 1.0 prior 0.2 lcb 0.5 order 0 pv D4 Q16\n"
+)
+
+
+def _analyze_proc(on_stop: list[bytes]) -> Any:
+    proc = _make_fake_proc([b"=\n", _INFO])
+    proc.stdin = _StopAwareStdin(proc.stdout, on_stop)
+    return proc
+
+
+@pytest.mark.asyncio
+async def test_analyze_keeps_process_when_stop_answers_bare_blank_line() -> None:
+    """Real KataGo answers the stop with only b"\\n" (verified on 1.16.4).
+    That must count as the terminator — not kill the subprocess."""
+    adapter = KataGoAdapter()
+    proc = _analyze_proc([b"\n"])
+    _attach(adapter, proc)
+    result = await adapter.analyze(side="B", max_visits=10)
+    assert result.top_moves
+    proc.terminate.assert_not_called()
+    assert adapter._proc is proc
+
+
+@pytest.mark.asyncio
+async def test_analyze_keeps_process_when_trailing_info_precedes_blank() -> None:
+    adapter = KataGoAdapter()
+    proc = _analyze_proc([_INFO, b"\n"])
+    _attach(adapter, proc)
+    await adapter.analyze(side="B", max_visits=10)
+    proc.terminate.assert_not_called()
+    assert adapter._proc is proc
+
+
+@pytest.mark.asyncio
+async def test_analyze_restarts_when_stream_never_terminates() -> None:
+    """No terminator within the drain window → force a clean restart."""
+    adapter = KataGoAdapter()
+    proc = _analyze_proc([])
+    _attach(adapter, proc)
+    await adapter.analyze(side="B", max_visits=10)
+    proc.terminate.assert_called_once()
+    assert adapter._proc is None
