@@ -18,7 +18,7 @@ trap 'rm -rf "$tmp"' EXIT
 # now 픽스처: 2026-09-04 12:00:00 KST → epoch
 NOW=$(date -j -f "%Y-%m-%d %H:%M:%S" "2026-09-04 12:00:00" +%s 2>/dev/null \
   || date -d "2026-09-04 12:00:00" +%s)
-TOKEN="sk-ant-fixture-DO-NOT-PRINT"
+TOKEN="sk-ant-oat01-fixture_DO-NOT-PRINT"
 
 write_cred() {  # write_cred <refreshTokenExpiresAt(ms)>
   printf '{"claudeAiOauth":{"accessToken":"%s","refreshToken":"%s","refreshTokenExpiresAt":%s}}\n' \
@@ -133,6 +133,30 @@ put_token 10 644
 run_token
 check "종료코드 2" 2 "$rc"
 check "chmod 안내" 1 "$(echo "$out" | grep -c 'chmod 600')"
+
+echo "12) 토큰 파일에 명령어가 저장됨(클립보드 사고) → fail 형식 오류"
+put_token 10
+printf 'mkdir -p ~/.config/inkbaduk && chmod 700 ~/.config/inkbaduk\n' > "$tmp/token"
+run_token
+check "종료코드 1" 1 "$rc"
+check "형식 오류 문구" 1 "$(echo "$out" | grep -c '^fail: Claude 장기 토큰 파일 형식 오류')"
+check "파일 내용 미노출" 0 "$(echo "$out" | grep -c 'mkdir')"
+
+echo "13) 접두사는 맞지만 토큰 뒤에 다른 문자가 붙음 → fail 형식 오류"
+printf '%s claude -p "say ok"\n' "$TOKEN" > "$tmp/token"; chmod 600 "$tmp/token"
+run_token
+check "종료코드 1" 1 "$rc"
+check "토큰 미노출" 0 "$(echo "$out" | grep -c "$TOKEN")"
+
+echo "14) 앞뒤 공백·줄바꿈이 섞인 정상 토큰 → ok (러너도 공백을 지운다)"
+printf '  %s\n\n' "$TOKEN" > "$tmp/token"; chmod 600 "$tmp/token"
+run_token
+check "종료코드 0" 0 "$rc"
+
+echo "15) 접두사만 있고 본문이 없음 → fail"
+printf 'sk-ant-oat01-\n' > "$tmp/token"; chmod 600 "$tmp/token"
+run_token
+check "종료코드 1" 1 "$rc"
 
 echo ""
 echo "통과 $pass / 실패 $fail"
