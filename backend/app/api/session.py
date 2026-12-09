@@ -121,9 +121,11 @@ async def create_session(
 
     # Append an audit log row so the admin console can see historical
     # logins even after the session itself is deleted.
+    from app.core.analytics.funnel import request_locale
     from app.models import SessionHistory
     db.add(SessionHistory(
         session_id=sess.id, nickname=display, nickname_key=key,
+        country=sess.country, locale=request_locale(request),
     ))
     await db.commit()
 

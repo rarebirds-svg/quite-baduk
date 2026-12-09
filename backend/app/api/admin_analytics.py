@@ -7,6 +7,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
+from app.core.analytics.funnel import FunnelRow, compute_funnel
 from app.deps import AdminSession, DbSession
 from app.models.visit_hit import VisitHit
 
@@ -131,4 +132,37 @@ async def analytics(
             CountryRow(country=r[0], pageviews=int(r[1]), uniques=int(r[2]))
             for r in country_rows
         ],
+    )
+
+
+class FunnelRowOut(BaseModel):
+    key: str
+    visitors: int
+    sessions: int
+    first_move: int
+    finished: int
+    returned: int
+
+
+class FunnelOverview(BaseModel):
+    window_days: int
+    overall: FunnelRowOut
+    by_locale: list[FunnelRowOut]
+    by_country: list[FunnelRowOut]
+
+
+def _row_out(r: FunnelRow) -> FunnelRowOut:
+    return FunnelRowOut(**r.__dict__)
+
+
+@router.get("/funnel", response_model=FunnelOverview)
+async def funnel(_: AdminSession, db: DbSession, days: int = 30) -> FunnelOverview:
+    """입문 퍼널 — 방문 → 세션 시작 → 첫 착수 → 완주 → 재방문, 언어·국가별."""
+    days = max(1, min(days, 180))
+    f = await compute_funnel(db, days=days)
+    return FunnelOverview(
+        window_days=f.window_days,
+        overall=_row_out(f.overall),
+        by_locale=[_row_out(r) for r in f.by_locale],
+        by_country=[_row_out(r) for r in f.by_country],
     )

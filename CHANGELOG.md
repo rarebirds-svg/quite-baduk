@@ -4,6 +4,7 @@
 
 ### Added
 - 구글 계정 연동 노출 — 대국이 끝난 직후와 전적 화면에 "이 대국, 계속 보관할까요?" 카드(`components/SaveGamesNudge.tsx`)를 띄워 닉네임 세션 이용자에게 연동을 권한다. 연동 후엔 원래 보던 화면으로 돌아와 결과를 알린다. 기능 켜짐 여부 조회는 `lib/hooks/useGoogleLink.ts`로 한 번만 한다. 개인정보처리방침에 선택 연동 시 받는 항목(Google ID·이메일·이름), 보관, Google OAuth 이동, 필수 쿠키 목록을 반영했다.
+- 입문 퍼널 측정 — 어드민 방문 통계 화면에 "방문 → 세션 시작 → 첫 착수 → 완주 → 재방문" 표(전체·언어별·국가별)를 추가했다 (`GET /api/admin/funnel?days=`, `app/core/analytics/funnel.py`, `components/admin/FunnelTable.tsx`). 세션 이력에 국가·언어(locale 쿠키 우선, 없으면 Accept-Language)·마지막 활동 시각을, 대국에 시작 세션 이력 id를 기록한다. 마이그레이션 0021 (기존 데이터는 가능한 범위에서 역채움).
 - Capacitor 8 Android 앱 셸 (`web/android/`) — 기존 Next.js 웹앱을 네이티브 WebView로 감싼 모바일 클라이언트.
   - Bearer 토큰 인증 (`lib/sessionToken.ts`, Capacitor Preferences) — HttpOnly 쿠키와 병행; 웹 브라우저는 쿠키, 앱은 Bearer.
   - 정적 export 빌드 스크립트 (`web/scripts/build-app.sh`): `BUILD_TARGET=app`으로 `output:"export"` 전환, 웹 전용 라우트 임시 제외 후 `web/out` 생성.

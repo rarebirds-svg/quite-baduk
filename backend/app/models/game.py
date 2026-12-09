@@ -61,6 +61,8 @@ class Game(Base):
     sgf_cache: Mapped[str | None] = mapped_column(Text, nullable=True)
     # 대국을 만든 세션의 계정(연동돼 있었다면). 세션이 만료·삭제돼도 같은
     # 계정으로 다시 연동한 새 세션이 이 대국을 자기 것으로 본다(app.ownership).
+    # 퍼널 측정(migration 0021) — 세션 행이 지워져도 시작 세션(session_history)과 이어지게.
+    session_history_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     account_id: Mapped[int | None] = mapped_column(
         ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True, index=True
     )
