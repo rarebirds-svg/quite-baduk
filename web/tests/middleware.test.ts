@@ -91,4 +91,18 @@ describe("middleware", () => {
     );
     expect(res.headers.get("location")).toBe("http://localhost:13000/en");
   });
+
+  it("handles the Cloudflare tunnel setup (public https, server on plain http)", () => {
+    const proxied = (path: string, headers: Record<string, string> = {}) =>
+      new NextRequest(new URL(path, "http://localhost:3000"), {
+        headers: { host: "www.inkbaduk.com", "x-forwarded-proto": "https", ...headers },
+      });
+    const en = middleware(proxied("/en/daily"));
+    expect(en.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(en.headers.get("x-middleware-request-x-inkbaduk-locale")).toBe("en");
+    const redirect = middleware(proxied("/", { "accept-language": "en-US" }));
+    expect(redirect.headers.get("location")).toBe("https://www.inkbaduk.com/en");
+    const neutral = middleware(proxied("/en/admin?x=1"));
+    expect(neutral.headers.get("location")).toBe("https://www.inkbaduk.com/admin?x=1");
+  });
 });
