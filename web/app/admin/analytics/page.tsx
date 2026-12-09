@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { api, authFailure, type AuthFailure } from "@/lib/api";
 import { AdminAuthNotice } from "@/components/admin/AdminAuthNotice";
+import { FunnelTable, type FunnelOverview } from "@/components/admin/FunnelTable";
 import { useAuthStore } from "@/store/authStore";
 
 interface Overview {
@@ -34,6 +35,7 @@ export default function AnalyticsPage() {
   const [authError, setAuthError] = useState<AuthFailure | null>(null);
   const [queries, setQueries] = useState<SearchRow[]>([]);
   const [uploadMsg, setUploadMsg] = useState<string | null>(null);
+  const [funnel, setFunnel] = useState<FunnelOverview | null>(null);
 
   useEffect(() => {
     if (!session) { router.replace("/"); return; }
@@ -43,6 +45,9 @@ export default function AnalyticsPage() {
     api<Overview>(`/api/admin/analytics?days=${days}`)
       .then(setData)
       .catch((e) => { const f = authFailure(e); if (f) setAuthError(f); });
+    api<FunnelOverview>(`/api/admin/funnel?days=${days}`)
+      .then((f) => setFunnel(f && f.overall && Array.isArray(f.by_locale) ? f : null))
+      .catch(() => setFunnel(null));
   }, [days]);
 
   useEffect(() => {
@@ -110,6 +115,8 @@ export default function AnalyticsPage() {
       </div>
 
       {data && data.daily.length > 0 && <DailyTrend daily={data.daily} />}
+
+      {funnel && <FunnelTable data={funnel} />}
 
       <Section title="유입 경로">
         {data?.sources.map((s, i) => (

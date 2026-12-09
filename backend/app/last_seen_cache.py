@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import structlog
 from sqlalchemy import update as _sa_update
 
-from app.models import Session
+from app.models import Session, SessionHistory
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -62,6 +62,13 @@ async def flush_due(
                 _sa_update(Session).where(Session.id == sid).values(last_seen_at=seen)
             )
             rc = getattr(res, "rowcount", 0)
+            if rc:
+                # 퍼널 재방문 판정용 — 열린 감사 행에도 마지막 활동 시각을 남긴다.
+                await db.execute(
+                    _sa_update(SessionHistory)
+                    .where(SessionHistory.session_id == sid, SessionHistory.ended_at.is_(None))
+                    .values(last_active_at=seen.replace(tzinfo=None))
+                )
             entry = _cache.get(sid)
             if rc == 0:
                 # Orphan — DB row gone. Only pop if our snapshot is still

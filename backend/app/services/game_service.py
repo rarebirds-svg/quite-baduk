@@ -138,8 +138,21 @@ async def create_game(
     resolved_player = get_player(ai_player)
     resolved_style = resolved_player.style if resolved_player else ai_style
 
+    # 퍼널 측정 — 이 대국을 시작 세션의 감사 행(session_history)과 잇는다.
+    from app.models import SessionHistory
+
+    history_id = (
+        await db.execute(
+            select(SessionHistory.id)
+            .where(SessionHistory.session_id == session.id)
+            .order_by(SessionHistory.id.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+
     game = Game(
         session_id=session.id,
+        session_history_id=history_id,
         account_id=session.account_id,
         user_nickname=session.nickname,
         user_rank=user_rank,
