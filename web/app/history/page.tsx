@@ -10,6 +10,7 @@ import { formatRank, type Rank } from "@/components/RankPicker";
 import { gameReviewHref } from "@/lib/routes";
 import { formatGameResult } from "@/lib/formatResult";
 import { Download } from "lucide-react";
+import SaveGamesNudge from "@/components/SaveGamesNudge";
 
 interface BucketRow {
   total: number;
@@ -94,6 +95,7 @@ export default function HistoryPage() {
   return (
     <div className="mx-auto max-w-6xl py-8 px-4">
       <Hero title={t("nav.history")} subtitle={t("session.ephemeralNote")} />
+      <SaveGamesNudge variant="history" className="mt-4" />
 
       {stats && (
         <>

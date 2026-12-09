@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- 구글 계정 연동 노출 — 대국이 끝난 직후와 전적 화면에 "이 대국, 계속 보관할까요?" 카드(`components/SaveGamesNudge.tsx`)를 띄워 닉네임 세션 이용자에게 연동을 권한다. 연동 후엔 원래 보던 화면으로 돌아와 결과를 알린다. 기능 켜짐 여부 조회는 `lib/hooks/useGoogleLink.ts`로 한 번만 한다. 개인정보처리방침에 선택 연동 시 받는 항목(Google ID·이메일·이름), 보관, Google OAuth 이동, 필수 쿠키 목록을 반영했다.
 - 영어 용어사전 51항목·FAQ 20항목 (`web/content/en/<kind>/<slug>.md`, 한국어와 같은 slug). `/en/glossary`·`/en/faq`가 영어 본문·제목·메타를 내고, 본문 내부 링크는 `/en` 경로로 바뀐다. 영어판 파일이 없는 항목(자동 게시 잡이 새로 올린 한국어 글 등)은 한국어로 폴백하고 canonical을 한국어 URL로 둔다. 영어 인덱스의 머리글자 필터는 초성 대신 알파벳.
 - 프로 기보 기사명·기전명 인코딩 깨짐(UTF-8을 Latin-1로 읽은 mojibake)을 화면 단계에서 복구(`lib/proLocale.repairMojibake`) — 운영 DB 26건이 아직 깨진 채 저장돼 있어 `scripts/repair_pro_mojibake.py` 실행 전에도 바르게 보이도록. 이름 없이 흑/백만 적힌 옛 기보는 영어판에서 Black/White로 표시.
 - URL 기반 다국어 — 영어판을 `/en/…` 경로로 제공한다(`web/middleware.ts`가 접두사를 떼어 같은 라우트로 rewrite). `<html lang>`·canonical·hreflang(ko/en/x-default=en)·OG locale이 요청 언어를 따르고, 사이트맵에 영어 URL과 `xhtml:link` 대안을 싣는다. 처음 온 비한국어권 브라우저는 `/en`으로 이동(로봇 제외), 언어 전환은 `locale` 쿠키로 기억한다. 본문이 아직 한국어뿐인 용어사전·FAQ·이 달의 명국·테마는 영어판 색인에서 제외(`lib/i18n/paths.ts`의 `hasEnglishVersion`).
