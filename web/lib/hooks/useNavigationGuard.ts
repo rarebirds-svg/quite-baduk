@@ -1,7 +1,7 @@
 "use client";
 // 진행 중 대국 페이지에서 다른 화면으로 이탈할 때 컨펌 모달을 띄우기 위한 글로벌 navigation 가드 훅과 헬퍼.
 import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
 
 type GuardSlot = {
   active: boolean;
@@ -42,7 +42,7 @@ export function useNavigationGuard({
   onRequest: () => void;
   message?: string;
 }) {
-  const router = useRouter();
+  const router = useLocaleRouter();
   const onRequestRef = useRef(onRequest);
   onRequestRef.current = onRequest;
 

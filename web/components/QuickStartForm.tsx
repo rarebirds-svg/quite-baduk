@@ -1,9 +1,8 @@
 "use client";
 // 랜딩의 원클릭 시작 폼 — 닉네임 한 줄로 세션과 기본 대국을 만들어 대국 화면으로 보낸다.
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import GoogleContinueLink from "@/components/GoogleContinueLink";
-import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { errorMessageKey } from "@/lib/api";
 import { useT } from "@/lib/i18n";
@@ -16,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import RankPicker, { type Rank } from "@/components/RankPicker";
 import BoardSizePicker from "@/components/BoardSizePicker";
+import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
 
 // 랜딩의 다른 요소(보드 프리뷰 등)가 이 입력에 포커스를 줄 수 있도록 id를 공개한다.
 export const QUICK_START_INPUT_ID = "quickstart-nickname";
@@ -24,7 +24,7 @@ export const QUICK_START_INPUT_ID = "quickstart-nickname";
 // 때는 꺼서 페이지가 열리자마자 CTA로 스크롤이 튀는 것을 막는다.
 export default function QuickStartForm({ autoFocus = true }: { autoFocus?: boolean }) {
   const t = useT();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const session = useAuthStore((s) => s.session);
 
   const [nickname, setNickname] = useState("");

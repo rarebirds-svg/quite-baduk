@@ -1,35 +1,38 @@
 // FAQ 상세 — Breadcrumb + Hero + editorial-prose 본문 + 체험 CTA + prev/next (글로서리 상세와 동일 패턴).
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 
 import { getContent, getContentSlugs, htmlToText } from "../../../lib/content";
+import { absoluteUrl } from "@/lib/i18n/paths";
+import { requestLocale } from "@/lib/i18n/server";
+import { translate, type Locale } from "@/lib/i18n/translate";
 import { Hero } from "@/components/editorial/Hero";
 import { RuleDivider } from "@/components/editorial/RuleDivider";
 import PlayCta from "@/components/editorial/PlayCta";
-
-const BASE = "https://inkbaduk.com";
 
 interface AdjacentEntry {
   slug: string;
   title: string;
 }
 
-function adjacents(currentSlug: string): { prev: AdjacentEntry | null; next: AdjacentEntry | null } {
+function adjacents(currentSlug: string, locale: Locale): { prev: AdjacentEntry | null; next: AdjacentEntry | null } {
   const slugs = getContentSlugs("faq");
   const idx = slugs.indexOf(currentSlug);
   if (idx < 0) return { prev: null, next: null };
   const toEntry = (s: string | undefined): AdjacentEntry | null => {
     if (!s) return null;
-    const c = getContent("faq", s);
+    const c = getContent("faq", s, locale);
     return c ? { slug: c.slug, title: c.title } : null;
   };
   return { prev: toEntry(slugs[idx - 1]), next: toEntry(slugs[idx + 1]) };
 }
 
 export default function FaqDetail({ params }: { params: { slug: string } }) {
-  const c = getContent("faq", params.slug);
+  const locale = requestLocale();
+  const c = getContent("faq", params.slug, locale);
   if (c === null) notFound();
-  const { prev, next } = adjacents(params.slug);
+  const { prev, next } = adjacents(params.slug, locale);
+  const url = (p: string) => absoluteUrl(p, c.locale);
 
   // 검색 결과 Q&A 리치 표시를 위한 구조화 데이터 (schema.org QAPage).
   const qaJsonLd = {
@@ -47,19 +50,19 @@ export default function FaqDetail({ params }: { params: { slug: string } }) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "홈", item: `${BASE}/` },
-      { "@type": "ListItem", position: 2, name: "자주 묻는 질문", item: `${BASE}/faq` },
+      { "@type": "ListItem", position: 1, name: translate(locale, "nav.home"), item: url("/") },
+      { "@type": "ListItem", position: 2, name: translate(locale, "faq.volume"), item: url("/faq") },
       {
         "@type": "ListItem",
         position: 3,
         name: c.title,
-        item: `${BASE}/faq/${c.slug}`,
+        item: url(`/faq/${c.slug}`),
       },
     ],
   };
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+    <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8" lang={c.locale}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(qaJsonLd).replace(/</g, "\\u003c") }}
@@ -95,7 +98,7 @@ export default function FaqDetail({ params }: { params: { slug: string } }) {
               className="group flex flex-col gap-1 font-sans text-sm text-ink-mute transition-base hover:text-oxblood"
             >
               <span className="font-mono text-[11px] font-semibold uppercase tracking-label text-ink-faint">
-                ← 이전
+                ← {translate(locale, "glossary.prevEntry")}
               </span>
               <span className="font-serif text-base">{prev.title}</span>
             </Link>
@@ -106,7 +109,7 @@ export default function FaqDetail({ params }: { params: { slug: string } }) {
               className="group flex flex-col gap-1 font-sans text-sm text-ink-mute transition-base hover:text-oxblood sm:items-end sm:text-right"
             >
               <span className="font-mono text-[11px] font-semibold uppercase tracking-label text-ink-faint">
-                다음 →
+                {translate(locale, "glossary.nextEntry")} →
               </span>
               <span className="font-serif text-base">{next.title}</span>
             </Link>

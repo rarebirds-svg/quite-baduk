@@ -3,25 +3,34 @@ import { notFound } from "next/navigation";
 import ProGameScreen, {
   type ProGameDetail,
 } from "@/components/screens/ProGameScreen";
+import { absoluteUrl } from "@/lib/i18n/paths";
+import { localizePlayer } from "@/lib/proLocale";
+import { requestLocale } from "@/lib/i18n/server";
+import type { Locale } from "@/lib/i18n/translate";
 import PlayCta from "@/components/editorial/PlayCta";
 import ShareButtons from "@/components/editorial/ShareButtons";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-const BASE = "https://inkbaduk.com";
 
 // 탐색 경로 리치 표시를 위한 구조화 데이터 (schema.org BreadcrumbList).
-function breadcrumbJsonLd(game: ProGameDetail) {
+function breadcrumbJsonLd(game: ProGameDetail, locale: Locale) {
+  const url = (path: string) => absoluteUrl(path, locale);
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "홈", item: `${BASE}/` },
-      { "@type": "ListItem", position: 2, name: "프로 기보", item: `${BASE}/spectate/pro` },
+      { "@type": "ListItem", position: 1, name: locale === "en" ? "Home" : "홈", item: url("/") },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: locale === "en" ? "Pro games" : "프로 기보",
+        item: url("/spectate/pro"),
+      },
       {
         "@type": "ListItem",
         position: 3,
-        name: `${game.black_player} vs ${game.white_player}`,
-        item: `${BASE}/spectate/pro/${game.id}`,
+        name: `${localizePlayer(game.black_player, locale)} vs ${localizePlayer(game.white_player, locale)}`,
+        item: url(`/spectate/pro/${game.id}`),
       },
     ],
   };
@@ -49,6 +58,7 @@ export default async function ProGameByPath({
 }: {
   params: { id: string };
 }) {
+  const locale = requestLocale();
   const game = await fetchProGame(params.id);
   if (game === "not_found") notFound();
   if (game === "unavailable") {
@@ -56,7 +66,7 @@ export default async function ProGameByPath({
     return (
       <>
         <ProGameScreen gameId={Number(params.id)} />
-        <ShareButtons url={`${BASE}/spectate/pro/${params.id}`} className="mt-10" />
+        <ShareButtons url={absoluteUrl(`/spectate/pro/${params.id}`, locale)} className="mt-10" />
         <PlayCta className="mt-12" />
       </>
     );
@@ -66,13 +76,13 @@ export default async function ProGameByPath({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbJsonLd(game)).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(breadcrumbJsonLd(game, locale)).replace(/</g, "\\u003c"),
         }}
       />
       <ProGameScreen gameId={game.id} initialGame={game} />
       <ShareButtons
-        title={`${game.black_player} vs ${game.white_player}`}
-        url={`${BASE}/spectate/pro/${game.id}`}
+        title={`${localizePlayer(game.black_player, locale)} vs ${localizePlayer(game.white_player, locale)}`}
+        url={absoluteUrl(`/spectate/pro/${game.id}`, locale)}
         className="mt-10"
       />
       <PlayCta className="mt-12" />

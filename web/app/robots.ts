@@ -3,6 +3,10 @@ import type { MetadataRoute } from "next";
 
 const BASE = "https://inkbaduk.com";
 
+function withEnglish(paths: string[]): string[] {
+  return paths.flatMap((p) => (p === "/" ? ["/", "/en$", "/en/"] : [p, `/en${p}`]));
+}
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
@@ -14,22 +18,19 @@ export default function robots(): MetadataRoute.Robots {
       // 허브 자체는 종료 앵커(`/spectate$`)로 정확히 그 경로만 허용한다 —
       // 수명이 짧아 색인 가치가 없는 라이브 대국(/spectate/watch,
       // /spectate/<id>)은 더 짧은 매칭인 /spectate에 걸려 계속 차단된다.
-      allow: [
+      // 영어판(/en/…)은 같은 규칙을 접두사만 바꿔 그대로 적용한다.
+      allow: withEnglish([
         "/",
         "/daily",
         "/spectate$",
         "/spectate/pro",
         "/spectate/themes",
         "/spectate/picks",
-      ],
+      ]),
       disallow: [
         "/admin",
-        "/game",
-        "/spectate",
-        "/history",
-        "/settings",
-        "/dev",
         "/api",
+        ...withEnglish(["/game", "/spectate", "/history", "/settings", "/dev"]),
       ],
     },
     sitemap: `${BASE}/sitemap.xml`,

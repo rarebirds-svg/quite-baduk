@@ -1,24 +1,27 @@
 // 글로서리 상세 페이지 — 마크다운 본문을 server-side 렌더.
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import { notFound } from "next/navigation";
 
 import { getContent } from "../../../lib/content";
+import { absoluteUrl } from "@/lib/i18n/paths";
+import { requestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/translate";
 import PlayCta from "@/components/editorial/PlayCta";
 import ShareButtons from "@/components/editorial/ShareButtons";
-
-const BASE = "https://inkbaduk.com";
 
 export default function GlossaryDetail({
   params,
 }: {
   params: { slug: string };
 }) {
-  const c = getContent("glossary", params.slug);
+  const locale = requestLocale();
+  const c = getContent("glossary", params.slug, locale);
   if (c === null) notFound();
+  const url = (p: string) => absoluteUrl(p, c.locale);
 
   // 관련 용어 — 존재하는 항목만 링크로 노출(크롤 가능한 내부링크).
   const relatedItems = (c.related ?? [])
-    .map((slug) => getContent("glossary", slug))
+    .map((slug) => getContent("glossary", slug, locale))
     .filter((r): r is NonNullable<typeof r> => r !== null);
 
   // 검색 결과 용어 리치 표시를 위한 구조화 데이터 (schema.org DefinedTerm).
@@ -27,7 +30,7 @@ export default function GlossaryDetail({
     "@type": "DefinedTerm",
     name: c.title,
     description: c.excerpt,
-    inDefinedTermSet: `${BASE}/glossary`,
+    inDefinedTermSet: url("/glossary"),
   };
 
   // 탐색 경로 리치 표시를 위한 구조화 데이터 (schema.org BreadcrumbList).
@@ -35,19 +38,24 @@ export default function GlossaryDetail({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "홈", item: `${BASE}/` },
-      { "@type": "ListItem", position: 2, name: "용어사전", item: `${BASE}/glossary` },
+      { "@type": "ListItem", position: 1, name: translate(locale, "nav.home"), item: url("/") },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: translate(locale, "breadcrumb.glossary"),
+        item: url("/glossary"),
+      },
       {
         "@type": "ListItem",
         position: 3,
         name: c.title,
-        item: `${BASE}/glossary/${c.slug}`,
+        item: url(`/glossary/${c.slug}`),
       },
     ],
   };
 
   return (
-    <article className="prose">
+    <article className="prose" lang={c.locale}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(definedTermJsonLd).replace(/</g, "\\u003c") }}
@@ -61,9 +69,9 @@ export default function GlossaryDetail({
       </header>
       <div dangerouslySetInnerHTML={{ __html: c.html }} />
       {relatedItems.length > 0 && (
-        <nav aria-label="관련 용어" className="not-prose mt-10 border-t border-ink-faint pt-6">
+        <nav aria-label={translate(locale, "glossary.related")} className="not-prose mt-10 border-t border-ink-faint pt-6">
           <h2 className="mb-3 font-mono text-xs uppercase tracking-label text-ink-faint">
-            관련 용어
+            {translate(locale, "glossary.related")}
           </h2>
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
             {relatedItems.map((r) => (
@@ -81,7 +89,7 @@ export default function GlossaryDetail({
       )}
       <ShareButtons
         title={c.title}
-        url={`${BASE}/glossary/${c.slug}`}
+        url={url(`/glossary/${c.slug}`)}
         className="mt-10 border-t border-ink-faint pt-6"
       />
       <PlayCta className="mt-12" />

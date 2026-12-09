@@ -1,7 +1,6 @@
 "use client";
 // 대국 진행 화면 본체 — path/query 두 진입점이 공유한다.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import Board from "@/components/Board";
 import GameControls from "@/components/GameControls";
 import AnalysisOverlay from "@/components/AnalysisOverlay";
@@ -63,6 +62,7 @@ import {
   useNavigationGuard,
   resolveNavigation,
 } from "@/lib/hooks/useNavigationGuard";
+import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
 
 interface GameMeta {
   board_size: number;
@@ -76,7 +76,7 @@ interface GameMeta {
 export default function GamePlayScreen({ gameId }: { gameId: number }) {
   const t = useT();
   const [locale] = useLocale();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const g = useGameStore();
   const resetGame = useGameStore((s) => s.reset);
   const nickname = useAuthStore((s) => s.session?.nickname ?? null);

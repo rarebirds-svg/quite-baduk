@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useT, useLocale, setLocale, type Locale } from "@/lib/i18n";
+import { useT, useLocale, switchLocale, type Locale } from "@/lib/i18n";
 import { useTheme } from "next-themes";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
@@ -14,13 +13,14 @@ import SoundToggle from "@/components/SoundToggle";
 import PersonaCommentToggle from "@/components/PersonaCommentToggle";
 import AccountLink from "@/components/AccountLink";
 import { Suspense } from "react";
+import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
 
 export default function SettingsPage() {
   const t = useT();
   const [locale] = useLocale();
   const { theme, setTheme } = useTheme();
   const [rank, setRank] = useState<Rank>("5k");
-  const router = useRouter();
+  const router = useLocaleRouter();
   const setSession = useAuthStore((s) => s.setSession);
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export default function SettingsPage() {
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-sm">{t("settings.language")}</span>
-        <select value={locale} onChange={(e) => setLocale(e.target.value as Locale)} className="border rounded px-2 py-1 dark:bg-gray-900">
+        <select value={locale} onChange={(e) => switchLocale(e.target.value as Locale)} className="border rounded px-2 py-1 dark:bg-gray-900">
           <option value="ko">한국어</option>
           <option value="en">English</option>
         </select>

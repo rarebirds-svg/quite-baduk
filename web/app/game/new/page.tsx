@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useT } from "@/lib/i18n";
 import { gamePlayHref } from "@/lib/routes";
 import { api, ApiError, errorMessageKey } from "@/lib/api";
@@ -20,6 +19,7 @@ import {
 } from "@/components/PlayerPicker";
 import OpponentCuration from "@/components/OpponentCuration";
 import { toast } from "sonner";
+import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
 
 const VALID_HANDICAPS_BY_SIZE: Record<number, number[]> = {
   9: [0, 2, 3, 4, 5],
@@ -29,7 +29,7 @@ const VALID_HANDICAPS_BY_SIZE: Record<number, number[]> = {
 
 export default function NewGamePage() {
   const t = useT();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const [boardSize, setBoardSize] = useState<BoardSize>(19);
   const [rank, setRank] = useState<Rank>("5k");
   // Default is null until mount: picking randomly during SSR would cause a

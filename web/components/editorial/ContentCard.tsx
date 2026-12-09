@@ -1,6 +1,6 @@
 // 글로서리·콘텐츠용 카드 — title + 슬러그 + 짧은 excerpt + CTA, 전체가 Link.
 import * as React from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 
 import { cn } from "@/lib/cn";
 import { RuleDivider } from "./RuleDivider";
