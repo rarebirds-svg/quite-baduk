@@ -30,3 +30,23 @@ describe("localizeRank", () => {
     expect(localizeRank(null, "en")).toBe("");
   });
 });
+
+describe("repairMojibake / placeholder names", () => {
+  it("restores UTF-8 names that were decoded as Latin-1", async () => {
+    const { repairMojibake, localizePlayer } = await import("@/lib/proLocale");
+    const broken = Array.from(new TextEncoder().encode("福井正一"), (b) => String.fromCharCode(b)).join("");
+    expect(repairMojibake(broken)).toBe("福井正一");
+    expect(localizePlayer(broken, "en")).toBe("福井正一");
+  });
+  it("leaves correct names alone", async () => {
+    const { repairMojibake } = await import("@/lib/proLocale");
+    expect(repairMojibake("Lee Changho")).toBe("Lee Changho");
+    expect(repairMojibake("이창호")).toBe("이창호");
+    expect(repairMojibake("Müller")).toBe("Müller");
+  });
+  it("shows colour-only placeholder names in English on the English site", async () => {
+    const { localizePlayer } = await import("@/lib/proLocale");
+    expect(localizePlayer("흑", "en")).toBe("Black");
+    expect(localizePlayer("흑", "ko")).toBe("흑");
+  });
+});

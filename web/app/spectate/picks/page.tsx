@@ -1,13 +1,14 @@
 // 이 달의 명국 인덱스 — 최근 12개월 + 현재 + 다음 달 픽 리스트.
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/i18n/server";
 
-const BASE = "https://inkbaduk.com";
-
-export const metadata: Metadata = {
+export function generateMetadata(): Metadata {
+  return {
   title: "이 달의 명국 — inkbaduk",
   description: "매월 결정적 알고리즘으로 고른 inkbaduk의 이 달의 명국 픽.",
-  alternates: { canonical: `${BASE}/spectate/picks` },
-};
+  alternates: alternatesFor("/spectate/picks"),
+  };
+}
 
 function monthList(): string[] {
   const now = new Date();

@@ -1,7 +1,7 @@
 "use client";
 // 관전 목록 — 잉크바둑 대국과 프로 기보를 탭으로 나눠 보여주는 페이지.
 import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { useT, useLocale } from "@/lib/i18n";

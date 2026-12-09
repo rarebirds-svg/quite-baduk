@@ -20,35 +20,41 @@ export interface ProSeoGame {
   move_count?: number;
 }
 
-function names(g: ProSeoGame) {
+function names(g: ProSeoGame, locale: Locale) {
   return {
-    black: localizePlayer(g.black_player ?? "Black", "ko"),
-    white: localizePlayer(g.white_player ?? "White", "ko"),
+    black: localizePlayer(g.black_player ?? "Black", locale),
+    white: localizePlayer(g.white_player ?? "White", locale),
   };
 }
 
-// 한국어 검색 매칭용 키워드(바둑 기보)를 제목에 포함한다.
-export function proGameTitle(g: ProSeoGame): string {
-  const { black, white } = names(g);
-  const event = formatProEvent(g.event ?? null, g.round ?? null, "ko");
+// 검색어 매칭용 키워드(ko: 바둑 기보, en: Go game record)를 제목에 포함한다.
+export function proGameTitle(g: ProSeoGame, locale: Locale = "ko"): string {
+  const { black, white } = names(g, locale);
+  const event = formatProEvent(g.event ?? null, g.round ?? null, locale);
   const paren = event ? ` (${event}${g.game_date ? `, ${g.game_date}` : ""})` : "";
-  return `${black} vs ${white} 바둑 기보${paren} — inkbaduk`;
+  const kind = locale === "en" ? "Go game record" : "바둑 기보";
+  return `${black} vs ${white} ${kind}${paren} — inkbaduk`;
 }
 
-export function proGameDescription(g: ProSeoGame): string {
-  const { black, white } = names(g);
-  const blackRank = localizeRank(g.black_rank ?? null, "ko");
-  const whiteRank = localizeRank(g.white_rank ?? null, "ko");
+export function proGameDescription(g: ProSeoGame, locale: Locale = "ko"): string {
+  const { black, white } = names(g, locale);
+  const blackRank = localizeRank(g.black_rank ?? null, locale);
+  const whiteRank = localizeRank(g.white_rank ?? null, locale);
+  const resultLabel = locale === "en" ? "Result" : "결과";
   const meta = [
-    formatProEvent(g.event ?? null, g.round ?? null, "ko"),
+    formatProEvent(g.event ?? null, g.round ?? null, locale),
     g.game_date,
-    g.result ? `결과 ${formatGameResult(g.result, "ko")}` : null,
+    g.result ? `${resultLabel} ${formatGameResult(g.result, locale)}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
+  const body =
+    locale === "en"
+      ? " — replay the game move by move with KataGo analysis."
+      : " 대국을 KataGo로 수순별 복기·관전.";
   return (
     `${black}${blackRank ? ` ${blackRank}` : ""} vs ${white}${whiteRank ? ` ${whiteRank}` : ""}` +
-    ` 대국을 KataGo로 수순별 복기·관전.` +
+    body +
     (meta ? ` ${meta}.` : "")
   );
 }

@@ -1,9 +1,11 @@
 "use client";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { useAuthStore, type Session } from "@/store/authStore";
 import { setSessionToken } from "@/lib/sessionToken";
+import { stripLocale } from "@/lib/i18n/paths";
+import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
 
 const PUBLIC_PATHS = new Set(["/", "/privacy", "/terms", "/support", "/supporters"]);
 // Public route prefixes — viewable without a session, including their
@@ -21,8 +23,9 @@ export function isPublicPath(pathname: string): boolean {
 }
 
 export default function AuthGate({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname() ?? "/";
+  const router = useLocaleRouter();
+  // /en 접두사는 공개 여부 판정과 무관하다 — 접두사를 뗀 경로로 판단한다.
+  const pathname = stripLocale(usePathname() ?? "/");
   const setSession = useAuthStore((s) => s.setSession);
   const session = useAuthStore((s) => s.session);
   const [ready, setReady] = useState(false);

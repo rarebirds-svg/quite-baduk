@@ -1,20 +1,22 @@
 // 프로 기보 전체 크롤 허브 — 911개 상세 페이지로 가는 SSR 내부 링크를 한 페이지에 모아 검색 로봇 도달성을 보장한다.
 import type { Metadata } from "next";
-import Link from "next/link";
+import { alternatesFor } from "@/lib/i18n/server";
+import Link from "@/components/LocaleLink";
 
 import { Hero } from "@/components/editorial/Hero";
 
-const BASE = "https://inkbaduk.com";
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export const revalidate = 3600; // 1시간 캐시 — ingest 후 최대 1시간 내 신규 기보 반영.
 
-export const metadata: Metadata = {
+export function generateMetadata(): Metadata {
+  return {
   title: "프로 기보 전체 목록 — inkbaduk",
   description:
     "KataGo로 복기하는 프로 바둑 명국 전체 목록. 신진서·알파고 시대 명국을 한 곳에서 관전·복기하세요.",
-  alternates: { canonical: `${BASE}/spectate/pro/archive` },
-};
+  alternates: alternatesFor("/spectate/pro/archive"),
+  };
+}
 
 interface ArchiveItem {
   id: number;

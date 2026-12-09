@@ -1,30 +1,32 @@
 // FAQ 상세 페이지 SEO 메타.
 import type { Metadata } from "next";
+import { alternatesFor, requestLocale } from "@/lib/i18n/server";
 import type { ReactNode } from "react";
 
-import { getContent } from "../../../lib/content";
-
-const BASE = "https://inkbaduk.com";
+import { getContent, hasEnglishContent } from "../../../lib/content";
 
 export function generateMetadata(
   { params }: { params: { slug: string } },
 ): Metadata {
-  const c = getContent("faq", params.slug);
+  const locale = requestLocale();
+  const c = getContent("faq", params.slug, locale);
   if (c === null) return { robots: { index: false, follow: false } };
-  const title = c.seoTitle ?? `${c.title} — inkbaduk FAQ`;
+  const title = c.seoTitle ?? (c.locale === "en" ? `${c.title} — inkbaduk FAQ` : `${c.title} — inkbaduk FAQ`);
   const description = c.excerpt || c.title;
-  const canonical = `${BASE}/faq/${c.slug}`;
+  // 영어판 파일이 없는 항목은 /en으로 들어와도 한국어 원문을 정본으로 둔다.
+  const alternates = alternatesFor(`/faq/${c.slug}`, hasEnglishContent("faq", c.slug));
+  const canonical = alternates.canonical;
   return {
     // absolute — 루트 template("%s — Inkbaduk")의 브랜드 재부착을 막아 이중 브랜딩 방지.
     title: { absolute: title },
     description,
-    alternates: { canonical },
+    alternates,
     openGraph: {
       title,
       description,
       url: canonical,
       type: "article",
-      locale: "ko_KR",
+      locale: c.locale === "en" ? "en_US" : "ko_KR",
       images: ["/og-image.png"],
     },
   };

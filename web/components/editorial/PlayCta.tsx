@@ -1,6 +1,6 @@
 "use client";
 // 콘텐츠 상세(글로서리·FAQ·프로기보)의 체험 전환 블록 — 오늘의 퍼즐과 즉시 대국 두 갈래를 제안한다.
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import { Puzzle, Play } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/cn";

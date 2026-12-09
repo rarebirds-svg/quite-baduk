@@ -1,5 +1,6 @@
 // FAQ 인덱스 — server fetch + client wrapper (Hero + accordion + CTA).
 import type { Metadata } from "next";
+import { alternatesFor, pick, requestLocale } from "@/lib/i18n/server";
 
 import { getContent, getContentSlugs, htmlToText } from "../../lib/content";
 import { FaqClient } from "./_FaqClient";
@@ -7,18 +8,23 @@ import { FaqClient } from "./_FaqClient";
 // 콘텐츠 md 추가를 재빌드·재시작 없이 노출 — 요청 시 fs 재읽기.
 export const dynamic = "force-dynamic";
 
-const BASE = "https://inkbaduk.com";
-
-export const metadata: Metadata = {
-  title: "자주 묻는 질문 — inkbaduk",
-  description: "inkbaduk의 AI 바둑·복기·세션 등에 대한 자주 묻는 질문.",
-  alternates: { canonical: `${BASE}/faq` },
-};
+export function generateMetadata(): Metadata {
+  return {
+    // absolute — 루트 template의 브랜드 재부착(이중 브랜딩) 방지.
+    title: { absolute: pick({ ko: "자주 묻는 질문 — inkbaduk", en: "FAQ — playing Go against AI on inkbaduk" }) },
+    description: pick({
+      ko: "inkbaduk의 AI 바둑·복기·세션 등에 대한 자주 묻는 질문.",
+      en: "Answers about playing Go against KataGo on inkbaduk: levels, handicaps, rules, scoring, reviews and saving your games.",
+    }),
+  alternates: alternatesFor("/faq"),
+  };
+}
 
 export default function FaqIndex() {
+  const locale = requestLocale();
   const slugs = getContentSlugs("faq");
   const items = slugs
-    .map((s) => getContent("faq", s))
+    .map((s) => getContent("faq", s, locale))
     .filter((c): c is NonNullable<typeof c> => c !== null)
     .map((c) => ({ slug: c.slug, title: c.title, html: c.html }));
 

@@ -670,8 +670,8 @@
     "empty": "Waiting for the first supporter.",
     "becomeSupporter": "Support Inkbaduk"
   },
-  "glossary": { "heroVolume": "VOL. I · Glossary", "heroTitle": "Baduk Dictionary", "heroSubtitle": "{count} concepts you meet playing KataGo", "searchPlaceholder": "Search terms…", "filterAll": "All", "cardMore": "Read more →", "prevEntry": "Previous", "nextEntry": "Next", "startGameCta": "Start a game →", "empty": "No matches" },
-  "faq": { "heroTitle": "FAQ", "heroSubtitle": "{count} answers", "notFoundCta": "Didn't find your question? Support →" },
+  "glossary": { "heroVolume": "VOL. I · Glossary", "heroTitle": "Go Glossary", "heroSubtitle": "{count} concepts you meet playing KataGo", "searchPlaceholder": "Search terms…", "filterAll": "All", "cardMore": "Read more →", "prevEntry": "Previous", "nextEntry": "Next", "startGameCta": "Start a game →", "empty": "No matches", "related": "Related terms" },
+  "faq": { "heroTitle": "FAQ", "heroSubtitle": "{count} answers", "notFoundCta": "Didn't find your question? Support →", "volume": "Frequently asked questions" },
   "breadcrumb": { "glossary": "Glossary", "faq": "FAQ" },
   "offline": { "banner": "You're offline. Check your connection." },
   "account": { "nudge": {"afterGameTitle": "Want to keep this game?", "historyTitle": "Keep your record safe", "body": "Nickname sessions disappear 7 days after your last visit. Link a Google account to keep your record and game records on any device, with no time limit. Your email is used only to recognise your account and is never shared."} }

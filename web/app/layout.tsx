@@ -10,6 +10,8 @@ import { Toaster } from "sonner";
 import AppShellBridge from "@/components/AppShellBridge";
 import SkipToMainLink from "@/components/SkipToMainLink";
 import VisitBeacon from "@/components/VisitBeacon";
+import { LocaleProvider, type Locale } from "@/lib/i18n";
+import { alternatesFor, requestLocale, requestPath } from "@/lib/i18n/server";
 
 // --paper light: rgb(245 239 230) = #F5EFE6  (from globals.css :root)
 // --paper dark:  rgb(28 25 23)   = #1C1917   (from globals.css .dark)
@@ -30,66 +32,93 @@ if (NAVER_SITE_VERIFICATION)
 if (BAIDU_SITE_VERIFICATION)
   OTHER_VERIFICATION["baidu-site-verification"] = BAIDU_SITE_VERIFICATION;
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://inkbaduk.com"),
-  title: { default: "Inkbaduk · 조용한 승부", template: "%s — Inkbaduk" },
-  description:
-    "KataGo Human-SL 인공지능과 두는 한국식 바둑. 9급부터 9단까지, 19인의 기풍을 골라 대국하고 복기에서 승부처를 분석합니다.",
-  keywords: [
-    "바둑",
-    "온라인 바둑",
-    "AI 바둑",
-    "KataGo",
-    "Human-SL",
-    "바둑 복기",
-    "바둑 AI 대국",
-    "Inkbaduk",
-    "잉크바둑",
-    "baduk",
-    "go game",
-  ],
-  applicationName: "Inkbaduk",
-  alternates: { canonical: "/" },
-  manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "Inkbaduk",
-  },
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icons/icon.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-  },
-  openGraph: {
+const META = {
+  ko: {
     title: "Inkbaduk · 조용한 승부",
-    description: "KataGo Human-SL과 두는 한국식 바둑 (9×9 · 13×13 · 19×19)",
-    siteName: "Inkbaduk",
-    url: "https://inkbaduk.com",
-    locale: "ko_KR",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Inkbaduk" }],
-    type: "website",
+    description:
+      "KataGo Human-SL 인공지능과 두는 한국식 바둑. 9급부터 9단까지, 19인의 기풍을 골라 대국하고 복기에서 승부처를 분석합니다.",
+    ogDescription: "KataGo Human-SL과 두는 한국식 바둑 (9×9 · 13×13 · 19×19)",
+    twitterDescription: "KataGo Human-SL과 두는 한국식 바둑",
+    ogLocale: "ko_KR",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Inkbaduk · 조용한 승부",
-    description: "KataGo Human-SL과 두는 한국식 바둑",
-    images: ["/og-image.png"],
+  en: {
+    title: "Inkbaduk · Play Go against a human-like AI",
+    description:
+      "Free online Go (Baduk) against KataGo's Human-SL AI. Pick any level from 9 kyu to 9 dan, play on 9×9, 13×13 or 19×19, and review the key moments after every game. No sign-up needed.",
+    ogDescription: "Play Go against a human-like AI, from beginner to 9 dan (9×9 · 13×13 · 19×19)",
+    twitterDescription: "Play Go against a human-like AI — free, no sign-up",
+    ogLocale: "en_US",
   },
-  verification: {
-    ...(GOOGLE_SITE_VERIFICATION
-      ? { google: GOOGLE_SITE_VERIFICATION }
-      : {}),
-    ...(Object.keys(OTHER_VERIFICATION).length
-      ? { other: OTHER_VERIFICATION }
-      : {}),
-  },
-  formatDetection: { telephone: false },
-};
+} as const;
+
+export function generateMetadata(): Metadata {
+  const locale = requestLocale();
+  const m = META[locale];
+  return {
+    metadataBase: new URL("https://inkbaduk.com"),
+    title: { default: m.title, template: "%s — Inkbaduk" },
+    description: m.description,
+    keywords:
+      locale === "en"
+        ? ["Go", "Baduk", "Weiqi", "play Go online", "Go AI", "KataGo", "Human-SL", "learn Go", "Go game review", "Inkbaduk"]
+        : [
+            "바둑",
+            "온라인 바둑",
+            "AI 바둑",
+            "KataGo",
+            "Human-SL",
+            "바둑 복기",
+            "바둑 AI 대국",
+            "Inkbaduk",
+            "잉크바둑",
+            "baduk",
+            "go game",
+          ],
+    applicationName: "Inkbaduk",
+    // 하위 화면이 자체 alternates를 두지 않으면 현재 경로 기준 canonical·hreflang을 쓴다.
+    alternates: alternatesFor(requestPath()),
+    manifest: "/manifest.json",
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "default",
+      title: "Inkbaduk",
+    },
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/icons/icon.svg", type: "image/svg+xml" },
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    },
+    openGraph: {
+      title: m.title,
+      description: m.ogDescription,
+      siteName: "Inkbaduk",
+      url: locale === "en" ? "https://inkbaduk.com/en" : "https://inkbaduk.com",
+      locale: m.ogLocale,
+      alternateLocale: locale === "en" ? ["ko_KR"] : ["en_US"],
+      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Inkbaduk" }],
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: m.title,
+      description: m.twitterDescription,
+      images: ["/og-image.png"],
+    },
+    verification: {
+      ...(GOOGLE_SITE_VERIFICATION
+        ? { google: GOOGLE_SITE_VERIFICATION }
+        : {}),
+      ...(Object.keys(OTHER_VERIFICATION).length
+        ? { other: OTHER_VERIFICATION }
+        : {}),
+    },
+    formatDetection: { telephone: false },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -102,7 +131,7 @@ export const viewport: Viewport = {
 };
 
 // 검색 결과 리치 표시를 위한 구조화 데이터 (schema.org).
-const JSON_LD = {
+const jsonLd = (locale: Locale) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -112,8 +141,10 @@ const JSON_LD = {
       name: "Inkbaduk",
       alternateName: "잉크바둑",
       description:
-        "KataGo Human-SL 인공지능과 두는 한국식 바둑 — 9급부터 9단까지, 기풍 선택과 복기 승부처 분석.",
-      inLanguage: "ko-KR",
+        locale === "en"
+          ? "Play Go (Baduk) against KataGo's human-like Human-SL AI, from beginner to 9 dan, and review every game."
+          : "KataGo Human-SL 인공지능과 두는 한국식 바둑 — 9급부터 9단까지, 기풍 선택과 복기 승부처 분석.",
+      inLanguage: ["ko-KR", "en"],
     },
     {
       "@type": "Organization",
@@ -123,15 +154,16 @@ const JSON_LD = {
       logo: "https://inkbaduk.com/icons/icon-512.png",
     },
   ],
-};
+});
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = requestLocale();
   return (
-    <html lang="ko" className={fontVariables} suppressHydrationWarning>
+    <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <head>
         <link
           rel="stylesheet"
@@ -140,10 +172,11 @@ export default function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(locale)) }}
         />
       </head>
       <body className="bg-paper text-ink">
+        <LocaleProvider locale={locale}>
         <ThemeProviderClient>
           <AppShellBridge />
           <VisitBeacon />
@@ -160,6 +193,7 @@ export default function RootLayout({
           </AuthGate>
           <Toaster position="top-center" richColors={false} closeButton />
         </ThemeProviderClient>
+        </LocaleProvider>
       </body>
     </html>
   );

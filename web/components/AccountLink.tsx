@@ -2,7 +2,7 @@
 // 구글 계정 연동(옵트인) 카드 — 설정 화면용. 닉네임 세션은 그대로 두고,
 // 전적·기보를 계정에 묶어 다른 기기·만료 뒤에도 이어 볼 수 있게 한다.
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Link2, Unlink } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
@@ -11,12 +11,13 @@ import { IS_APP_SHELL } from "@/lib/appShell";
 import { useGoogleLinkEnabled } from "@/lib/hooks/useGoogleLink";
 import { useAuthStore, type Session } from "@/store/authStore";
 import { Button } from "@/components/ui/button";
+import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
 
 export const GOOGLE_START = "/api/auth/google/start";
 
 export default function AccountLink({ className = "" }: { className?: string }) {
   const t = useT();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const params = useSearchParams();
   const session = useAuthStore((s) => s.session);
   const setSession = useAuthStore((s) => s.setSession);

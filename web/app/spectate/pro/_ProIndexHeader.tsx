@@ -1,6 +1,6 @@
 "use client";
 // 프로 기보 인덱스 상단 — i18n 훅이 필요한 히어로와 전체 목록 링크만 클라이언트로 남긴 조각.
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 
 import { Hero } from "@/components/editorial/Hero";
 import { useT } from "@/lib/i18n";

@@ -6,6 +6,8 @@ import matter from "gray-matter";
 import { marked } from "marked";
 
 import { boardCodeBlockToHtml } from "./board-svg";
+import { localizePath } from "./i18n/paths";
+import type { Locale } from "./i18n/translate";
 
 const CONTENT_ROOT = path.join(process.cwd(), "content");
 
@@ -14,6 +16,8 @@ export type ContentKind = "glossary" | "faq";
 export interface ContentItem {
   slug: string;
   kind: ContentKind;
+  // 실제로 읽은 원문 언어 — 영어 요청에 한국어로 폴백했으면 "ko".
+  locale: Locale;
   title: string;
   // 검색 결과 노출용 제목 — frontmatter에 있으면 <title>에 우선 사용(검색 의도형 롱테일).
   // 없으면 title 기반 기본 템플릿으로 폴백한다.
@@ -74,8 +78,20 @@ renderer.paragraph = function (token) {
 };
 marked.use({ renderer });
 
-function contentDir(kind: ContentKind): string {
-  return path.join(CONTENT_ROOT, kind);
+// 한국어 원문은 content/<kind>/, 영어판은 content/en/<kind>/ 에 같은 slug로 둔다.
+function contentDir(kind: ContentKind, locale: Locale = "ko"): string {
+  return locale === "en" ? path.join(CONTENT_ROOT, "en", kind) : path.join(CONTENT_ROOT, kind);
+}
+
+/** 해당 항목의 영어판 파일이 있는지 — hreflang·사이트맵에서 영어 URL을 낼지 판단한다. */
+export function hasEnglishContent(kind: ContentKind, slug: string): boolean {
+  return fs.existsSync(path.join(contentDir(kind, "en"), `${slug}.md`));
+}
+
+// 영어판 본문의 내부 링크(/glossary/…, /game/new)를 /en 경로로 바꿔 크롤러도 영어판을 따라가게 한다.
+function localizeLinks(html: string, locale: Locale): string {
+  if (locale === "ko") return html;
+  return html.replace(/href="(\/[^"]*)"/g, (_, href: string) => `href="${localizePath(href, locale)}"`);
 }
 
 export function getContentSlugs(kind: ContentKind): string[] {
@@ -122,14 +138,29 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
-export function getContent(kind: ContentKind, slug: string): ContentItem | null {
-  const file = path.join(contentDir(kind), `${slug}.md`);
+/**
+ * 항목 하나를 읽는다. locale="en"이면 영어판을 먼저 찾고, 없으면 한국어 원문으로 폴백한다
+ * (자동 게시 잡이 한국어로 먼저 올린 글도 /en 경로에서 깨지지 않게). 폴백 여부는 `locale` 필드로 알 수 있다.
+ */
+export function getContent(
+  kind: ContentKind,
+  slug: string,
+  locale: Locale = "ko",
+): ContentItem | null {
+  if (locale === "en" && hasEnglishContent(kind, slug)) {
+    return readContent(kind, slug, "en");
+  }
+  return readContent(kind, slug, "ko");
+}
+
+function readContent(kind: ContentKind, slug: string, locale: Locale): ContentItem | null {
+  const file = path.join(contentDir(kind, locale), `${slug}.md`);
   if (!fs.existsSync(file)) return null;
   const raw = fs.readFileSync(file, "utf-8");
   const { data, content } = matter(raw);
   if (data.kind !== kind) return null;
   if (data.slug !== slug) return null;
-  const html = marked.parse(content, { async: false }) as string;
+  const html = localizeLinks(marked.parse(content, { async: false }) as string, locale);
   const excerpt = extractExcerpt(
     content,
     typeof data.excerpt === "string" ? data.excerpt : undefined,
@@ -137,6 +168,7 @@ export function getContent(kind: ContentKind, slug: string): ContentItem | null 
   return {
     slug,
     kind,
+    locale,
     title: String(data.title ?? slug),
     seoTitle:
       typeof data.seoTitle === "string" && data.seoTitle.trim()
