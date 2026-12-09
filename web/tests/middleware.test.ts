@@ -11,7 +11,7 @@ function req(path: string, headers: Record<string, string> = {}) {
 describe("middleware", () => {
   it("rewrites /en paths to the bare route and passes the locale downstream", () => {
     const res = middleware(req("/en/daily"));
-    expect(res.headers.get("x-middleware-rewrite")).toBe("https://inkbaduk.com/daily");
+    expect(res.headers.get("x-middleware-rewrite")).toBe("http://inkbaduk.com/daily");
     expect(res.headers.get("x-middleware-request-x-inkbaduk-locale")).toBe("en");
     expect(res.headers.get("x-middleware-request-x-inkbaduk-path")).toBe("/daily");
     expect(res.cookies.get("locale")?.value).toBe("en");
@@ -72,5 +72,19 @@ describe("middleware", () => {
   it("ignores a forged internal marker", () => {
     const res = middleware(req("/", { "accept-language": "en-US", "x-inkbaduk-internal": "x" }));
     expect(res.status).toBe(307);
+  });
+
+  it("keeps the server's own origin behind a TLS-terminating proxy", () => {
+    // Cloudflare 터널 뒤: 공개 https, 서버 자신은 평문 http://localhost:3000
+    const proxied = (path: string, headers: Record<string, string> = {}) =>
+      new NextRequest(new URL(path, "http://localhost:3000"), {
+        headers: { host: "www.inkbaduk.com", "x-forwarded-proto": "https", ...headers },
+      });
+    const rewrite = middleware(proxied("/en/daily"));
+    expect(rewrite.headers.get("x-middleware-rewrite")).toBe("http://localhost:3000/daily");
+    const redirect = middleware(proxied("/", { "accept-language": "en-US" }));
+    expect(redirect.headers.get("location")).toBe("https://www.inkbaduk.com/en");
+    const neutral = middleware(proxied("/en/admin?x=1"));
+    expect(neutral.headers.get("location")).toBe("https://www.inkbaduk.com/admin?x=1");
   });
 });
