@@ -4,6 +4,7 @@ import ProGameScreen, {
   type ProGameDetail,
 } from "@/components/screens/ProGameScreen";
 import { absoluteUrl } from "@/lib/i18n/paths";
+import { localizePlayer } from "@/lib/proLocale";
 import { requestLocale } from "@/lib/i18n/server";
 import type { Locale } from "@/lib/i18n/translate";
 import PlayCta from "@/components/editorial/PlayCta";
@@ -28,7 +29,7 @@ function breadcrumbJsonLd(game: ProGameDetail, locale: Locale) {
       {
         "@type": "ListItem",
         position: 3,
-        name: `${game.black_player} vs ${game.white_player}`,
+        name: `${localizePlayer(game.black_player, locale)} vs ${localizePlayer(game.white_player, locale)}`,
         item: url(`/spectate/pro/${game.id}`),
       },
     ],
@@ -80,7 +81,7 @@ export default async function ProGameByPath({
       />
       <ProGameScreen gameId={game.id} initialGame={game} />
       <ShareButtons
-        title={`${game.black_player} vs ${game.white_player}`}
+        title={`${localizePlayer(game.black_player, locale)} vs ${localizePlayer(game.white_player, locale)}`}
         url={absoluteUrl(`/spectate/pro/${game.id}`, locale)}
         className="mt-10"
       />

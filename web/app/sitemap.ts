@@ -1,6 +1,6 @@
 // 검색엔진 제출용 사이트맵 — 정적 공개 페이지 + 동적 프로 기보 페이지(911+).
 import type { MetadataRoute } from "next";
-import { getContent, getContentSlugs } from "../lib/content";
+import { getContent, getContentSlugs, hasEnglishContent } from "../lib/content";
 import { absoluteUrl, hasEnglishVersion } from "../lib/i18n/paths";
 
 const BASE = "https://inkbaduk.com";
@@ -140,12 +140,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 }
 
+// 용어사전·FAQ 상세는 항목별 영어판 파일이 있을 때만 영어 URL을 싣는다.
+function hasEnglishContentPath(path: string): boolean {
+  const m = /^\/(glossary|faq)\/([^/]+)$/.exec(path);
+  return m ? hasEnglishContent(m[1] as "glossary" | "faq", m[2]) : false;
+}
+
 // 영어판이 있는 경로는 /en URL을 함께 싣고, 두 항목 모두에 hreflang 대안(ko·en·x-default)을 단다.
 // 영어판이 없는 경로(용어사전·FAQ 등)는 한국어 항목만 그대로 둔다.
 function withLanguageVersions(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
   return entries.flatMap((e) => {
     const path = e.url.slice(BASE.length) || "/";
-    if (!hasEnglishVersion(path)) return [e];
+    if (!hasEnglishVersion(path) && !hasEnglishContentPath(path)) return [e];
     const languages = {
       ko: absoluteUrl(path, "ko"),
       en: absoluteUrl(path, "en"),

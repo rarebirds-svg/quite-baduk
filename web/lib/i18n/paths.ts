@@ -44,9 +44,10 @@ export function localizePath(href: string, locale: Locale): string {
   return `${bare === "/" ? EN_PREFIX : `${EN_PREFIX}${bare}`}${rest}`;
 }
 
-// 영어판을 검색엔진에 내놓는 공개 경로. 본문이 아직 한국어뿐인 화면(용어사전·FAQ·
-// 이 달의 명국·테마)은 영어판이 준비될 때까지 hreflang·사이트맵에서 뺀다 —
-// 영어 껍데기에 한국어 본문만 있는 페이지를 영어 결과로 내보내지 않기 위함.
+// 영어판을 검색엔진에 내놓는 공개 경로. 본문이 아직 한국어뿐인 화면(이 달의 명국·테마)은
+// 영어판이 준비될 때까지 hreflang·사이트맵에서 뺀다 — 영어 껍데기에 한국어 본문만 있는
+// 페이지를 영어 결과로 내보내지 않기 위함. 용어사전·FAQ 상세는 항목마다 영어판 파일이
+// 있을 때만 영어로 내보내므로 호출부가 hasEn을 직접 넘긴다(lib/content.hasEnglishContent).
 const EN_INDEXABLE_EXACT = new Set([
   "/",
   "/daily",
@@ -56,6 +57,8 @@ const EN_INDEXABLE_EXACT = new Set([
   "/supporters",
   "/privacy",
   "/terms",
+  "/glossary",
+  "/faq",
 ]);
 const EN_INDEXABLE_PATTERNS = [/^\/spectate\/pro\/\d+$/];
 
@@ -73,8 +76,8 @@ export function absoluteUrl(path: string, locale: Locale): string {
  * 영어판이 없는 경로는 /en으로 들어와도 canonical을 한국어 URL로 돌려 중복 색인을 막는다.
  * x-default는 영어판 — 한국어를 쓰지 않는 방문자(1순위 타깃)의 기본 도착지.
  */
-export function buildAlternates(path: string, locale: Locale) {
-  if (!hasEnglishVersion(path)) {
+export function buildAlternates(path: string, locale: Locale, hasEn = hasEnglishVersion(path)) {
+  if (!hasEn) {
     return { canonical: absoluteUrl(path, "ko") };
   }
   return {

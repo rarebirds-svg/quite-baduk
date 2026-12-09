@@ -1,4 +1,5 @@
 // 프로 기보 EV(기전)·RO(국수)를 로케일별 표기 문자열로 조립한다.
+import { repairMojibake } from "@/lib/proLocale";
 import { translate, type Locale } from "@/lib/i18n/translate";
 import { TOURNAMENT_KO } from "@/lib/proLocale";
 
@@ -48,6 +49,7 @@ export function formatProEvent(
   locale: Locale,
 ): string {
   if (!event) return "";
+  event = repairMojibake(event);
   const { editionNum, baseKo, stage } = parseEvent(event);
   const gameNo = parseGameNo(round);
 
