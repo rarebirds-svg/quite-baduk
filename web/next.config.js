@@ -9,9 +9,18 @@ const nextConfig = isAppShell
       // 구동하는데 Next.js는 standalone 산출물과 next start 조합을 지원하지 않는다(매 기동 경고).
       // 쓰이지 않는 .next/standalone 번들 생성도 함께 사라진다.
       async rewrites() {
-        return [
-          { source: "/api/:path*", destination: (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000") + "/api/:path*" }
-        ];
+        return {
+          // 영어판 /en/* 는 접두사 없는 같은 라우트를 그린다(로케일은 middleware.ts가 요청 헤더로 전달).
+          // 미들웨어 rewrite 대신 여기서 하는 이유: 프록시 뒤에서도 출처와 무관한 내부 rewrite라서.
+          beforeFiles: [
+            { source: "/en", destination: "/" },
+            { source: "/en/:path((?!api/|_next/).*)", destination: "/:path" }
+          ],
+          afterFiles: [
+            { source: "/api/:path*", destination: (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000") + "/api/:path*" }
+          ],
+          fallback: []
+        };
       },
       async redirects() {
         return [

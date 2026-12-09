@@ -9,9 +9,11 @@ function req(path: string, headers: Record<string, string> = {}) {
 }
 
 describe("middleware", () => {
-  it("rewrites /en paths to the bare route and passes the locale downstream", () => {
+  it("passes the locale of /en paths downstream without an absolute rewrite", () => {
     const res = middleware(req("/en/daily"));
-    expect(res.headers.get("x-middleware-rewrite")).toBe("https://inkbaduk.com/daily");
+    // 실제 라우트 연결은 next.config.js beforeFiles rewrite 몫 — 미들웨어는 출처를 만들지 않는다.
+    expect(res.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(res.headers.get("x-middleware-next")).toBe("1");
     expect(res.headers.get("x-middleware-request-x-inkbaduk-locale")).toBe("en");
     expect(res.headers.get("x-middleware-request-x-inkbaduk-path")).toBe("/daily");
     expect(res.cookies.get("locale")?.value).toBe("en");
@@ -59,18 +61,34 @@ describe("middleware", () => {
     expect(res.headers.get("location")).toBeNull();
   });
 
-  it("passes the dev server's second pass over a rewritten /en request through", () => {
-    const first = middleware(req("/en", { "accept-language": "en-US" }));
-    const token = first.headers.get("x-middleware-request-x-inkbaduk-internal");
-    expect(token).toBeTruthy();
-    const second = middleware(
-      req("/", { "accept-language": "en-US", "x-inkbaduk-internal": token as string }),
+  it("uses the forwarded public host behind a proxy", () => {
+    const res = middleware(
+      new NextRequest(new URL("/", "http://localhost:3000"), {
+        headers: {
+          "accept-language": "en-US",
+          "x-forwarded-proto": "https",
+          "x-forwarded-host": "www.inkbaduk.com",
+        },
+      }),
     );
-    expect(second.headers.get("location")).toBeNull();
+    expect(res.headers.get("location")).toBe("https://www.inkbaduk.com/en");
   });
 
-  it("ignores a forged internal marker", () => {
-    const res = middleware(req("/", { "accept-language": "en-US", "x-inkbaduk-internal": "x" }));
-    expect(res.status).toBe(307);
+  it("never sends visitors to https://localhost when the proxy rewrites Host", () => {
+    const res = middleware(
+      new NextRequest(new URL("/glossary", "https://localhost:3000"), {
+        headers: { "accept-language": "en-US", "x-forwarded-proto": "https", host: "localhost:3000" },
+      }),
+    );
+    expect(res.headers.get("location")).toBe("https://inkbaduk.com/en/glossary");
+  });
+
+  it("keeps plain local http origins for dev and e2e", () => {
+    const res = middleware(
+      new NextRequest(new URL("/", "http://localhost:13000"), {
+        headers: { "accept-language": "en-US", host: "localhost:13000" },
+      }),
+    );
+    expect(res.headers.get("location")).toBe("http://localhost:13000/en");
   });
 });
