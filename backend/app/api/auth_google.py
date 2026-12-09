@@ -34,6 +34,7 @@ from app.api.session import _parse_nickname, _set_session_cookie
 from app.client_ip import client_country as _client_country
 from app.client_ip import client_ip as _client_key
 from app.config import settings
+from app.core.analytics.funnel import request_locale
 from app.core.nickname import InvalidNickname
 from app.deps import COOKIE_SESSION, CurrentSession, DbSession
 from app.models import Account, Game, Session, SessionHistory
@@ -251,7 +252,10 @@ async def google_callback(
         )
         db.add(sess)
         await db.flush()
-        db.add(SessionHistory(session_id=sess.id, nickname=display, nickname_key=key))
+        db.add(SessionHistory(
+            session_id=sess.id, nickname=display, nickname_key=key,
+            country=sess.country, locale=request_locale(request),
+        ))
         _set_session_cookie(resp, sess.token)
     await db.commit()
     resp.delete_cookie(COOKIE_STATE, path="/api/auth/google")
