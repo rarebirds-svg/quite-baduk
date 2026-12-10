@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import Board from "@/components/Board";
 import { api } from "@/lib/api";
+import { firstMoveDiff, useFollowLatest, useLiveGame } from "@/lib/hooks/useLiveGame";
 import { useT, useLocale } from "@/lib/i18n";
 import { formatRank } from "@/components/RankPicker";
 import { CountryFlag } from "@/components/CountryFlag";
@@ -30,6 +31,7 @@ interface GameDetail {
   id: number;
   board_size: number;
   handicap?: number;
+  status?: string;
   moves: MoveEntryRaw[];
   result: string | null;
   user_nickname?: string | null;
@@ -130,11 +132,10 @@ export default function ReviewPlayer({
 }: ReviewPlayerProps) {
   const t = useT();
   const [locale] = useLocale();
-  const [game, setGame] = useState<GameDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // 진행 중 대국이면 useLiveGame이 주기적으로 다시 불러와 새 수를 반영한다.
+  const { game, error, isLive } = useLiveGame<GameDetail>(gameId);
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const activeId = useRef(gameId);
 
   // Per-move analyses — populated lazily when the user enters learn mode.
   // Once populated we don't drop them on mode toggle so flipping back to
@@ -165,11 +166,16 @@ export default function ReviewPlayer({
   const prevIdxRef = useRef(0);
 
   const inFlightRef = useRef(0);
+  // 분석이 끝난 국면 번호. 진행 중 대국은 수가 늘 때마다 분석 파이프라인이
+  // 다시 돌기 때문에, 이미 받은 국면은 건너뛰도록 기록해 둔다.
+  const analyzedRef = useRef<Set<number>>(new Set());
+  const prevMovesRef = useRef<MoveEntryRaw[] | null>(null);
+  const initializedFor = useRef<number | null>(null);
 
   useEffect(() => {
-    activeId.current = gameId;
-    setGame(null);
-    setError(null);
+    initializedFor.current = null;
+    prevMovesRef.current = null;
+    analyzedRef.current = new Set();
     setIdx(0);
     setPlaying(false);
     setWinratesBlack({});
@@ -177,19 +183,50 @@ export default function ReviewPlayer({
     setCoachingStarted(false);
     setCoachingProgress(null);
     setMode("review");
-    (async () => {
-      try {
-        const g = await api<GameDetail>(`/api/games/${gameId}`);
-        if (activeId.current !== gameId) return;
-        setGame(g);
-        setIdx(0);
-        setPlaying(autoplay);
-      } catch {
-        if (activeId.current !== gameId) return;
-        setError("load_failed");
+  }, [gameId]);
+
+  // 첫 로드: 끝난 대국은 처음부터 자동재생, 진행 중 대국은 현재 국면에서 시작.
+  useEffect(() => {
+    if (!game || initializedFor.current === game.id) return;
+    initializedFor.current = game.id;
+    if (isLive) {
+      setIdx(game.moves.length);
+      setPlaying(false);
+    } else {
+      setIdx(0);
+      setPlaying(autoplay);
+    }
+  }, [game, gameId, isLive, autoplay]);
+
+  // 새 수가 오면 마지막 수를 보던 경우에만 따라간다.
+  useFollowLatest(game ? game.moves.length : null, setIdx);
+
+  // 무르기 등으로 수순이 바뀌면 바뀐 지점 이후의 분석 결과는 버린다.
+  useEffect(() => {
+    if (!game) return;
+    const prev = prevMovesRef.current;
+    prevMovesRef.current = game.moves;
+    if (!prev) return;
+    const diff = firstMoveDiff(prev, game.moves);
+    if (diff < 0) return;
+    // 국면 n(= n수 둔 뒤)은 n <= diff 이면 그대로 유효하다.
+    const stale = (n: number) => n > diff;
+    let changed = false;
+    for (const n of Array.from(analyzedRef.current)) {
+      if (stale(n)) {
+        analyzedRef.current.delete(n);
+        changed = true;
       }
-    })();
-  }, [gameId, autoplay]);
+    }
+    if (!changed) return;
+    const prune = <V,>(rec: Record<number, V>): Record<number, V> => {
+      const out: Record<number, V> = {};
+      for (const [k, v] of Object.entries(rec)) if (!stale(Number(k))) out[Number(k)] = v;
+      return out;
+    };
+    setWinratesBlack(prune);
+    setTopMovesAt(prune);
+  }, [game]);
 
   // Analysis pipeline — runs once per game, kicked off when the user
   // first enters learn mode. Sequential per-move analyze with a
@@ -199,7 +236,12 @@ export default function ReviewPlayer({
     let cancelled = false;
     const handicap = game.handicap ?? 0;
     const total = game.moves.length + 1;
-    setCoachingProgress({ done: 0, total });
+    const doneCount = () => {
+      let c = 0;
+      analyzedRef.current.forEach((n) => { if (n < total) c += 1; });
+      return c;
+    };
+    setCoachingProgress({ done: doneCount(), total });
 
     const fetchOne = async (moveNum: number): Promise<void> => {
       while (inFlightRef.current >= 2) {
@@ -214,6 +256,7 @@ export default function ReviewPlayer({
         );
         if (cancelled) return;
         const wrBlack = blackWinrateAt(r.winrate, moveNum, handicap);
+        analyzedRef.current.add(moveNum);
         setWinratesBlack((prev) => ({ ...prev, [moveNum]: wrBlack }));
         setTopMovesAt((prev) => ({ ...prev, [moveNum]: r.top_moves }));
       } catch {
@@ -224,13 +267,15 @@ export default function ReviewPlayer({
     };
 
     (async () => {
-      let done = 0;
       for (let n = 0; n < total; n++) {
+        if (analyzedRef.current.has(n)) continue;
         await fetchOne(n);
         if (cancelled) return;
-        done += 1;
-        setCoachingProgress({ done, total });
+        // 실패한 국면은 기록되지 않지만 진행 표시는 끝까지 가도록 센다.
+        analyzedRef.current.add(n);
+        setCoachingProgress({ done: doneCount(), total });
       }
+      setCoachingProgress({ done: total, total });
     })();
 
     return () => {
@@ -496,13 +541,37 @@ export default function ReviewPlayer({
                 {!userIsBlack && <CountryFlag code={game.user_country} />}
                 <span className="font-sans text-xs">{whiteName}</span>
               </span>
-              {game.result && (
-                <span className="text-ink-faint ml-1">· {formatGameResult(game.result, locale)}</span>
+              {isLive ? (
+                <span className="ml-1 inline-flex items-center gap-1 text-moss">
+                  <span className="h-1.5 w-1.5 rounded-full bg-moss" aria-hidden />
+                  {t("review.liveBadge")}
+                </span>
+              ) : (
+                game.result && (
+                  <span className="text-ink-faint ml-1">· {formatGameResult(game.result, locale)}</span>
+                )
               )}
             </span>
           </div>
         );
       })()}
+
+      {/* 진행 중 대국에서 지난 수를 보는 중이면 강제로 옮기지 않고 따라잡기 버튼만 띄운다. */}
+      {isLive && idx < game.moves.length && (
+        <div
+          className="flex items-center justify-between gap-3 border border-moss px-3 py-2 font-sans text-xs text-ink-mute"
+          aria-live="polite"
+        >
+          <span>{t("review.behindLive", { n: game.moves.length - idx })}</span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => { setIdx(game.moves.length); setPlaying(false); }}
+          >
+            {t("review.toLive")}
+          </Button>
+        </div>
+      )}
 
       {/* Board frame: oxblood accent ring in learn mode so the user
           can tell at a glance which mode the panel is in. */}
