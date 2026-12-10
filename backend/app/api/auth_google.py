@@ -70,13 +70,28 @@ def _decode_next(raw: str) -> str:
         return "/settings"
 
 
-def _finish_url(next_path: str, **params: str) -> str:
-    base = settings.public_base_url.rstrip("/")
+def _public_base(request: Request) -> str:
+    """사용자가 실제로 보고 있는 출처. 허용 목록(GOOGLE_HOSTS)에 든 호스트면 그 호스트를,
+    아니면 PUBLIC_BASE_URL을 쓴다. 쿠키는 호스트별이라 시작·콜백·복귀가 한 호스트여야 한다."""
+    host = (request.headers.get("host") or "").strip().lower()
+    if host and host in settings.google_host_list:
+        return f"https://{host}"
+    return settings.public_base_url.rstrip("/")
+
+
+def _redirect_uri(request: Request) -> str:
+    if settings.google_redirect_uri:
+        return settings.google_redirect_uri
+    return f"{_public_base(request)}/api/auth/google/callback"
+
+
+def _finish_url(request: Request, next_path: str, **params: str) -> str:
+    base = _public_base(request)
     sep = "&" if "?" in next_path else "?"
     return f"{base}{next_path}{sep}{urlencode(params)}"
 
 
-async def exchange_code(code: str) -> dict[str, Any]:
+async def exchange_code(code: str, redirect_uri: str) -> dict[str, Any]:
     """authorization code → 토큰 응답(JSON). 테스트에서 monkeypatch 한다."""
     async with httpx.AsyncClient(timeout=10.0) as http:
         resp = await http.post(
@@ -85,7 +100,7 @@ async def exchange_code(code: str) -> dict[str, Any]:
                 "code": code,
                 "client_id": settings.google_client_id,
                 "client_secret": settings.google_client_secret,
-                "redirect_uri": settings.google_redirect,
+                "redirect_uri": redirect_uri,
                 "grant_type": "authorization_code",
             },
         )
@@ -125,7 +140,7 @@ async def google_start(request: Request, next: str | None = None) -> RedirectRes
     state = secrets.token_urlsafe(24)
     params = {
         "client_id": settings.google_client_id,
-        "redirect_uri": settings.google_redirect,
+        "redirect_uri": _redirect_uri(request),
         "response_type": "code",
         "scope": "openid email profile",
         "state": state,
@@ -206,7 +221,7 @@ async def google_callback(
 
     def fail(reason: str) -> Response:
         log.warning("google_login.failed", reason=reason)
-        resp = RedirectResponse(_finish_url(next_path, link_error=reason), status_code=302)
+        resp = RedirectResponse(_finish_url(request, next_path, link_error=reason), status_code=302)
         resp.delete_cookie(COOKIE_STATE, path="/api/auth/google")
         return resp
 
@@ -215,7 +230,7 @@ async def google_callback(
     if not code or not state or not expected or not secrets.compare_digest(state, expected):
         return fail("state")
     try:
-        token = await exchange_code(code)
+        token = await exchange_code(code, _redirect_uri(request))
         access_token = str(token.get("access_token") or "")
         if not access_token:
             return fail("token")
@@ -231,7 +246,7 @@ async def google_callback(
             await db.execute(select(Session).where(Session.token == baduk_session))
         ).scalar_one_or_none()
 
-    resp = RedirectResponse(_finish_url(next_path, linked="1"), status_code=302)
+    resp = RedirectResponse(_finish_url(request, next_path, linked="1"), status_code=302)
     if sess is not None:
         # 기존 세션 연동 + 이 세션이 만든 대국들을 계정에 귀속.
         sess.account_id = acc.id

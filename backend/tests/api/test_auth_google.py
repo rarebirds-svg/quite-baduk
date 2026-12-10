@@ -21,8 +21,9 @@ def google_on(monkeypatch: pytest.MonkeyPatch) -> None:
 def _mock_google(
     monkeypatch: pytest.MonkeyPatch, sub: str = "g-123", email: str = "u@x.io"
 ) -> None:
-    async def exchange(code: str) -> dict[str, Any]:
+    async def exchange(code: str, redirect_uri: str) -> dict[str, Any]:
         assert code == "the-code"
+        assert redirect_uri.endswith("/api/auth/google/callback")
         return {"access_token": "at"}
 
     async def userinfo(token: str) -> dict[str, Any]:
@@ -169,3 +170,47 @@ async def test_unlink_keeps_games_for_relink(
     assert (await client.post("/api/auth/google/unlink")).status_code == 204
     me = (await client.get("/api/session")).json()
     assert me["account"] is None
+
+
+@pytest.mark.asyncio
+async def test_multi_host_keeps_callback_and_return_on_the_visited_host(
+    client: AsyncClient, google_on: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """여러 호스트로 서비스해도 쿠키가 호스트별이라, 시작한 호스트로 콜백·복귀한다."""
+    monkeypatch.setattr(settings, "google_hosts", "inkbaduk.com, www.inkbaduk.com")
+    seen: list[str] = []
+
+    async def exchange(code: str, redirect_uri: str) -> dict[str, Any]:
+        seen.append(redirect_uri)
+        return {"access_token": "at"}
+
+    async def userinfo(token: str) -> dict[str, Any]:
+        return {"sub": "g-9", "email": "m@x.io", "email_verified": True, "name": "Multi"}
+
+    monkeypatch.setattr(mod, "exchange_code", exchange)
+    monkeypatch.setattr(mod, "fetch_userinfo", userinfo)
+    host = {"host": "www.inkbaduk.com"}
+    r = await client.get("/api/auth/google/start?next=/history", headers=host)
+    q = parse_qs(urlparse(r.headers["location"]).query)
+    assert q["redirect_uri"] == ["https://www.inkbaduk.com/api/auth/google/callback"]
+    r = await client.get(
+        f"/api/auth/google/callback?code=c&state={q['state'][0]}", headers=host
+    )
+    assert r.headers["location"] == "https://www.inkbaduk.com/history?linked=1"
+    assert seen == ["https://www.inkbaduk.com/api/auth/google/callback"]
+
+    # 목록에 없는 호스트는 PUBLIC_BASE_URL로 되돌아간다.
+    r = await client.get("/api/auth/google/start", headers={"host": "evil.example"})
+    q = parse_qs(urlparse(r.headers["location"]).query)
+    assert q["redirect_uri"] == ["http://test/api/auth/google/callback"]
+
+
+@pytest.mark.asyncio
+async def test_enabled_from_gates_the_feature_until_the_effective_date(
+    client: AsyncClient, google_on: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "google_enabled_from", "2999-01-01T00:00:00+09:00")
+    assert (await client.get("/api/auth/providers")).json() == {"google": False}
+    assert (await client.get("/api/auth/google/start")).status_code == 404
+    monkeypatch.setattr(settings, "google_enabled_from", "2000-01-01T00:00:00+09:00")
+    assert (await client.get("/api/auth/providers")).json() == {"google": True}
