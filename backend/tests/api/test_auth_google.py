@@ -203,3 +203,14 @@ async def test_multi_host_keeps_callback_and_return_on_the_visited_host(
     r = await client.get("/api/auth/google/start", headers={"host": "evil.example"})
     q = parse_qs(urlparse(r.headers["location"]).query)
     assert q["redirect_uri"] == ["http://test/api/auth/google/callback"]
+
+
+@pytest.mark.asyncio
+async def test_enabled_from_gates_the_feature_until_the_effective_date(
+    client: AsyncClient, google_on: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "google_enabled_from", "2999-01-01T00:00:00+09:00")
+    assert (await client.get("/api/auth/providers")).json() == {"google": False}
+    assert (await client.get("/api/auth/google/start")).status_code == 404
+    monkeypatch.setattr(settings, "google_enabled_from", "2000-01-01T00:00:00+09:00")
+    assert (await client.get("/api/auth/providers")).json() == {"google": True}

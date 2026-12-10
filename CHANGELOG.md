@@ -4,7 +4,7 @@
 
 ### Added
 - 개인정보처리방침 개정 사전 공지 — 시행일 2026-12-17. 상단 공지 띠(`components/PolicyNotice.tsx`, 닫으면 다시 안 뜸, 12/31까지)와 방침 페이지 상단 "개정 안내" 상자, 시행일 표기.
-- 구글 연동 여러 호스트 지원 — `GOOGLE_HOSTS`(쉼표 목록)에 든 호스트로 들어오면 콜백·복귀를 그 호스트로 한다. inkbaduk.com·www·baduk.poporyfamily.com이 각각 서비스돼 쿠키가 호스트별이라, 고정 콜백이면 state 불일치로 연동이 실패했다.
+- 구글 연동 시작 시각 `GOOGLE_ENABLED_FROM`(그 전엔 키가 있어도 꺼짐, 재시작 없이 켜짐) · 여러 호스트 지원 — `GOOGLE_HOSTS`(쉼표 목록)에 든 호스트로 들어오면 콜백·복귀를 그 호스트로 한다. inkbaduk.com·www·baduk.poporyfamily.com이 각각 서비스돼 쿠키가 호스트별이라, 고정 콜백이면 state 불일치로 연동이 실패했다.
 - 구글 계정 연동 노출 — 대국이 끝난 직후와 전적 화면에 "이 대국, 계속 보관할까요?" 카드(`components/SaveGamesNudge.tsx`)를 띄워 닉네임 세션 이용자에게 연동을 권한다. 연동 후엔 원래 보던 화면으로 돌아와 결과를 알린다. 기능 켜짐 여부 조회는 `lib/hooks/useGoogleLink.ts`로 한 번만 한다. 개인정보처리방침에 선택 연동 시 받는 항목(Google ID·이메일·이름), 보관, Google OAuth 이동, 필수 쿠키 목록을 반영했다.
 - 영어 용어사전 51항목·FAQ 20항목 (`web/content/en/<kind>/<slug>.md`, 한국어와 같은 slug). `/en/glossary`·`/en/faq`가 영어 본문·제목·메타를 내고, 본문 내부 링크는 `/en` 경로로 바뀐다. 영어판 파일이 없는 항목(자동 게시 잡이 새로 올린 한국어 글 등)은 한국어로 폴백하고 canonical을 한국어 URL로 둔다. 영어 인덱스의 머리글자 필터는 초성 대신 알파벳.
 - 프로 기보 기사명·기전명 인코딩 깨짐(UTF-8을 Latin-1로 읽은 mojibake)을 화면 단계에서 복구(`lib/proLocale.repairMojibake`) — 운영 DB 26건이 아직 깨진 채 저장돼 있어 `scripts/repair_pro_mojibake.py` 실행 전에도 바르게 보이도록. 이름 없이 흑/백만 적힌 옛 기보는 영어판에서 Black/White로 표시.

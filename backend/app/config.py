@@ -1,3 +1,4 @@
+import datetime as _dt
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -61,10 +62,21 @@ class Settings(BaseSettings):
     # 요청 호스트가 여기 있으면 그 호스트(https)로 콜백·복귀해 state·세션 쿠키가 어긋나지 않는다.
     # 구글 콘솔에는 호스트마다 https://<호스트>/api/auth/google/callback 을 등록한다.
     google_hosts: str = ""
+    # 이 시각(ISO 8601, 시간대 포함 권장) 전에는 키가 있어도 연동을 끈다. 개인정보처리방침
+    # 시행일에 맞춰 재시작 없이 켜기 위함. 비우면 제한 없음. 예: 2026-12-17T00:00:00+09:00
+    google_enabled_from: str = ""
 
     @property
     def google_enabled(self) -> bool:
-        return bool(self.google_client_id and self.google_client_secret)
+        if not (self.google_client_id and self.google_client_secret):
+            return False
+        if self.google_enabled_from:
+            start = _dt.datetime.fromisoformat(self.google_enabled_from)
+            if start.tzinfo is None:
+                start = start.replace(tzinfo=_dt.UTC)
+            if _dt.datetime.now(_dt.UTC) < start:
+                return False
+        return True
 
     @property
     def google_host_list(self) -> set[str]:
