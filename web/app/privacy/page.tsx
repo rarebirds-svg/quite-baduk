@@ -50,6 +50,16 @@ export default function PrivacyPage() {
         <p className="mt-6 font-sans text-base text-ink-mute leading-relaxed max-w-2xl">
           {dict.intro}
         </p>
+        <aside className="mt-8 border border-ink-faint bg-paper-deep px-5 py-4" aria-labelledby="policy-change-title">
+          <p id="policy-change-title" className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood">
+            {dict.noticeTitle} · {dict.effectiveLabel} <span className="font-mono tabular-nums">{dict.effectiveDate}</span>
+          </p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 font-sans text-sm text-ink">
+            {dict.noticeItems.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </aside>
       </section>
 
       <RuleDivider weight="strong" />
@@ -88,7 +98,7 @@ export default function PrivacyPage() {
         <RuleDivider weight="faint" />
         <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <p className="font-sans text-xs text-ink-faint">
-            {dict.lastUpdated}: {dict.lastUpdatedDate}
+            {dict.lastUpdated}: {dict.lastUpdatedDate} · {dict.effectiveLabel}: {dict.effectiveDate}
           </p>
           <Link
             href="/"

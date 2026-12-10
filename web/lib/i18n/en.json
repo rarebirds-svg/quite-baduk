@@ -435,6 +435,10 @@
     "intro": "Baduk takes your privacy seriously. This policy explains what data we collect, why we collect it, how long we keep it, and the rights you have over it.",
     "lastUpdated": "Last updated",
     "lastUpdatedDate": "2026-12-08",
+    "effectiveLabel": "Effective",
+    "effectiveDate": "2026-12-17",
+    "noticeTitle": "What is changing (announced 2026-12-10)",
+    "noticeItems": ["Only if you use the optional Google account link do we receive your Google account ID, email address and display name. Using a nickname works exactly as before.", "Added how Google link data is kept and how to ask for its deletion.", "Stated that linking sends you to Google (OAuth) to sign in.", "Listed every essential cookie we use: session, display language, and a one-time anti-forgery cookie during Google linking."],
     "backHome": "Back to home",
     "sections": {
       "collect": {
@@ -674,5 +678,6 @@
   "faq": { "heroTitle": "FAQ", "heroSubtitle": "{count} answers", "notFoundCta": "Didn't find your question? Support →", "volume": "Frequently asked questions" },
   "breadcrumb": { "glossary": "Glossary", "faq": "FAQ" },
   "offline": { "banner": "You're offline. Check your connection." },
-  "account": { "nudge": {"afterGameTitle": "Want to keep this game?", "historyTitle": "Keep your record safe", "body": "Nickname sessions disappear 7 days after your last visit. Link a Google account to keep your record and game records on any device, with no time limit. Your email is used only to recognise your account and is never shared."} }
+  "account": { "nudge": {"afterGameTitle": "Want to keep this game?", "historyTitle": "Keep your record safe", "body": "Nickname sessions disappear 7 days after your last visit. Link a Google account to keep your record and game records on any device, with no time limit. Your email is used only to recognise your account and is never shared."} },
+  "policyNotice": {"label": "Notice", "body": "Our privacy policy changes on December 17, 2026. We receive your Google account ID, email and name only if you choose to link a Google account to keep your games, and we now list every essential cookie. Nothing changes if you just use a nickname.", "link": "Read the policy", "dismiss": "Dismiss notice"}
 }

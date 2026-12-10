@@ -4,6 +4,7 @@ import TopNav from "@/components/TopNav";
 import Footer from "@/components/Footer";
 import AuthGate from "@/components/AuthGate";
 import OfflineBanner from "@/components/OfflineBanner";
+import PolicyNotice from "@/components/PolicyNotice";
 import { ThemeProviderClient } from "@/components/ThemeProviderClient";
 import { fontVariables } from "@/lib/fonts";
 import { Toaster } from "sonner";
@@ -184,6 +185,7 @@ export default function RootLayout({
           <AuthGate>
             <div className="flex min-h-dvh flex-col">
               <SkipToMainLink />
+              <PolicyNotice />
               <TopNav />
               <main id="main-content" className="p-4 max-w-7xl mx-auto w-full flex-1">
                 {children}

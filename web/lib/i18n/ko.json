@@ -435,6 +435,10 @@
     "intro": "Baduk 서비스는 이용자의 개인정보를 소중히 여깁니다. 본 방침은 수집하는 정보의 종류, 이용 목적, 보관 기간, 이용자 권리를 안내합니다.",
     "lastUpdated": "최종 업데이트",
     "lastUpdatedDate": "2026-12-08",
+    "effectiveLabel": "시행일",
+    "effectiveDate": "2026-12-17",
+    "noticeTitle": "개정 안내 (2026-12-10 공지)",
+    "noticeItems": ["선택 기능인 Google 계정 연동을 사용하는 경우에만 Google 계정 고유 ID, 이메일 주소, 표시 이름을 받습니다. 닉네임만으로 이용하면 이전과 같습니다.", "Google 연동 정보의 보관과 삭제 요청 방법을 추가했습니다.", "Google 연동 시 로그인을 위해 Google(OAuth)로 이동한다는 점을 명시했습니다.", "사용하는 필수 쿠키(세션, 화면 언어, Google 연동 중 일회성 위조 방지 쿠키)를 모두 적었습니다."],
     "backHome": "홈으로",
     "sections": {
       "collect": {
@@ -674,5 +678,6 @@
   "faq": { "heroTitle": "FAQ", "heroSubtitle": "{count}가지 답변", "notFoundCta": "질문 못 찾으셨나요? 지원 페이지 →", "volume": "자주 묻는 질문" },
   "breadcrumb": { "glossary": "용어", "faq": "FAQ" },
   "offline": { "banner": "오프라인 상태입니다. 연결을 확인해 주세요." },
-  "account": { "nudge": {"afterGameTitle": "이 대국, 계속 보관할까요?", "historyTitle": "전적을 잃지 않게 보관하세요", "body": "닉네임 세션은 마지막 방문 7일 뒤 사라집니다. Google 계정을 연결하면 다른 기기에서도, 7일이 지나도 전적과 기보를 이어 볼 수 있어요. 이메일은 계정 확인에만 쓰고 다른 곳에 보내지 않습니다."} }
+  "account": { "nudge": {"afterGameTitle": "이 대국, 계속 보관할까요?", "historyTitle": "전적을 잃지 않게 보관하세요", "body": "닉네임 세션은 마지막 방문 7일 뒤 사라집니다. Google 계정을 연결하면 다른 기기에서도, 7일이 지나도 전적과 기보를 이어 볼 수 있어요. 이메일은 계정 확인에만 쓰고 다른 곳에 보내지 않습니다."} },
+  "policyNotice": {"label": "공지", "body": "개인정보처리방침이 2026년 12월 17일부터 바뀝니다. 대국 보관을 위해 Google 계정을 직접 연동한 경우에만 Google 계정 ID·이메일·이름을 받고, 필수 쿠키 목록을 정리했습니다. 닉네임만 쓰시면 달라지는 점은 없습니다.", "link": "방침 보기", "dismiss": "공지 닫기"}
 }

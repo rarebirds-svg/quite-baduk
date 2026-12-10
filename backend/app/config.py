@@ -57,10 +57,18 @@ class Settings(BaseSettings):
     google_redirect_uri: str = ""
     # 사용자에게 보이는 사이트 주소(예: https://inkbaduk.com). 로그인 뒤 돌아올 곳.
     public_base_url: str = ""
+    # 같은 사이트를 여러 호스트로 서비스할 때(예: inkbaduk.com,www.inkbaduk.com) 쉼표로 나열.
+    # 요청 호스트가 여기 있으면 그 호스트(https)로 콜백·복귀해 state·세션 쿠키가 어긋나지 않는다.
+    # 구글 콘솔에는 호스트마다 https://<호스트>/api/auth/google/callback 을 등록한다.
+    google_hosts: str = ""
 
     @property
     def google_enabled(self) -> bool:
         return bool(self.google_client_id and self.google_client_secret)
+
+    @property
+    def google_host_list(self) -> set[str]:
+        return {h.strip().lower() for h in self.google_hosts.split(",") if h.strip()}
 
     @property
     def google_redirect(self) -> str:
