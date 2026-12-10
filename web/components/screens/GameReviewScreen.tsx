@@ -1,12 +1,13 @@
 "use client";
 // 복기 화면 본체 — path/query 두 진입점이 공유한다.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Board from "@/components/Board";
 import AnalysisOverlay from "@/components/AnalysisOverlay";
 import { api } from "@/lib/api";
 import { useT, useLocale } from "@/lib/i18n";
 import { formatGameResult } from "@/lib/formatResult";
-import { gtpToXy, totalCells } from "@/lib/board";
+import { gtpToXy, replay } from "@/lib/board";
+import { useFollowLatest, useLiveGame } from "@/lib/hooks/useLiveGame";
 import { Hero } from "@/components/editorial/Hero";
 import { RuleDivider } from "@/components/editorial/RuleDivider";
 import { KeybindHint } from "@/components/editorial/KeybindHint";
@@ -23,6 +24,8 @@ interface MoveEntryRaw {
 interface GameDetail {
   id: number;
   board_size: number;
+  handicap?: number;
+  status?: string;
   moves: MoveEntryRaw[];
   result: string | null;
   started_at?: string;
@@ -34,23 +37,11 @@ interface AnalysisResp {
   ownership?: number[];
 }
 
-function replay(size: number, moves: MoveEntryRaw[], upto: number): string {
-  const cells = Array.from({ length: totalCells(size) }, () => ".");
-  for (let i = 0; i < Math.min(upto, moves.length); i++) {
-    const m = moves[i];
-    if (m.is_undone || !m.coord || m.coord === "pass") continue;
-    const xy = gtpToXy(m.coord, size);
-    if (!xy) continue;
-    const [x, y] = xy;
-    cells[y * size + x] = m.color;
-  }
-  return cells.join("");
-}
-
 export default function GameReviewScreen({ gameId }: { gameId: number }) {
   const t = useT();
   const [locale] = useLocale();
-  const [game, setGame] = useState<GameDetail | null>(null);
+  // 진행 중 대국이면 주기적으로 다시 불러와 새 수를 반영한다.
+  const { game, error, isLive } = useLiveGame<GameDetail>(gameId);
   const [idx, setIdx] = useState(0);
   const [analysis, setAnalysis] = useState<AnalysisResp | null>(null);
   // Auto-play the game from move 1. Starts playing on load; any manual
@@ -59,17 +50,25 @@ export default function GameReviewScreen({ gameId }: { gameId: number }) {
   const PLAYBACK_MS = 700;
 
   useEffect(() => {
-    (async () => {
-      try {
-        const g = await api<GameDetail>(`/api/games/${gameId}`);
-        setGame(g);
-        setIdx(0);
-        setPlaying(true);
-      } catch {
-        toast.error(t("errors.game_not_found"));
-      }
-    })();
-  }, [gameId, t]);
+    if (error) toast.error(t("errors.game_not_found"));
+  }, [error, t]);
+
+  // 첫 로드: 끝난 대국은 처음부터 자동재생, 진행 중 대국은 현재 국면에서 시작.
+  const initializedFor = useRef<number | null>(null);
+  useEffect(() => {
+    if (!game || initializedFor.current === game.id) return;
+    initializedFor.current = game.id;
+    if (isLive) {
+      setIdx(game.moves.length);
+      setPlaying(false);
+    } else {
+      setIdx(0);
+      setPlaying(true);
+    }
+  }, [game, gameId, isLive]);
+
+  // 새 수가 오면 마지막 수를 보던 경우에만 따라간다. 지난 수를 보는 중이면 그대로 둔다.
+  useFollowLatest(game ? game.moves.length : null, setIdx);
 
   useEffect(() => {
     if (!playing || !game) return;
@@ -85,7 +84,7 @@ export default function GameReviewScreen({ gameId }: { gameId: number }) {
   }, [playing, game, idx]);
 
   const board = useMemo(
-    () => (game ? replay(game.board_size, game.moves, idx) : ""),
+    () => (game ? replay(game.board_size, game.moves, idx, game.handicap ?? 0) : ""),
     [game, idx]
   );
 
@@ -182,7 +181,7 @@ export default function GameReviewScreen({ gameId }: { gameId: number }) {
   const heroSubtitle = [
     game.started_at ? game.started_at.slice(0, 10) : null,
     `${game.board_size}×${game.board_size}`,
-    formatGameResult(game.result, locale),
+    isLive ? null : formatGameResult(game.result, locale),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -199,6 +198,32 @@ export default function GameReviewScreen({ gameId }: { gameId: number }) {
             lastMove={lastMove}
             overlay={overlay}
           />
+
+          {isLive && (
+            <div
+              className="flex flex-wrap items-center justify-between gap-3 border border-moss px-3 py-2 font-sans text-xs text-ink-mute"
+              aria-live="polite"
+            >
+              <span className="inline-flex items-center gap-1 font-semibold text-moss">
+                <span className="h-1.5 w-1.5 rounded-full bg-moss" aria-hidden />
+                {t("review.liveBadge")}
+              </span>
+              {idx < game.moves.length && (
+                <>
+                  <span className="flex-1">
+                    {t("review.behindLive", { n: game.moves.length - idx })}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => { setIdx(game.moves.length); setPlaying(false); }}
+                  >
+                    {t("review.toLive")}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
 
           <div className="flex flex-col gap-2 border-t border-ink-faint pt-3">
             <input
