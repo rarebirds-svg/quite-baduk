@@ -91,3 +91,37 @@ async def test_admin_delete_unknown_404(client: AsyncClient) -> None:
     await _signup(client, "대공")
     r = await client.delete("/api/admin/pro-games/999999")
     assert r.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_admin_upload_classifies_and_marks_manual_source(client: AsyncClient) -> None:
+    """직접 기록 업로드: 대회명으로 컬렉션, 출처는 manual. 해설·출처 속성은 정제로 빠짐."""
+    await _signup(client, "대공")
+    world = (
+        "(;GM[1]FF[4]SZ[19]KM[6.5]PB[Shin Jinseo]PW[Ke Jie]EV[30th Samsung Cup Final]"
+        "DT[2026-11-30]RE[B+R]C[commentary]SO[other site];B[pd]C[note];W[dp];B[pp])"
+    )
+    r = await client.post(
+        "/api/admin/pro-games",
+        files=[_sgf_file("w.sgf", world), _sgf_file("m.sgf", _SGF)],
+    )
+    assert r.json()["inserted"] == 2
+    rows = {row["event"]: row for row in (await client.get("/api/admin/pro-games")).json()["rows"]}
+    assert rows["30th Samsung Cup Final"]["collection"] == "world"
+    assert rows["Upload Cup"]["collection"] == "masterpiece"
+    assert {row["source_note"] for row in rows.values()} == {"manual:inkbaduk"}
+
+    from app.core.sgf.import_sgf import parse_pro_sgf
+
+    clean = parse_pro_sgf(world).clean_sgf
+    assert "commentary" not in clean and "note" not in clean
+    assert "other site" not in clean
+
+
+@pytest.mark.asyncio
+async def test_admin_upload_rejects_missing_date(client: AsyncClient) -> None:
+    await _signup(client, "대공")
+    no_dt = "(;GM[1]FF[4]SZ[19]PB[A]PW[B]EV[Cup];B[pd];W[dp])"
+    r = await client.post("/api/admin/pro-games", files=[_sgf_file("nodt.sgf", no_dt)])
+    assert r.json()["inserted"] == 0
+    assert r.json()["failed"] == ["nodt.sgf (DT 없음)"]
