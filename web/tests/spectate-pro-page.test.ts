@@ -46,7 +46,7 @@ describe("/spectate/pro page", () => {
     const { default: Page } = await import("../app/spectate/pro/page");
     await Page();
     const url = String(fetchMock.mock.calls[0][0]);
-    expect(url).toContain("/api/spectate/pro?collection=masterpiece&sort=recent&limit=50&offset=0");
+    expect(url).toContain("/api/spectate/pro?collection=recent&sort=recent&limit=50&offset=0");
     expect(url).not.toContain("[object");
   });
 });

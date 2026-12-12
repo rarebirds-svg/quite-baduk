@@ -1,8 +1,6 @@
 # CWI 자동 수집 스크립트의 단위 테스트.
 from __future__ import annotations
 
-import hashlib
-
 import httpx
 import pytest
 from sqlalchemy import func, select
@@ -11,8 +9,11 @@ from app.models import ProGame
 from scripts.ingest_cwi_weekly import (
     crawl_sgf_links,
     extract_sgf_links,
+    extract_sgf_links_with_year,
     extract_subdir_links,
     is_cwi_url,
+    max_year,
+    newest_first,
 )
 
 
@@ -106,36 +107,130 @@ async def test_crawl_respects_max_pages():
     assert links == [_BASE + "top.sgf"]
 
 
-def test_index_hash_skips_when_unchanged(tmp_path, monkeypatch):
-    """index 페이지가 변경되지 않았으면 (캐시 일치) ingest는 변경 없음."""
-    monkeypatch.setenv("HOME", str(tmp_path))
+def test_extract_sgf_links_with_year_prefers_url_then_line_then_page():
+    base = "https://homepages.cwi.nl/~aeb/go/games/games/Judan/64/"
+    html = (
+        "<h1>64th Judan (2025-2026)</h1>\n"
+        '<a href="../Title/Jud-2026-5.sgf">5</a> 2024-01-01\n'
+        '2025-11-06 <a href="1.sgf">1</a> Kyo Kagen\n'
+        '<a href="prelim.sgf">p</a>\n'
+    )
+    got = extract_sgf_links_with_year(html, base)
+    assert got == {
+        "https://homepages.cwi.nl/~aeb/go/games/games/Judan/Title/Jud-2026-5.sgf": 2026,
+        base + "1.sgf": 2025,
+        base + "prelim.sgf": 2026,  # 줄에 연도가 없으면 페이지 최댓값
+    }
+
+
+def test_max_year_ignores_future_and_non_years():
+    assert max_year("move 3000, 1850 and 2026") == 2026
+    assert max_year("no year here 12345") == 0
+    assert max_year("9999 2999") == 0
+
+
+def test_newest_first_is_stable_within_year():
+    links = {"a": 1850, "b": 2026, "c": 2026, "d": 0, "e": 2025}
+    assert newest_first(links) == ["b", "c", "e", "a", "d"]
+
+
+def test_seen_cache_roundtrip(tmp_path, monkeypatch):
     import scripts.ingest_cwi_weekly as mod
-    # CACHE_PATH는 모듈 로드 시 평가되므로 monkeypatch 후 재계산
-    monkeypatch.setattr(mod, "CACHE_PATH", tmp_path / ".baduk" / "ingest-cwi.cache")
-
-    html = "<html><a href='foo.sgf'>foo</a></html>"
-    mod.CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    mod.CACHE_PATH.write_text(hashlib.md5(html.encode("utf-8"), usedforsecurity=False).hexdigest())
-
-    assert mod.index_changed(html) is False  # 캐시와 동일 → 변경 없음
-    # 다른 콘텐츠는 변경됨
-    assert mod.index_changed("<html>different</html>") is True
+    monkeypatch.setattr(mod, "SEEN_PATH", tmp_path / ".baduk" / "ingest-cwi-seen.txt")
+    assert mod.load_seen() == set()
+    mod.append_seen(["u1", "u2"])
+    mod.append_seen([])
+    mod.append_seen(["u3"])
+    assert mod.load_seen() == {"u1", "u2", "u3"}
 
 
-def test_save_index_hash_writes_md5(tmp_path, monkeypatch):
-    import scripts.ingest_cwi_weekly as mod
-    monkeypatch.setattr(mod, "CACHE_PATH", tmp_path / ".baduk" / "ingest-cwi.cache")
-    html = "<html>test</html>"
-    mod.save_index_hash(html)
-    assert mod.CACHE_PATH.exists()
-    expected = hashlib.md5(html.encode("utf-8"), usedforsecurity=False).hexdigest()
-    assert mod.CACHE_PATH.read_text() == expected
+def _patch_client(monkeypatch, handler, calls=None):
+    real_client = httpx.AsyncClient
+
+    def wrapped(request):
+        if calls is not None:
+            calls.append(str(request.url))
+        return handler(request)
+
+    def patched_client(*args, **kwargs):
+        kwargs.pop("timeout", None)
+        kwargs.pop("follow_redirects", None)
+        return real_client(transport=httpx.MockTransport(wrapped))
+    monkeypatch.setattr(httpx, "AsyncClient", patched_client)
+
+
+async def _memory_session(monkeypatch, mod):
+    from sqlalchemy.ext.asyncio import (
+        AsyncSession,
+        async_sessionmaker,
+        create_async_engine,
+    )
+
+    import app.models  # noqa: F401
+    from app.db import Base
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    maker = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
+    monkeypatch.setattr(mod, "AsyncSessionLocal", maker)
+    return maker
 
 
 @pytest.mark.asyncio
-async def test_main_async_caps_new_and_skips_hash(tmp_path, monkeypatch):
+async def test_main_async_newest_first_and_skips_seen_next_run(tmp_path, monkeypatch):
+    """상한에 걸려도 최신 대국이 먼저 들어오고, 다음 회차는 받은 SGF를 다시 받지 않는다."""
     import scripts.ingest_cwi_weekly as mod
-    monkeypatch.setattr(mod, "CACHE_PATH", tmp_path / ".baduk" / "ingest-cwi.cache")
+    monkeypatch.setattr(mod, "SEEN_PATH", tmp_path / ".baduk" / "ingest-cwi-seen.txt")
+    monkeypatch.setattr(mod, "MAX_NEW_PER_RUN", 2)
+    monkeypatch.delenv(mod.NEW_URLS_ENV, raising=False)
+
+    base = "https://homepages.cwi.nl/~aeb/go/games/"
+    index_html = (
+        '<a href="old-1850.sgf">a</a>\n'
+        '<a href="old-1900.sgf">b</a>\n'
+        '<a href="new-2026.sgf">c</a>\n'
+        '<a href="mid-2020.sgf">d</a>\n'
+    )
+
+    def handler(request):
+        url = str(request.url)
+        if url == base:
+            return httpx.Response(200, text=index_html)
+        if url.endswith(".sgf"):
+            year = url.rsplit("-", 1)[1][:4]
+            return httpx.Response(
+                200, text=f"(;FF[4]GM[1]SZ[19]EV[E]DT[{year}-01-01];B[pd];W[dc])"
+            )
+        return httpx.Response(404)
+
+    calls: list[str] = []
+    _patch_client(monkeypatch, handler, calls)
+    maker = await _memory_session(monkeypatch, mod)
+
+    first = await mod.main_async()
+    assert first["new"] == 2
+    async with maker() as db:
+        dates = sorted(
+            str(d) for d in (await db.execute(select(ProGame.game_date))).scalars()
+        )
+    assert dates == ["2020-01-01", "2026-01-01"]
+
+    calls.clear()
+    second = await mod.main_async()
+    assert second["skipped_seen"] == 2
+    assert second["new"] == 2
+    assert base + "new-2026.sgf" not in calls
+    assert base + "mid-2020.sgf" not in calls
+
+    third = await mod.main_async()
+    assert third["fetched"] == 0
+    assert third["skipped_seen"] == 4
+
+
+@pytest.mark.asyncio
+async def test_main_async_caps_new(tmp_path, monkeypatch):
+    import scripts.ingest_cwi_weekly as mod
+    monkeypatch.setattr(mod, "SEEN_PATH", tmp_path / ".baduk" / "ingest-cwi-seen.txt")
     monkeypatch.setattr(mod, "MAX_NEW_PER_RUN", 2)
 
     base = "https://homepages.cwi.nl/~aeb/go/games/"
@@ -175,14 +270,15 @@ async def test_main_async_caps_new_and_skips_hash(tmp_path, monkeypatch):
 
     summary = await mod.main_async()
     assert summary["new"] == 2
-    assert mod.CACHE_PATH.exists() is False
+    # 상한에서 멈추면 아직 안 받은 SGF는 캐시에 남지 않아 다음 회차가 이어받는다.
+    assert len(mod.load_seen()) == 2
 
 
 @pytest.mark.asyncio
 async def test_main_async_ingests_new_sgfs(tmp_path, monkeypatch):
     """index → SGF → parse → insert 전체 경로. httpx.MockTransport로 모킹."""
     import scripts.ingest_cwi_weekly as mod
-    monkeypatch.setattr(mod, "CACHE_PATH", tmp_path / ".baduk" / "ingest-cwi.cache")
+    monkeypatch.setattr(mod, "SEEN_PATH", tmp_path / ".baduk" / "ingest-cwi-seen.txt")
 
     index_html = (
         '<a href="game1.sgf">g1</a>'
@@ -250,7 +346,7 @@ async def test_main_async_does_not_hold_write_lock_during_fetch(tmp_path, monkey
     import sqlite3
 
     import scripts.ingest_cwi_weekly as mod
-    monkeypatch.setattr(mod, "CACHE_PATH", tmp_path / ".baduk" / "ingest-cwi.cache")
+    monkeypatch.setattr(mod, "SEEN_PATH", tmp_path / ".baduk" / "ingest-cwi-seen.txt")
 
     db_file = tmp_path / "ingest.db"
     base = "https://homepages.cwi.nl/~aeb/go/games/"

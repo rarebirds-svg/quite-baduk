@@ -39,7 +39,7 @@ export interface ProListResponse {
 
 type Collection = "masterpiece" | "world" | "recent";
 
-const COLLECTIONS: Collection[] = ["masterpiece", "world", "recent"];
+const COLLECTIONS: Collection[] = ["recent", "masterpiece", "world"];
 const COLLECTION_LABEL: Record<Collection, string> = {
   masterpiece: "spectate.proMasterpiece",
   world: "spectate.proWorld",
@@ -54,7 +54,7 @@ export function ProGameList({
   const t = useT();
   const [locale] = useLocale();
   const router = useLocaleRouter();
-  const [collection, setCollection] = useState<Collection>("masterpiece");
+  const [collection, setCollection] = useState<Collection>("recent");
   const [page, setPage] = useState(0);
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
