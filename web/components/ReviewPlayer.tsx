@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import Board from "@/components/Board";
 import { api } from "@/lib/api";
-import { firstMoveDiff, useFollowLatest, useLiveGame } from "@/lib/hooks/useLiveGame";
+import { firstMoveDiff, FOLLOW_STEP_MS, useFollowLatest, useLiveGame } from "@/lib/hooks/useLiveGame";
 import { useT, useLocale } from "@/lib/i18n";
 import { formatRank } from "@/components/RankPicker";
 import { CountryFlag } from "@/components/CountryFlag";
@@ -199,7 +199,12 @@ export default function ReviewPlayer({
   }, [game, gameId, isLive, autoplay]);
 
   // 새 수가 오면 마지막 수를 보던 경우에만 따라간다.
-  useFollowLatest(game ? game.moves.length : null, setIdx);
+  const catchingUp = useFollowLatest(
+    game ? game.moves.length : null,
+    idx,
+    setIdx,
+    FOLLOW_STEP_MS,
+  );
 
   // 무르기 등으로 수순이 바뀌면 바뀐 지점 이후의 분석 결과는 버린다.
   useEffect(() => {
@@ -557,7 +562,7 @@ export default function ReviewPlayer({
       })()}
 
       {/* 진행 중 대국에서 지난 수를 보는 중이면 강제로 옮기지 않고 따라잡기 버튼만 띄운다. */}
-      {isLive && idx < game.moves.length && (
+      {isLive && idx < game.moves.length && !catchingUp && (
         <div
           className="flex items-center justify-between gap-3 border border-moss px-3 py-2 font-sans text-xs text-ink-mute"
           aria-live="polite"

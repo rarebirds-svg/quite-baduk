@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { useT, useLocale } from "@/lib/i18n";
 import { formatGameResult } from "@/lib/formatResult";
 import { gtpToXy, replay } from "@/lib/board";
-import { useFollowLatest, useLiveGame } from "@/lib/hooks/useLiveGame";
+import { FOLLOW_STEP_MS, useFollowLatest, useLiveGame } from "@/lib/hooks/useLiveGame";
 import { Hero } from "@/components/editorial/Hero";
 import { RuleDivider } from "@/components/editorial/RuleDivider";
 import { KeybindHint } from "@/components/editorial/KeybindHint";
@@ -68,7 +68,12 @@ export default function GameReviewScreen({ gameId }: { gameId: number }) {
   }, [game, gameId, isLive]);
 
   // 새 수가 오면 마지막 수를 보던 경우에만 따라간다. 지난 수를 보는 중이면 그대로 둔다.
-  useFollowLatest(game ? game.moves.length : null, setIdx);
+  const catchingUp = useFollowLatest(
+    game ? game.moves.length : null,
+    idx,
+    setIdx,
+    FOLLOW_STEP_MS,
+  );
 
   useEffect(() => {
     if (!playing || !game) return;
@@ -208,7 +213,7 @@ export default function GameReviewScreen({ gameId }: { gameId: number }) {
                 <span className="h-1.5 w-1.5 rounded-full bg-moss" aria-hidden />
                 {t("review.liveBadge")}
               </span>
-              {idx < game.moves.length && (
+              {idx < game.moves.length && !catchingUp && (
                 <>
                   <span className="flex-1">
                     {t("review.behindLive", { n: game.moves.length - idx })}

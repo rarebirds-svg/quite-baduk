@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import ReviewPlayer from "../../components/ReviewPlayer";
-import { LIVE_POLL_MS } from "../../lib/hooks/useLiveGame";
+import { FOLLOW_STEP_MS, LIVE_POLL_MS } from "../../lib/hooks/useLiveGame";
 
 const apiMock = vi.hoisted(() => vi.fn());
 vi.mock("../../lib/api", async (importOriginal) => {
@@ -46,6 +46,12 @@ async function tick() {
   await flush();
 }
 
+async function step() {
+  await act(async () => {
+    vi.advanceTimersByTime(FOLLOW_STEP_MS);
+  });
+}
+
 beforeEach(() => {
   apiMock.mockReset();
   vi.useFakeTimers();
@@ -61,6 +67,12 @@ describe("ReviewPlayer — 진행 중 대국", () => {
     await flush();
     expect(screen.getByText(/2 \/ 2/)).toBeTruthy();
     await tick();
+    // 사람 착수 + AI 응수가 함께 와도 한 수씩 놓는다. 따라가는 동안 뒤처짐 안내는 숨긴다.
+    expect(screen.getByText(/2 \/ 4/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /현재 국면으로|Jump to latest/ })).toBeNull();
+    await step();
+    expect(screen.getByText(/3 \/ 4/)).toBeTruthy();
+    await step();
     expect(screen.getByText(/4 \/ 4/)).toBeTruthy();
   });
 
