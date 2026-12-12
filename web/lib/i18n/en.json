@@ -48,7 +48,14 @@
     "sortLabel": "Sort",
     "sortRecent": "Newest",
     "sortOldest": "Oldest",
-    "sortPopular": "Popular"
+    "sortPopular": "Popular",
+    "spectators": {
+      "label": "Spectators",
+      "count": "{n} watching",
+      "you": "(you)",
+      "guests": "Guests: {n}",
+      "more": "+{n} more"
+    }
   },
   "admin": {
     "heading": "Admin console",

@@ -12,6 +12,7 @@ import { formatRank } from "@/components/RankPicker";
 import { CountryFlag } from "@/components/CountryFlag";
 import { PLAYER_COUNTRY, type PlayerId } from "@/components/PlayerPicker";
 import { formatGameResult } from "@/lib/formatResult";
+import { SpectatorList, useSpectators } from "@/components/SpectatorList";
 
 interface MoveEntryRaw {
   move_number: number;
@@ -44,6 +45,8 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
   const [idx, setIdx] = useState(0);
   // 사용자가 최신 수에 머물러 있으면 새 수 도착 시 자동 추적.
   const followLive = useRef(true);
+  // 관전자 목록은 진행 중 대국에서만 — 하트비트도 그때만 보낸다.
+  const spectators = useSpectators(gameId, game?.status === "active");
 
   const load = useCallback(async () => {
     try {
@@ -233,6 +236,8 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
           </span>
         )}
       </div>
+
+      <SpectatorList data={spectators} />
     </div>
   );
 }
