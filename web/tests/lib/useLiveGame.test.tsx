@@ -1,6 +1,6 @@
 // 진행 중 대국 복기의 실시간 반영 — 폴링, 위치 따라가기, 종료 후 정지를 검증한다.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, render, renderHook, screen } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { useState } from "react";
 import {
   LIVE_POLL_MS,
@@ -113,10 +113,23 @@ describe("useLiveGame", () => {
   });
 });
 
-function Follower({ count, start }: { count: number | null; start: number }) {
+function Follower({
+  count,
+  start,
+  stepMs = 0,
+}: {
+  count: number | null;
+  start: number;
+  stepMs?: number;
+}) {
   const [idx, setIdx] = useState(start);
-  useFollowLatest(count, setIdx);
-  return <span data-testid="idx">{idx}</span>;
+  useFollowLatest(count, idx, setIdx, stepMs);
+  return (
+    <>
+      <span data-testid="idx">{idx}</span>
+      <button onClick={() => setIdx((i) => Math.max(0, i - 1))}>prev</button>
+    </>
+  );
 }
 
 describe("useFollowLatest", () => {
@@ -136,6 +149,64 @@ describe("useFollowLatest", () => {
     const { rerender } = render(<Follower count={5} start={5} />);
     rerender(<Follower count={3} start={5} />);
     expect(screen.getByTestId("idx").textContent).toBe("3");
+  });
+});
+
+describe("useFollowLatest — 한 수씩 진행", () => {
+  const STEP = 700;
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const idxText = () => screen.getByTestId("idx").textContent;
+  const step = (ms = STEP) =>
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+
+  it("두 수가 한꺼번에 오면 한 수씩 놓는다", () => {
+    const { rerender } = render(<Follower count={2} start={2} stepMs={STEP} />);
+    rerender(<Follower count={4} start={2} stepMs={STEP} />);
+    expect(idxText()).toBe("2");
+    step();
+    expect(idxText()).toBe("3");
+    step();
+    expect(idxText()).toBe("4");
+    step();
+    expect(idxText()).toBe("4");
+  });
+
+  it("진행 도중 더 온 수도 이어서 따라간다", () => {
+    const { rerender } = render(<Follower count={2} start={2} stepMs={STEP} />);
+    rerender(<Follower count={4} start={2} stepMs={STEP} />);
+    step();
+    expect(idxText()).toBe("3");
+    rerender(<Follower count={6} start={2} stepMs={STEP} />);
+    step();
+    step();
+    step();
+    expect(idxText()).toBe("6");
+  });
+
+  it("진행 도중 사용자가 위치를 바꾸면 멈춘다", () => {
+    const { rerender } = render(<Follower count={2} start={2} stepMs={STEP} />);
+    rerender(<Follower count={4} start={2} stepMs={STEP} />);
+    step();
+    fireEvent.click(screen.getByText("prev"));
+    expect(idxText()).toBe("2");
+    step();
+    step();
+    expect(idxText()).toBe("2");
+  });
+
+  it("많이 밀렸으면 마지막 한 수 앞까지 건너뛴다", () => {
+    const { rerender } = render(<Follower count={1} start={1} stepMs={STEP} />);
+    rerender(<Follower count={6} start={1} stepMs={STEP} />);
+    expect(idxText()).toBe("5");
+    step();
+    expect(idxText()).toBe("6");
   });
 });
 
