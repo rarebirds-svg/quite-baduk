@@ -13,11 +13,14 @@ _MIN_EXPOSED_MOVES 미만이면(즉시 기권 등 사실상 강제 종료) 숨�
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+import re
+
+from fastapi import APIRouter, HTTPException, Response
+from pydantic import BaseModel, Field
 from sqlalchemy import ColumnElement, and_, func, or_, select
 
-from app.deps import ADMIN_NICKNAME_KEYS, DbSession
+from app import spectator_presence
+from app.deps import ADMIN_NICKNAME_KEYS, DbSession, OptionalSession, is_admin
 from app.models import Game, Move, Session
 from app.schemas.datetime_utc import UtcDatetime
 from app.schemas.game import GameDetail, GameSummary, MoveEntry
@@ -198,3 +201,99 @@ async def spectate_game(
     ]
     base = GameSummary.model_validate(game, from_attributes=True)
     return GameDetail(**base.model_dump(), moves=move_entries)
+
+
+# ── 관전자 현황 ──────────────────────────────────────────────────────────
+# 관전 화면이 하트비트로 "지금 보는 중"을 알리고, 응답으로 관전자 목록을 받는다.
+# 닉네임 세션이 있는 관전자는 닉네임, 없는 관전자는 손님 수로만 집계한다.
+# 대국 당사자(그 대국의 세션)와 관리자는 기록하지 않는다 — 당사자는 관전자가
+# 아니고, 관리자는 모니터링이 관전자 목록에 드러나지 않게 한다.
+
+# 목록에 실어 보낼 닉네임 수 상한. 나머지는 총원(total)으로만 드러난다.
+_MAX_LISTED_VIEWERS = 30
+_VIEWER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+
+
+class PresenceIn(BaseModel):
+    # 브라우저 탭이 만든 임의 ID — 세션 없는 손님을 서로 구분하는 데만 쓴다.
+    viewer_id: str = Field(min_length=8, max_length=64)
+
+
+class SpectatorOut(BaseModel):
+    nickname: str
+    country: str | None
+    is_you: bool
+
+
+class SpectatorsOut(BaseModel):
+    total: int  # 손님 포함 전체 관전자 수
+    guests: int  # 닉네임 없는 관전자 수
+    viewers: list[SpectatorOut]  # 닉네임 관전자(최대 _MAX_LISTED_VIEWERS)
+    heartbeat_sec: int
+
+
+async def _live_game_or_404(db: DbSession, game_id: int) -> Game:
+    game = (
+        await db.execute(
+            select(Game).where(Game.id == game_id, _spectatable_clause())
+        )
+    ).scalar_one_or_none()
+    if game is None:
+        raise HTTPException(status_code=404, detail="game_not_found")
+    return game
+
+
+def _viewer_key(sess: OptionalSession, viewer_id: str) -> str:
+    if not _VIEWER_ID_RE.match(viewer_id):
+        raise HTTPException(status_code=422, detail="invalid_viewer_id")
+    return f"s:{sess.id}" if sess is not None else f"a:{viewer_id}"
+
+
+def _spectators_out(game_id: int, me: str | None) -> SpectatorsOut:
+    snap = spectator_presence.snapshot(game_id)
+    named = [v for v in snap if v.nickname is not None]
+    # 내 이름을 맨 앞에 — 목록이 잘려도 본인은 늘 보이게.
+    named.sort(key=lambda v: v.key != me)
+    return SpectatorsOut(
+        total=len(snap),
+        guests=len(snap) - len(named),
+        viewers=[
+            SpectatorOut(nickname=v.nickname or "", country=v.country, is_you=v.key == me)
+            for v in named[:_MAX_LISTED_VIEWERS]
+        ],
+        heartbeat_sec=spectator_presence.HEARTBEAT_SEC,
+    )
+
+
+@router.post("/{game_id}/presence", response_model=SpectatorsOut)
+async def spectate_presence(
+    game_id: int,
+    body: PresenceIn,
+    db: DbSession,
+    sess: OptionalSession,
+) -> SpectatorsOut:
+    """관전 하트비트 + 현재 관전자 목록. 진행 중 대국에서만 기록한다
+    (종료 대국은 목록만 비어 있는 채로 돌려준다)."""
+    game = await _live_game_or_404(db, game_id)
+    key = _viewer_key(sess, body.viewer_id)
+    is_player = sess is not None and game.session_id == sess.id
+    hidden = is_player or (sess is not None and is_admin(sess))
+    if game.status == "active" and not hidden:
+        spectator_presence.touch(
+            game_id,
+            key,
+            nickname=sess.nickname if sess is not None else None,
+            country=sess.country if sess is not None else None,
+        )
+    return _spectators_out(game_id, None if hidden else key)
+
+
+@router.post("/{game_id}/presence/leave", status_code=204)
+async def spectate_presence_leave(
+    game_id: int,
+    body: PresenceIn,
+    sess: OptionalSession,
+) -> Response:
+    """관전 화면을 떠날 때 목록에서 즉시 뺀다. 없는 항목이어도 204."""
+    spectator_presence.leave(game_id, _viewer_key(sess, body.viewer_id))
+    return Response(status_code=204)

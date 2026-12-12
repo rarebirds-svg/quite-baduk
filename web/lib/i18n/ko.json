@@ -48,7 +48,14 @@
     "sortLabel": "정렬",
     "sortRecent": "최근순",
     "sortOldest": "오래된순",
-    "sortPopular": "인기순"
+    "sortPopular": "인기순",
+    "spectators": {
+      "label": "관전자 목록",
+      "count": "관전 중 {n}명",
+      "you": "(나)",
+      "guests": "손님 {n}명",
+      "more": "외 {n}명"
+    }
   },
   "admin": {
     "heading": "관리자 콘솔",
