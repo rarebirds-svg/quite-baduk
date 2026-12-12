@@ -1,5 +1,5 @@
 "use client";
-// 관리자 프로 기보 관리 — 최근 기보 SGF 업로드와 등록 목록·삭제 화면.
+// 관리자 프로 기보 관리 — 직접 기록한 SGF 업로드와 등록 목록·삭제 화면.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
@@ -87,6 +87,20 @@ export default function AdminProGamesPage() {
     <div className="space-y-6">
       <Hero title={t("adminPro.heading")} subtitle="" />
 
+      {/* 관리자 전용 화면이라 i18n 없이 한국어로 둔다(AGENTS.md 예외). 원칙의 근거는
+          docs/ops/runbooks/pro-game-manual-entry.md. */}
+      <section className="space-y-1 border border-ink-faint p-3 font-sans text-xs text-ink-mute">
+        <p className="font-semibold text-ink">직접 기록 업로드 원칙</p>
+        <p>· 공개 중계를 보며 Sabaki 같은 편집기로 착수만 직접 기록한 SGF만 올립니다.</p>
+        <p>· 다른 사이트의 SGF 파일이나 기보 DB를 내려받아 올리지 않습니다.</p>
+        <p>· 대국이 끝난 뒤에 올립니다. 진행 중인 대국을 실시간으로 옮기지 않습니다.</p>
+        <p>
+          · 필수: PB·PW(기사명), EV(대회명), DT(YYYY-MM-DD), RE(결과). DT가 없으면
+          거부됩니다. 해설·변화도는 올려도 자동으로 지워집니다.
+        </p>
+        <p>· 대회명에 Samsung·LG·Chunlan·Ing·Fujitsu·Toyota가 들어가면 세계대회 탭으로 갑니다.</p>
+      </section>
+
       <div className="flex flex-wrap items-center gap-3 border border-ink-faint p-3">
         <input
           ref={fileRef}
@@ -129,6 +143,7 @@ export default function AdminProGamesPage() {
                   {r.game_date ? ` · ${r.game_date}` : ""}
                   {` · ${r.move_count}`}
                   {t("spectate.movesSuffix")}
+                  {r.source_note === "manual:inkbaduk" ? " · 직접 기록" : ""}
                 </span>
               </span>
               <button
