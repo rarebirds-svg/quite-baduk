@@ -1,4 +1,4 @@
-# 프로 기보 관리자 API — 최근 기보 SGF 업로드·목록·삭제 (관리자 전용)
+# 프로 기보 관리자 API — 직접 기록한 SGF 업로드·목록·삭제 (관리자 전용)
 from __future__ import annotations
 
 from datetime import date
@@ -8,11 +8,17 @@ from pydantic import BaseModel
 from sqlalchemy import delete as _sa_delete
 from sqlalchemy import select
 
+from app.core.pro.classify import classify_collection
 from app.core.sgf.import_sgf import InvalidProSgf, decode_sgf_bytes, parse_pro_sgf
 from app.deps import AdminSession, DbSession
 from app.models import ProGame
 
 router = APIRouter(prefix="/api/admin/pro-games", tags=["admin"])
+
+# 운영자가 공개 중계를 보며 착수를 직접 기록해 올린 기보의 출처 표시.
+# 외부 SGF·기보 DB를 복제하지 않는다는 운영 원칙의 기록용
+# (docs/ops/runbooks/pro-game-manual-entry.md).
+MANUAL_SOURCE_NOTE = "manual:inkbaduk"
 
 
 class UploadResult(BaseModel):
@@ -43,8 +49,12 @@ async def upload_pro_games(
     db: DbSession,
     files: list[UploadFile],
 ) -> UploadResult:
-    """SGF 파일을 파싱·정제해 'recent' 컬렉션으로 적재. content_hash가
-    이미 있으면 스킵, 파싱 실패 파일은 failed에 모은다."""
+    """직접 기록한 SGF를 파싱·정제해 적재한다. 해설·변화도·출처 속성은 정제 단계에서
+    빠지고 본선 수순과 기본 메타만 남는다.
+
+    컬렉션은 대회명으로 world/masterpiece를 가른다 — 예전처럼 'recent'로 넣으면 1년이
+    지나 '최근 기보' 탭에서 빠진 뒤 어느 탭에도 보이지 않는다. 대국일(DT)이 없으면
+    목록 어디에도 정렬되지 않으므로 거부한다. content_hash가 이미 있으면 스킵."""
     inserted = 0
     skipped = 0
     failed: list[str] = []
@@ -56,6 +66,9 @@ async def upload_pro_games(
         except InvalidProSgf:
             failed.append(f.filename or "(unnamed)")
             continue
+        if parsed.game_date is None:
+            failed.append(f"{f.filename or '(unnamed)'} (DT 없음)")
+            continue
         dup = (
             await db.execute(
                 select(ProGame.id).where(
@@ -66,7 +79,13 @@ async def upload_pro_games(
         if parsed.content_hash in seen or dup is not None:
             skipped += 1
             continue
-        db.add(ProGame.from_parsed(parsed, collection="recent"))
+        db.add(
+            ProGame.from_parsed(
+                parsed,
+                collection=classify_collection(parsed.event),
+                source_note=MANUAL_SOURCE_NOTE,
+            )
+        )
         seen.add(parsed.content_hash)
         inserted += 1
     await db.commit()

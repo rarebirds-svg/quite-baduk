@@ -5,7 +5,7 @@ export const PAGE_SIZE = 50;
 // 같은 상수에서 만들어 둔다. "use client" 모듈에서 export하면 RSC 서버 번들에서
 // 클라이언트 참조 객체로 바뀌어 `[object Object]`로 직렬화된다(#99).
 export const PRO_LIST_INITIAL_QUERY = new URLSearchParams({
-  collection: "masterpiece",
+  collection: "recent",
   sort: "recent",
   limit: String(PAGE_SIZE),
   offset: "0",
