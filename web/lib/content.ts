@@ -150,17 +150,24 @@ export function getContent(
   if (locale === "en" && hasEnglishContent(kind, slug)) {
     return readContent(kind, slug, "en");
   }
-  return readContent(kind, slug, "ko");
+  // 한국어 원문으로 폴백해도 본문 내부 링크는 요청한 언어 경로로 바꾼다 — /en 페이지의
+  // 링크가 한국어 사이트로 새지 않게.
+  return readContent(kind, slug, "ko", locale);
 }
 
-function readContent(kind: ContentKind, slug: string, locale: Locale): ContentItem | null {
+function readContent(
+  kind: ContentKind,
+  slug: string,
+  locale: Locale,
+  linkLocale: Locale = locale,
+): ContentItem | null {
   const file = path.join(contentDir(kind, locale), `${slug}.md`);
   if (!fs.existsSync(file)) return null;
   const raw = fs.readFileSync(file, "utf-8");
   const { data, content } = matter(raw);
   if (data.kind !== kind) return null;
   if (data.slug !== slug) return null;
-  const html = localizeLinks(marked.parse(content, { async: false }) as string, locale);
+  const html = localizeLinks(marked.parse(content, { async: false }) as string, linkLocale);
   const excerpt = extractExcerpt(
     content,
     typeof data.excerpt === "string" ? data.excerpt : undefined,
