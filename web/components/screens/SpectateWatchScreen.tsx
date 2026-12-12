@@ -46,11 +46,12 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
   const t = useT();
   const [locale] = useLocale();
   const [game, setGame] = useState<SpectateGame | null>(null);
+  // 첫 로드 여부 — 첫 로드만 현재 국면으로 바로 점프한다.
+  const loaded = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [idx, setIdx] = useState(0);
   // 사용자가 최신 수에 머물러 있으면 새 수 도착 시 자동 추적.
   const followLive = useRef(true);
-  const loaded = useRef(false);
 
   const load = useCallback(async () => {
     try {
