@@ -395,6 +395,9 @@ async def place_move(
                     game.result = f"{user_side}+R"
                     result_str = game.result
                     game_over = True
+                    game.sgf_cache = build_sgf(new_state, result=game.result)
+                    import datetime as _dt
+                    game.finished_at = _dt.datetime.now(_dt.UTC)
                 elif ai_move.lower() == "pass":
                     new_state = pass_move(new_state, ai_side)
                 else:
