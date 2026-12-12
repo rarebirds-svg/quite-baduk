@@ -42,7 +42,11 @@ ALLOWED_HOSTS = {"homepages.cwi.nl"}
 ALLOWED_PATH_PREFIX = "/~aeb/go/games/"
 SEEN_PATH = Path.home() / ".baduk" / "ingest-cwi-seen.txt"
 MAX_DEPTH = 4
-MAX_PAGES = 500
+# CWI 디렉터리 페이지는 1,800개가 넘는다(2026-12 실측: 500장에서 대기열 1,358장 남음).
+# 예전 상한 500으로는 깊은 기전·기수 목록에 닿지 못해 그 안의 신규 대국을 영영 못 받았다.
+MAX_PAGES = 5000
+# 디렉터리 페이지 사이 간격(초) — 개인 홈페이지 서버에 부담을 주지 않도록.
+PAGE_DELAY_SEC = 0.2
 MAX_NEW_PER_RUN = 200
 # 신규 기보 공개 URL 목록을 적어둘 파일 경로를 러너가 이 환경변수로 지정한다 (IndexNow 제출용).
 NEW_URLS_ENV = "CWI_NEW_URLS_FILE"
@@ -138,6 +142,8 @@ async def crawl_sgf_links_ranked(
         if url in visited:
             continue
         visited.add(url)
+        if pages and PAGE_DELAY_SEC > 0:
+            await asyncio.sleep(PAGE_DELAY_SEC)
         try:
             resp = await http.get(url)
             resp.raise_for_status()

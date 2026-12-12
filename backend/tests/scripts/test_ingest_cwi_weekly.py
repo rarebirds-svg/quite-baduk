@@ -17,6 +17,12 @@ from scripts.ingest_cwi_weekly import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _no_page_delay(monkeypatch):
+    import scripts.ingest_cwi_weekly as mod
+    monkeypatch.setattr(mod, "PAGE_DELAY_SEC", 0)
+
+
 def test_is_cwi_url_allows_cwi():
     assert is_cwi_url("https://homepages.cwi.nl/~aeb/go/games/foo.sgf") is True
     assert is_cwi_url("http://homepages.cwi.nl/~aeb/go/games/sub/bar.sgf") is True
@@ -405,3 +411,9 @@ async def test_main_async_does_not_hold_write_lock_during_fetch(tmp_path, monkey
     assert summary["new"] == 4
     assert persisted == 4  # add_all + commit이 실제로 영속화됐는지
     assert lock_errors == []
+
+
+def test_page_cap_covers_real_archive_size():
+    """CWI 디렉터리 페이지는 1,800장이 넘는다 — 상한이 그보다 작으면 깊은 목록을 못 본다."""
+    import scripts.ingest_cwi_weekly as mod
+    assert mod.MAX_PAGES >= 2000
