@@ -35,6 +35,12 @@ interface SpectateGame {
 }
 
 const POLL_MS = 4000;
+// 한 번의 폴링에 여러 수가 함께 도착할 때(사람 착수 + AI 응수는 서버에서 한
+// 번에 저장된다) 한 수씩 보여 주는 간격.
+export const STEP_MS = 700;
+// 이보다 많이 밀렸으면(탭을 오래 숨겼다 돌아온 경우 등) 마지막 한 수 앞까지
+// 바로 건너뛰고 마지막 수만 한 수 진행으로 보여 준다.
+const MAX_STEP_GAP = 3;
 
 export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
   const t = useT();
@@ -44,13 +50,18 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
   const [idx, setIdx] = useState(0);
   // 사용자가 최신 수에 머물러 있으면 새 수 도착 시 자동 추적.
   const followLive = useRef(true);
+  const loaded = useRef(false);
 
   const load = useCallback(async () => {
     try {
       const g = await api<SpectateGame>(`/api/spectate/${gameId}`);
       setGame(g);
       setError(null);
-      setIdx((prev) => (followLive.current ? g.moves.length : prev));
+      // 첫 로드는 현재 국면으로 바로 간다. 이후 새 수는 아래 effect가 한 수씩 진행.
+      if (!loaded.current) {
+        loaded.current = true;
+        setIdx(g.moves.length);
+      }
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) setError("not_found");
       else setError("load_failed");
@@ -68,6 +79,26 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
     const id = setInterval(load, POLL_MS);
     return () => clearInterval(id);
   }, [game, load]);
+
+  // 최신 수를 따라가는 중이면 새로 도착한 수를 한 수씩 차례로 놓는다.
+  useEffect(() => {
+    if (!game) return;
+    const n = game.moves.length;
+    if (idx > n) {
+      // 무르기 등으로 수가 줄면 범위 안으로 당긴다.
+      setIdx(n);
+      return;
+    }
+    if (!followLive.current || idx === n) return;
+    if (n - idx > MAX_STEP_GAP) {
+      setIdx(n - 1);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setIdx((i) => (followLive.current ? Math.min(i + 1, n) : i));
+    }, STEP_MS);
+    return () => clearTimeout(timer);
+  }, [game, idx]);
 
   const board = useMemo(
     () =>
@@ -227,7 +258,7 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
         >
           {isLive ? t("spectate.toLive") : t("review.last")}
         </Button>
-        {isLive && !atLive && (
+        {isLive && !atLive && !followLive.current && (
           <span className="self-center font-sans text-xs text-ink-faint">
             {t("spectate.behindLive")}
           </span>
