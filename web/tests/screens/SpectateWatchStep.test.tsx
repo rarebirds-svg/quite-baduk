@@ -43,6 +43,17 @@ async function advance(ms: number) {
 }
 const counter = () => screen.getByText(/^\d+ \/ \d+$/).textContent;
 
+// 관전자 하트비트(/presence)는 대국 응답과 분리해서 돌려준다.
+function serveGames(...games: ReturnType<typeof game>[]) {
+  let i = 0;
+  apiMock.mockImplementation(async (url: string) => {
+    if (url.includes("/presence")) return { total: 0, guests: 0, viewers: [], heartbeat_sec: 10 };
+    const g = games[Math.min(i, games.length - 1)];
+    i += 1;
+    return g;
+  });
+}
+
 beforeEach(() => {
   apiMock.mockReset();
   vi.useFakeTimers();
@@ -53,14 +64,14 @@ afterEach(() => {
 
 describe("SpectateWatchScreen — 새 수 한 수씩 진행", () => {
   it("첫 로드는 현재 국면으로 바로 간다", async () => {
-    apiMock.mockResolvedValue(game(4));
+    serveGames(game(4));
     render(<SpectateWatchScreen gameId={5} />);
     await flush();
     expect(counter()).toBe("4 / 4");
   });
 
   it("두 수가 함께 도착하면 한 수씩 놓는다", async () => {
-    apiMock.mockResolvedValueOnce(game(2)).mockResolvedValue(game(4));
+    serveGames(game(2), game(4));
     render(<SpectateWatchScreen gameId={5} />);
     await flush();
     expect(counter()).toBe("2 / 2");
@@ -75,7 +86,7 @@ describe("SpectateWatchScreen — 새 수 한 수씩 진행", () => {
   });
 
   it("지난 수를 보고 있으면 새 수가 와도 그 자리에 머문다", async () => {
-    apiMock.mockResolvedValueOnce(game(2)).mockResolvedValue(game(4));
+    serveGames(game(2), game(4));
     render(<SpectateWatchScreen gameId={5} />);
     await flush();
     fireEvent.click(screen.getByRole("button", { name: /이전|prev/i }));
@@ -87,7 +98,7 @@ describe("SpectateWatchScreen — 새 수 한 수씩 진행", () => {
   });
 
   it("많이 밀렸으면 마지막 한 수 앞까지 건너뛴다", async () => {
-    apiMock.mockResolvedValueOnce(game(2)).mockResolvedValue(game(10));
+    serveGames(game(2), game(10));
     render(<SpectateWatchScreen gameId={5} />);
     await flush();
     await advance(POLL_MS);
