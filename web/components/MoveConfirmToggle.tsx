@@ -21,7 +21,7 @@ export default function MoveConfirmToggle({ className = "" }: { className?: stri
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
-      <span className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+      <span className="font-sans text-xs font-semibold tracking-label text-ink-mute">
         {t("settings.moveConfirm")}
       </span>
       <div

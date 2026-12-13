@@ -16,7 +16,7 @@ export const KeybindHint = React.forwardRef<HTMLSpanElement, KeybindHintProps>(
       {keys.map((k, i) => (
         <kbd
           key={`${k}-${i}`}
-          className="inline-flex h-5 min-w-[1.25rem] items-center justify-center border border-ink-faint bg-paper px-1 font-mono text-[10px] font-medium text-ink"
+          className="inline-flex h-5 min-w-[1.25rem] items-center justify-center border border-ink-faint bg-paper px-1 font-mono text-[11px] font-medium text-ink"
         >
           {k}
         </kbd>

@@ -43,7 +43,7 @@ export default async function ProArchivePage() {
         title="프로 기보 전체 목록"
         subtitle={`관전·복기 가능한 명국 ${items.length}국 전체`}
       />
-      <nav className="mb-6 font-mono text-xs uppercase tracking-label text-ink-soft">
+      <nav className="mb-6 font-mono text-xs tracking-label text-ink-soft">
         <Link href="/spectate/pro" className="transition-base hover:text-accent">
           ← 프로 기보 관전으로
         </Link>

@@ -165,7 +165,7 @@ export default function ProGameScreen({
         />
         <Link
           href="/spectate/pro"
-          className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
+          className="font-sans text-xs font-semibold tracking-label text-accent hover:underline"
         >
           ← {t("spectate.proBackToList")}
         </Link>

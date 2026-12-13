@@ -67,7 +67,7 @@ export function DailyPreviewCard({ className = "" }: { className?: string }) {
           <Board size={challenge.board_size} board={board} />
         </div>
         <div className="flex flex-col gap-3">
-          <p className="font-sans text-xs font-semibold uppercase tracking-widest text-accent">
+          <p className="font-sans text-xs font-semibold tracking-widest text-accent">
             {t("home.daily.eyebrow")}
           </p>
           <h2 id="daily-preview-heading" className="font-serif text-2xl leading-snug text-ink">

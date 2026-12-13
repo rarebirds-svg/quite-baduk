@@ -48,7 +48,7 @@ export default function StylePicker({ value, onChange, label }: StylePickerProps
                   : "border-ink-faint hover:border-ink-mute")
               }
             >
-              <span className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+              <span className="font-sans text-xs font-semibold tracking-label text-ink-mute">
                 {t(`game.aiStyleName.${s}`)}
               </span>
               <span className="font-serif text-sm text-ink">

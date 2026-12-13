@@ -71,7 +71,7 @@ export default function FaqDetail({ params }: { params: { slug: string } }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}
       />
-      <nav className="mb-6 flex items-center gap-2 font-mono text-xs uppercase tracking-label text-ink-soft">
+      <nav className="mb-6 flex items-center gap-2 font-mono text-xs tracking-label text-ink-soft">
         <Link href="/faq" className="transition-base hover:text-accent">
           FAQ
         </Link>
@@ -97,7 +97,7 @@ export default function FaqDetail({ params }: { params: { slug: string } }) {
               href={`/faq/${prev.slug}`}
               className="group flex flex-col gap-1 font-sans text-sm text-ink-mute transition-base hover:text-accent"
             >
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-label text-ink-soft">
+              <span className="font-mono text-[11px] font-semibold tracking-label text-ink-soft">
                 ← {translate(locale, "glossary.prevEntry")}
               </span>
               <span className="font-serif text-base">{prev.title}</span>
@@ -108,7 +108,7 @@ export default function FaqDetail({ params }: { params: { slug: string } }) {
               href={`/faq/${next.slug}`}
               className="group flex flex-col gap-1 font-sans text-sm text-ink-mute transition-base hover:text-accent sm:items-end sm:text-right"
             >
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-label text-ink-soft">
+              <span className="font-mono text-[11px] font-semibold tracking-label text-ink-soft">
                 {translate(locale, "glossary.nextEntry")} →
               </span>
               <span className="font-serif text-base">{next.title}</span>

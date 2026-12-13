@@ -16,6 +16,7 @@ import { SpectatorList, useSpectators } from "@/components/SpectatorList";
 import { cn } from "@/lib/cn";
 import { WATCH_BOARD_MAX } from "@/lib/boardFit";
 import { useStepKeys } from "@/lib/hooks/useStepKeys";
+import { ArrowLeft } from "lucide-react";
 
 interface MoveEntryRaw {
   move_number: number;
@@ -36,6 +37,7 @@ interface SpectateGame {
   user_color?: "black" | "white";
   ai_player?: string | null;
   ai_rank?: string;
+  ai_style?: string;
 }
 
 const POLL_MS = 4000;
@@ -173,8 +175,17 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
     : game.ai_rank
     ? formatRank(game.ai_rank, locale)
     : "AI";
+  // AI 쪽에는 급수와 기풍을 덧붙인다 — 기풍 기사 이름이 있으면 급수도 함께.
+  const aiDetail = [
+    game.ai_player && game.ai_rank ? formatRank(game.ai_rank, locale) : null,
+    game.ai_style ? t(`game.aiStyleName.${game.ai_style}`) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const blackName = userIsBlack ? `${userLabel}${userRankLabel}` : aiLabel;
   const whiteName = userIsBlack ? aiLabel : `${userLabel}${userRankLabel}`;
+  const blackDetail = userIsBlack ? "" : aiDetail;
+  const whiteDetail = userIsBlack ? aiDetail : "";
 
   // 기존 대국은 country가 비어 한국 국기로 폴백. AI는 기풍 기사 국적.
   const userCountry = game.user_country ?? "KR";
@@ -187,8 +198,22 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
   const atLive = idx >= game.moves.length;
   const behind = isLive && !atLive && !followLive.current;
 
-  const playerRow = (stone: "black" | "white", name: string, country: string | null) => (
-    <div className="flex items-center gap-2.5">
+  // 보고 있는 국면에서 둘 차례 — 지난 수를 볼 때는 그다음 수의 색, 진행 중 대국의 현재 국면은 마지막 수의 반대 색.
+  const lastColor = total > 0 ? game.moves[total - 1].color : null;
+  const toMove: "black" | "white" | null =
+    idx < total
+      ? game.moves[idx].color === "B" ? "black" : "white"
+      : isLive && lastColor
+        ? lastColor === "B" ? "white" : "black"
+        : null;
+
+  const playerRow = (
+    stone: "black" | "white",
+    name: string,
+    country: string | null,
+    detail: string,
+  ) => (
+    <div className="flex items-center gap-2.5" aria-current={toMove === stone ? "true" : undefined}>
       <span
         aria-hidden
         className={cn(
@@ -197,7 +222,13 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
         )}
       />
       <CountryFlag code={country} />
-      <span className="min-w-0 truncate font-sans text-base font-semibold text-ink">{name}</span>
+      <span className="min-w-0 flex-1 truncate font-sans text-base font-semibold text-ink">
+        {name}
+        {detail && <span className="ml-1.5 text-xs font-normal text-ink-mute">{detail}</span>}
+      </span>
+      {toMove === stone && (
+        <span className="shrink-0 font-sans text-xs font-semibold text-accent">{t("game.toMove")}</span>
+      )}
     </div>
   );
 
@@ -216,14 +247,15 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
       <aside className="flex flex-col gap-5">
         <Link
           href="/spectate"
-          className="self-start font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
+          className="inline-flex items-center gap-1 self-start font-sans text-xs font-semibold tracking-label text-accent hover:underline"
         >
-          ← {t("spectate.backToList")}
+          <ArrowLeft size={16} strokeWidth={1.5} aria-hidden />
+          {t("spectate.backToList")}
         </Link>
 
         <div className="flex flex-col gap-2 border-y border-ink-faint py-3">
-          {playerRow("black", blackName, blackCountry)}
-          {playerRow("white", whiteName, whiteCountry)}
+          {playerRow("black", blackName, blackCountry, blackDetail)}
+          {playerRow("white", whiteName, whiteCountry, whiteDetail)}
         </div>
 
         <div className="flex items-baseline justify-between gap-2 font-mono text-sm text-ink-mute">

@@ -22,7 +22,7 @@ export const ToggleGroupItem = React.forwardRef<
   <TGPrimitive.Item
     ref={ref}
     className={cn(
-      "inline-flex h-9 items-center justify-center gap-1 bg-paper px-3 text-xs font-semibold uppercase tracking-label text-ink-mute",
+      "inline-flex h-9 items-center justify-center gap-1 bg-paper px-3 text-xs font-semibold tracking-label text-ink-mute",
       "hover:bg-paper-deep",
       "data-[state=on]:bg-ink data-[state=on]:text-paper",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-inset",

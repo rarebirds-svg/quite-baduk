@@ -11,7 +11,7 @@ export interface StatFigureProps extends React.HTMLAttributes<HTMLDivElement> {
 export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(
   ({ value, unit, label, trend, className, ...props }, ref) => (
     <div ref={ref} className={cn("flex flex-col gap-1", className)} {...props}>
-      <div className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+      <div className="font-sans text-xs font-semibold tracking-label text-ink-mute">
         {label}
       </div>
       <div className="flex items-baseline gap-1">

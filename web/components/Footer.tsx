@@ -58,12 +58,12 @@ export default function Footer() {
             aria-label={t("footer.navLabel")}
             className="flex flex-col gap-2 sm:items-end"
           >
-            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1">
               {links.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute transition-base hover:text-accent"
+                    className="inline-block py-1 font-sans text-xs font-semibold tracking-label text-ink-mute transition-base hover:text-accent"
                   >
                     {t(link.key)}
                   </Link>
@@ -75,7 +75,7 @@ export default function Footer() {
                 type="button"
                 lang={otherLocale}
                 onClick={() => switchLocale(otherLocale)}
-                className="inline-flex items-center gap-1.5 font-sans text-xs text-ink-mute underline-offset-4 transition-base hover:text-accent hover:underline"
+                className="inline-flex items-center gap-1.5 py-1 font-sans text-xs text-ink-mute underline-offset-4 transition-base hover:text-accent hover:underline"
               >
                 <Globe size={16} strokeWidth={1.5} aria-hidden />
                 {t("footer.switchLanguage")}

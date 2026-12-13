@@ -8,12 +8,13 @@ import { useT, useLocale } from "@/lib/i18n";
 import { formatGameResult } from "@/lib/formatResult";
 import { gtpToXy, replay } from "@/lib/board";
 import { FOLLOW_STEP_MS, useFollowLatest, useLiveGame } from "@/lib/hooks/useLiveGame";
-import { Hero } from "@/components/editorial/Hero";
 import { RuleDivider } from "@/components/editorial/RuleDivider";
-import { KeybindHint } from "@/components/editorial/KeybindHint";
 import { MoveList, type MoveEntry } from "@/components/editorial/MoveList";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { ArrowLeft, Pause, Play } from "lucide-react";
+import Link from "@/components/LocaleLink";
+import { WATCH_BOARD_MAX } from "@/lib/boardFit";
 
 interface MoveEntryRaw {
   move_number: number;
@@ -191,130 +192,132 @@ export default function GameReviewScreen({ gameId }: { gameId: number }) {
     .filter(Boolean)
     .join(" · ");
 
+  const total = game.moves.length;
+  const stop = (next: number) => {
+    setIdx(next);
+    setPlaying(false);
+  };
+
   return (
-    <div className="flex flex-col gap-6 py-4">
-      <Hero title={t("review.title")} subtitle={heroSubtitle} size="compact" />
+    <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1fr)_320px] md:items-start md:gap-8">
+      <div className="w-full">
+        <Board
+          size={game.board_size}
+          board={board}
+          lastMove={lastMove}
+          overlay={overlay}
+          maxSize={WATCH_BOARD_MAX}
+        />
+      </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="flex flex-col gap-4">
-          <Board
-            size={game.board_size}
-            board={board}
-            lastMove={lastMove}
-            overlay={overlay}
-          />
+      <aside className="flex flex-col gap-4">
+        <Link
+          href="/history"
+          className="inline-flex items-center gap-1 self-start font-sans text-xs font-semibold tracking-label text-accent hover:underline"
+        >
+          <ArrowLeft size={16} strokeWidth={1.5} aria-hidden />
+          {t("nav.myGames")}
+        </Link>
 
-          {isLive && (
-            <div
-              className="flex flex-wrap items-center justify-between gap-3 border border-moss px-3 py-2 font-sans text-xs text-ink-mute"
-              aria-live="polite"
-            >
-              <span className="inline-flex items-center gap-1 font-semibold text-moss">
-                <span className="h-1.5 w-1.5 rounded-full bg-moss" aria-hidden />
-                {t("review.liveBadge")}
-              </span>
-              {idx < game.moves.length && !catchingUp && (
-                <>
-                  <span className="flex-1">
-                    {t("review.behindLive", { n: game.moves.length - idx })}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => { setIdx(game.moves.length); setPlaying(false); }}
-                  >
-                    {t("review.toLive")}
-                  </Button>
-                </>
-              )}
-            </div>
-          )}
+        <header className="flex flex-col gap-1 border-b border-ink-faint pb-3">
+          <h1 className="font-sans text-lg font-semibold text-ink">{t("review.title")}</h1>
+          <p className="font-mono text-xs tabular-nums text-ink-mute">{heroSubtitle}</p>
+        </header>
 
-          <div className="flex flex-col gap-2 border-t border-ink-faint pt-3">
-            <input
-              type="range"
-              min={0}
-              max={game.moves.length}
-              value={idx}
-              onChange={(e) => { setIdx(Number(e.target.value)); setPlaying(false); }}
-              className="w-full accent-accent"
-              aria-label={t("review.scrubber")}
-            />
-            <div className="flex items-center justify-between font-mono text-xs text-ink-mute">
-              <span>
-                {idx} / {game.moves.length}
-              </span>
-              <div className="flex gap-2">
-                <KeybindHint keys={["←"]} description={t("review.prev")} />
-                <KeybindHint keys={["→"]} description={t("review.next")} />
-              </div>
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              <Button variant="outline" size="sm"
-                onClick={() => { setIdx(0); setPlaying(false); }}
-              >
-                {t("review.first")}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => { setIdx(Math.max(0, idx - 1)); setPlaying(false); }}
-              >
-                {t("review.prev")}
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  if (idx >= game.moves.length) setIdx(0);
-                  setPlaying((p) => !p);
-                }}
-              >
-                {playing ? t("review.pause") : t("review.play")}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => { setIdx(Math.min(game.moves.length, idx + 1)); setPlaying(false); }}
-              >
-                {t("review.next")}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => { setIdx(game.moves.length); setPlaying(false); }}
-              >
-                {t("review.last")}
-              </Button>
-              <Button variant="outline" size="sm" onClick={analyze} className="ml-auto">
-                {t("review.analyze")}
-              </Button>
-            </div>
+        {isLive && (
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-moss px-3 py-2 font-sans text-xs text-ink-mute"
+            aria-live="polite"
+          >
+            <span className="inline-flex items-center gap-1 font-semibold text-moss">
+              <span className="h-1.5 w-1.5 rounded-full bg-moss" aria-hidden />
+              {t("review.liveBadge")}
+            </span>
+            {idx < total && !catchingUp && (
+              <>
+                <span className="flex-1">{t("review.behindLive", { n: total - idx })}</span>
+                <Button size="sm" variant="outline" onClick={() => stop(total)}>
+                  {t("review.toLive")}
+                </Button>
+              </>
+            )}
           </div>
+        )}
+
+        <div className="flex flex-col gap-3">
+          <span className="font-mono text-sm tabular-nums text-ink">
+            {idx} / {total}
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={total}
+            value={idx}
+            onChange={(e) => stop(Number(e.target.value))}
+            className="block w-full accent-accent"
+            aria-label={t("review.scrubber")}
+          />
+          <div className="grid grid-cols-5 gap-2">
+            <Button variant="outline" className="h-11 px-1" onClick={() => stop(0)} aria-keyshortcuts="Home">
+              {t("review.first")}
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11 px-1"
+              onClick={() => stop(Math.max(0, idx - 1))}
+              aria-keyshortcuts="ArrowLeft"
+            >
+              {t("review.prev")}
+            </Button>
+            <Button
+              className="h-11 px-1"
+              aria-keyshortcuts="Space"
+              aria-label={playing ? t("review.pause") : t("review.play")}
+              title={playing ? t("review.pause") : t("review.play")}
+              onClick={() => {
+                if (idx >= total) setIdx(0);
+                setPlaying((p) => !p);
+              }}
+            >
+              {playing ? (
+                <Pause size={16} strokeWidth={1.5} aria-hidden />
+              ) : (
+                <Play size={16} strokeWidth={1.5} aria-hidden />
+              )}
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11 px-1"
+              onClick={() => stop(Math.min(total, idx + 1))}
+              aria-keyshortcuts="ArrowRight"
+            >
+              {t("review.next")}
+            </Button>
+            <Button variant="outline" className="h-11 px-1" onClick={() => stop(total)} aria-keyshortcuts="End">
+              {t("review.last")}
+            </Button>
+          </div>
+          <Button variant="outline" onClick={analyze}>
+            {t("review.analyze")}
+          </Button>
         </div>
 
-        <aside className="flex flex-col gap-6">
-          {analysis && (
-            <AnalysisOverlay
-              topMoves={analysis.top_moves}
-              winrate={analysis.winrate}
-            />
-          )}
-          <RuleDivider label={t("game.moves")} />
-          <div className="max-h-[60vh] overflow-y-auto border border-ink-faint">
-            <MoveList
-              moves={moves}
-              currentIndex={idx - 1}
-              onSelect={(i) => setIdx(i + 1)}
-            />
-          </div>
-          <a
-            href={`/api/games/${gameId}/sgf`}
-            className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
-          >
-            {t("game.downloadSgf")}
-          </a>
-        </aside>
-      </div>
+        {analysis && (
+          <AnalysisOverlay topMoves={analysis.top_moves} winrate={analysis.winrate} />
+        )}
+
+        <RuleDivider label={t("game.moves")} />
+        {/* 수순 목록은 남는 높이만 쓰고 안에서 스크롤한다 — 화면 전체가 길어지지 않게. */}
+        <div className="max-h-[50vh] overflow-y-auto rounded-sm border border-ink-faint md:max-h-[max(10rem,calc(100dvh-33rem))]">
+          <MoveList moves={moves} currentIndex={idx - 1} onSelect={(i) => setIdx(i + 1)} />
+        </div>
+        <a
+          href={`/api/games/${gameId}/sgf`}
+          className="self-start font-sans text-xs font-semibold tracking-label text-accent hover:underline"
+        >
+          {t("game.downloadSgf")}
+        </a>
+      </aside>
     </div>
   );
 }

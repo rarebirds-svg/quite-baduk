@@ -69,7 +69,7 @@ export default function QuickStartForm({ autoFocus = true }: { autoFocus?: boole
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <div className="flex items-center gap-2">
-          <Label className="text-xs font-semibold uppercase tracking-label text-ink-mute">
+          <Label className="text-xs font-semibold tracking-label text-ink-mute">
             {t("game.boardSize")}
           </Label>
           <BoardSizePicker value={boardSize} onChange={setBoardSize} />
@@ -77,7 +77,7 @@ export default function QuickStartForm({ autoFocus = true }: { autoFocus?: boole
         <div className="flex items-center gap-2">
           <Label
             htmlFor="quickstart-rank"
-            className="text-xs font-semibold uppercase tracking-label text-ink-mute"
+            className="text-xs font-semibold tracking-label text-ink-mute"
           >
             {t("game.rank")}
           </Label>

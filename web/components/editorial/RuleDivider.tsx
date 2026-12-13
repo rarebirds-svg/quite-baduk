@@ -7,7 +7,7 @@ export interface RuleDividerProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Editorial rule line. Horizontal only. Optional centered uppercase label
+ * Editorial rule line. Horizontal only. Optional centered label
  * bisects the line (like magazine section markers).
  */
 export const RuleDivider = React.forwardRef<HTMLDivElement, RuleDividerProps>(
@@ -32,7 +32,7 @@ export const RuleDivider = React.forwardRef<HTMLDivElement, RuleDividerProps>(
         {...props}
       >
         <div className={cn("h-px flex-1 border-t", borderColor)} />
-        <span className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+        <span className="font-sans text-xs font-semibold tracking-label text-ink-mute">
           {label}
         </span>
         <div className={cn("h-px flex-1 border-t", borderColor)} />

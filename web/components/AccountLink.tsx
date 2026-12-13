@@ -60,7 +60,7 @@ export default function AccountLink({ className = "" }: { className?: string }) 
 
   return (
     <div className={`flex flex-col gap-2 border border-ink-faint px-4 py-3 ${className}`}>
-      <span className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+      <span className="font-sans text-xs font-semibold tracking-label text-ink-mute">
         {t("settings.account.heading")}
       </span>
       {account ? (

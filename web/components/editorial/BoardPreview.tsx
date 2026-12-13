@@ -44,7 +44,7 @@ export function BoardPreview() {
           </span>
         </span>
       </button>
-      <figcaption className="font-mono text-[11px] uppercase tracking-label text-ink-mute text-center">
+      <figcaption className="font-mono text-[11px] tracking-label text-ink-mute text-center">
         {t("home.previewCaption")}
       </figcaption>
     </figure>

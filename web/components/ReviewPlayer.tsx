@@ -446,7 +446,7 @@ export default function ReviewPlayer({
           aria-checked={mode === "review"}
           onClick={() => setMode("review")}
           className={
-            "px-3 py-1.5 font-sans text-xs uppercase tracking-label transition-base " +
+            "px-3 py-1.5 font-sans text-xs tracking-label transition-base " +
             (mode === "review"
               ? "bg-ink text-paper"
               : "text-ink-mute hover:text-ink")
@@ -460,7 +460,7 @@ export default function ReviewPlayer({
           aria-checked={mode === "learn"}
           onClick={setLearnMode}
           className={
-            "px-3 py-1.5 font-sans text-xs uppercase tracking-label transition-base border-l border-ink-faint flex items-center gap-2 " +
+            "px-3 py-1.5 font-sans text-xs tracking-label transition-base border-l border-ink-faint flex items-center gap-2 " +
             (mode === "learn"
               ? "bg-accent text-paper"
               : "text-ink-mute hover:text-ink")
@@ -468,12 +468,12 @@ export default function ReviewPlayer({
         >
           <span>{t("review.modeLearn")}</span>
           {learning && coachingProgress && !analysisDone && (
-            <span className="font-mono tabular-nums text-[10px]">
+            <span className="font-mono tabular-nums text-[11px]">
               {coachingProgress.done}/{coachingProgress.total}
             </span>
           )}
           {learning && analysisDone && (
-            <span className="font-mono tabular-nums text-[10px]">
+            <span className="font-mono tabular-nums text-[11px]">
               {turningPoints.length}
               <span className="ml-0.5">●</span>
             </span>
@@ -486,7 +486,7 @@ export default function ReviewPlayer({
           analysis result lands. */}
       {learning && (
         <div className="flex items-center gap-3 border border-accent bg-paper-deep px-3 py-2 font-sans text-xs">
-          <span className="font-semibold uppercase tracking-label text-accent">
+          <span className="font-semibold tracking-label text-accent">
             {t("review.modeLearn")}
           </span>
           <span className="text-ink-mute">
@@ -625,7 +625,7 @@ export default function ReviewPlayer({
           aria-live="polite"
         >
           <div className="flex items-baseline justify-between gap-3">
-            <span className="font-semibold tracking-label uppercase text-xs">
+            <span className="font-semibold tracking-label text-xs">
               {isBlunder
                 ? t("review.blunderTag")
                 : isDecisive
@@ -766,7 +766,7 @@ export default function ReviewPlayer({
           href={`/api/games/${gameId}/sgf`}
           target="_blank"
           rel="noopener noreferrer"
-          className="self-center font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
+          className="self-center font-sans text-xs font-semibold tracking-label text-accent hover:underline"
         >
           SGF
         </a>
@@ -777,7 +777,7 @@ export default function ReviewPlayer({
       {learning && (
         <div className="border border-ink-faint divide-y divide-ink-faint">
           <div className="px-3 py-2 flex items-baseline justify-between font-sans text-xs">
-            <span className="font-semibold uppercase tracking-label text-accent">
+            <span className="font-semibold tracking-label text-accent">
               {t("review.turningPointListTitle")}
             </span>
             <span className="font-mono tabular-nums text-ink-mute">
@@ -818,7 +818,7 @@ export default function ReviewPlayer({
                     #{n}
                   </span>
                   <span>{m.color === "B" ? "●" : "○"}</span>
-                  <span className={"font-semibold tracking-label uppercase text-[10px] " + tone}>
+                  <span className={"font-semibold tracking-label text-[11px] " + tone}>
                     {label}
                   </span>
                   <span className="font-mono tabular-nums text-xs">

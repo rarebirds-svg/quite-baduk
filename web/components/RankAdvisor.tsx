@@ -95,7 +95,7 @@ export default function RankAdvisor({
             <button
               type="button"
               onClick={apply}
-              className="rounded-sm border border-ink bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-label text-paper transition-base hover:border-accent hover:bg-accent"
+              className="rounded-sm border border-ink bg-ink px-4 py-2 font-sans text-xs font-semibold tracking-label text-paper transition-base hover:border-accent hover:bg-accent"
             >
               {t("game.advisor.apply")}
             </button>

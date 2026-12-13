@@ -16,7 +16,7 @@ export function NewsHook({ data }: { data: NewsHookData | null }) {
       <Newspaper size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
       <div className="flex flex-col gap-2">
         <p className="font-sans text-sm leading-relaxed text-ink">
-          <span className="font-semibold uppercase tracking-widest text-xs text-accent mr-2">
+          <span className="font-semibold tracking-widest text-xs text-accent mr-2">
             {t("home.newsHook.kicker")}
           </span>
           {body}

@@ -711,7 +711,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
               <span>{t("game.result")}: {formatGameResult(g.result, locale)}</span>
               <button
                 type="button"
-                className="ml-3 font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
+                className="ml-3 font-sans text-xs font-semibold tracking-label text-accent hover:underline"
                 onClick={() => setKifuOpen(true)}
               >
                 {t("game.viewKifu")}
@@ -960,7 +960,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
           )}
           {scoringDetail?.ownership && scoringDetail.ownership.length > 0 && (
             <div className="mt-4 flex items-center justify-between border-t border-ink-faint pt-3">
-              <span className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+              <span className="font-sans text-xs font-semibold tracking-label text-ink-mute">
                 {t("game.heatmapToggle")}
               </span>
               <Button
@@ -1029,7 +1029,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
             </div>
           )}
           <div className="mt-4 flex items-center justify-between border-t border-ink-faint pt-3">
-            <span className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+            <span className="font-sans text-xs font-semibold tracking-label text-ink-mute">
               {t("game.heatmapToggle")}
             </span>
             <Button
@@ -1076,7 +1076,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
               <div
                 role="radiogroup"
                 aria-label={t("review.dialogSize")}
-                className="flex items-center gap-1 font-sans text-[10px] sm:text-xs uppercase tracking-tight"
+                className="flex items-center gap-1 font-sans text-[10px] sm:text-xs tracking-tight"
               >
                 {(["sm", "md", "lg"] as const).map((s) => (
                   <button

@@ -10,7 +10,7 @@ export interface DataBlockProps extends React.HTMLAttributes<HTMLDivElement> {
 export const DataBlock = React.forwardRef<HTMLDivElement, DataBlockProps>(
   ({ label, value, description, className, ...props }, ref) => (
     <div ref={ref} className={cn("flex flex-col gap-0.5 py-2", className)} {...props}>
-      <div className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+      <div className="font-sans text-xs font-semibold tracking-label text-ink-mute">
         {label}
       </div>
       <div className="font-mono text-lg font-medium tabular-nums text-ink">{value}</div>
