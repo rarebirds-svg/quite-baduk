@@ -2,6 +2,7 @@
 // 홈 랜딩 히어로용 타임리 뉴스 훅 — 화제성 뉴스 유입을 대국 시작으로 전환.
 // 본문(body/guide)은 web/content/news-hook.json에서 매주 자동 갱신된다(kicker만 i18n 고정 라벨).
 import { ArrowDown, Newspaper } from "lucide-react";
+import Link from "@/components/LocaleLink";
 import { useT, useLocale } from "@/lib/i18n";
 import type { NewsHookData } from "@/lib/newsHook";
 
@@ -25,6 +26,12 @@ export function NewsHook({ data }: { data: NewsHookData | null }) {
           <ArrowDown size={16} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
           {guide}
         </p>
+        <Link
+          href="/news"
+          className="self-start font-sans text-xs font-semibold text-accent underline-offset-4 hover:underline"
+        >
+          {t("news.more")}
+        </Link>
       </div>
     </div>
   );

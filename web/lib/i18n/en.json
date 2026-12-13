@@ -1,6 +1,6 @@
 {
   "app": { "title": "Inkbaduk · Quiet Game" },
-  "nav": { "home": "Home", "newGame": "New Game", "startNow": "Start now", "history": "History", "daily": "Daily Challenge", "spectate": "Spectate", "settings": "Settings", "admin": "Admin", "volume": "Vol. I", "glossary": "Glossary", "faq": "FAQ", "play": "Play", "watch": "Watch", "learn": "Learn", "myGames": "My games", "startNickname": "Start with a nickname", "continueGoogle": "Continue with Google", "exit": "Exit", "prefs": "Language and theme", "langKo": "한국어", "langEn": "English", "mainLabel": "Main menu", "tabsLabel": "Bottom menu" },
+  "nav": { "home": "Home", "newGame": "New Game", "startNow": "Start now", "history": "History", "daily": "Daily Challenge", "spectate": "Spectate", "settings": "Settings", "admin": "Admin", "volume": "Vol. I", "glossary": "Glossary", "faq": "FAQ", "play": "Play", "news": "News", "watch": "Watch", "learn": "Learn", "myGames": "My games", "startNickname": "Start with a nickname", "continueGoogle": "Continue with Google", "exit": "Exit", "prefs": "Language and theme", "langKo": "한국어", "langEn": "English", "mainLabel": "Main menu", "tabsLabel": "Bottom menu" },
   "footer": { "tagline": "Korean-style Go against KataGo Human-SL", "navLabel": "Site info", "switchLanguage": "한국어" },
   "a11y": { "skipToMain": "Skip to main content" },
   "spectate": {
@@ -686,5 +686,6 @@
   "breadcrumb": { "glossary": "Glossary", "faq": "FAQ" },
   "offline": { "banner": "You're offline. Check your connection." },
   "account": { "nudge": {"afterGameTitle": "Want to keep this game?", "historyTitle": "Keep your record safe", "body": "Nickname sessions disappear 7 days after your last visit. Link a Google account to keep your record and game records on any device, with no time limit. Your email is used only to recognise your account and is never shared."} },
+  "news": {"title": "Go news", "subtitle": "Go headlines picked weekly by Inkbaduk.", "source": "Source", "empty": "No news collected yet.", "more": "More news"},
   "policyNotice": {"label": "Notice", "body": "Our privacy policy changed on December 13, 2026.", "detail": "We receive your Google account ID, email and name only if you choose to link a Google account to keep your games, and we now list every essential cookie. Nothing changes if you just use a nickname.", "link": "Read the policy", "dismiss": "Dismiss notice"}
 }

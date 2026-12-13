@@ -37,20 +37,21 @@ describe("TopNav", () => {
     }
   });
 
-  it("shows the same four menus before and after starting a session", async () => {
+  it("shows the same menus before and after starting a session", async () => {
     const names = () =>
       Array.from(document.querySelectorAll("nav ul > li")).map((li) => li.textContent);
     const first = render(<TopNav />);
-    expect(names()).toEqual(["두기", "관전", "배우기", "내 기록"]);
-    expect(screen.getByRole("link", { name: "두기" }).getAttribute("href")).toBe("/#start");
+    expect(names()).toEqual(["대국", "관전", "배우기", "뉴스", "내 기록"]);
+    expect(screen.getByRole("link", { name: "대국" }).getAttribute("href")).toBe("/#start");
+    expect(screen.getByRole("link", { name: "뉴스" }).getAttribute("href")).toBe("/news");
     expect(screen.getByRole("link", { name: "바로 시작" })).toBeTruthy();
     first.unmount();
 
     useAuthStore.setState({ session: { nickname: "돌바람" } as never });
     render(<TopNav />);
     await settle();
-    expect(names()).toEqual(["두기", "관전", "배우기", "내 기록"]);
-    expect(screen.getByRole("link", { name: "두기" }).getAttribute("href")).toBe("/game/new");
+    expect(names()).toEqual(["대국", "관전", "배우기", "뉴스", "내 기록"]);
+    expect(screen.getByRole("link", { name: "대국" }).getAttribute("href")).toBe("/game/new");
     expect(screen.getByRole("link", { name: "내 기록" }).getAttribute("href")).toBe("/history");
     expect(screen.getByRole("button", { name: "돌바람" })).toBeTruthy();
   });
@@ -59,7 +60,7 @@ describe("TopNav", () => {
     path.value = "/spectate/pro";
     render(<TopNav />);
     expect(screen.getByRole("link", { name: "관전" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("link", { name: "두기" }).getAttribute("aria-current")).toBeNull();
+    expect(screen.getByRole("link", { name: "대국" }).getAttribute("aria-current")).toBeNull();
   });
 
   it("slims down to logo and exit on the play screen", async () => {
@@ -90,6 +91,7 @@ describe("nav helpers", () => {
     expect(activeSection("/en/spectate/pro")).toBe("watch");
     expect(activeSection("/glossary/atari")).toBe("learn");
     expect(activeSection("/daily")).toBe("learn");
+    expect(activeSection("/en/news")).toBe("news");
     expect(activeSection("/game/review/5")).toBe("records");
     expect(activeSection("/")).toBeNull();
   });
@@ -98,6 +100,7 @@ describe("nav helpers", () => {
     expect(sectionHref("play", false)).toBe("/#start");
     expect(sectionHref("records", false)).toBe("/#start");
     expect(sectionHref("watch", false)).toBe("/spectate");
+    expect(sectionHref("news", false)).toBe("/news");
     expect(sectionHref("records", true)).toBe("/history");
   });
 });
