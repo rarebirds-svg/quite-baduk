@@ -18,6 +18,7 @@
     "notFound": "This game cannot be spectated. Games whose session ended before finishing are not shown.",
     "toLive": "To live",
     "behindLive": "Viewing an earlier move — tap To live to catch up",
+    "adminEstimate": {"title": "Position estimate (admin)", "hint": "Players never see this, and nothing is recorded.", "failed": "Couldn't read the position", "rateLimited": "Too many requests. Try again in a moment."},
     "tabInkbaduk": "Inkbaduk Games",
     "tabPro": "Pro Records",
     "archiveLink": "Full kifu archive →",

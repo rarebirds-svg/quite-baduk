@@ -63,6 +63,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 idle_sec=settings.stale_game_idle_sec,
             )
         )
+    from app import admin_analysis
+
+    admin_engine_task = asyncio.create_task(
+        admin_analysis.run_idle_loop(
+            interval_sec=60, idle_sec=settings.admin_analysis_idle_sec
+        )
+    )
     try:
         yield
     finally:
@@ -71,7 +78,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             await last_seen_cache.flush_all(AsyncSessionLocal)
         finally:
             await last_seen_cache.stop_flusher()
-        for task in (purge_task, stale_task):
+        for task in (purge_task, stale_task, admin_engine_task):
             if task is None:
                 continue
             task.cancel()
@@ -79,6 +86,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 await task
             except asyncio.CancelledError:
                 pass
+        await admin_analysis.stop()
         await pool.stop_all()
 
 
@@ -98,6 +106,7 @@ def create_app() -> FastAPI:
     from app.api import admin_analytics as admin_analytics_router
     from app.api import admin_pro as admin_pro_router
     from app.api import admin_search as admin_search_router
+    from app.api import admin_spectate as admin_spectate_router
     from app.api import analysis as analysis_router
     from app.api import analytics as analytics_router
     from app.api import auth_google as auth_google_router
@@ -122,6 +131,7 @@ def create_app() -> FastAPI:
     app.include_router(admin_analytics_router.router)
     app.include_router(admin_pro_router.router)
     app.include_router(admin_search_router.router)
+    app.include_router(admin_spectate_router.router)
     app.include_router(daily_router.router)
     app.include_router(spectate_pro_router.router)
     app.include_router(spectate_router.router)
