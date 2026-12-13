@@ -10,7 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.db as _db_module
 from app import last_seen_cache
-from app.models import Session
+from app.config import settings
+from app.models import Account, Session
 
 COOKIE_SESSION = "baduk_session"
 
@@ -97,16 +98,28 @@ async def get_optional_session(
 ADMIN_NICKNAME_KEYS: frozenset[str] = frozenset({"대공", "레어버드"})
 
 
-def is_admin(sess: Session) -> bool:
-    return sess.nickname_key in ADMIN_NICKNAME_KEYS
+async def is_admin(db: AsyncSession, sess: Session) -> bool:
+    """예약 닉네임 키이거나, ``ADMIN_EMAILS``에 있는 구글 계정과 연동된 세션이면 어드민.
+
+    계정 이메일은 구글이 검증한(email_verified) 값만 저장되므로 그대로 비교한다.
+    """
+    if sess.nickname_key in ADMIN_NICKNAME_KEYS:
+        return True
+    emails = settings.admin_email_set
+    if not emails or sess.account_id is None:
+        return False
+    email = (
+        await db.execute(select(Account.email).where(Account.id == sess.account_id))
+    ).scalar_one_or_none()
+    return email is not None and email.strip().lower() in emails
 
 
 CurrentSession = Annotated[Session, Depends(get_current_session)]
 OptionalSession = Annotated[Session | None, Depends(get_optional_session)]
 
 
-async def require_admin(sess: CurrentSession) -> Session:
-    if not is_admin(sess):
+async def require_admin(sess: CurrentSession, db: DbSession) -> Session:
+    if not await is_admin(db, sess):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="admin_only"
         )

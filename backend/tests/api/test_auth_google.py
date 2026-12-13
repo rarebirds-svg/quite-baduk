@@ -214,3 +214,30 @@ async def test_enabled_from_gates_the_feature_until_the_effective_date(
     assert (await client.get("/api/auth/google/start")).status_code == 404
     monkeypatch.setattr(settings, "google_enabled_from", "2000-01-01T00:00:00+09:00")
     assert (await client.get("/api/auth/providers")).json() == {"google": True}
+
+
+@pytest.mark.asyncio
+async def test_admin_email_grants_admin_after_google_link(
+    client: AsyncClient, google_on: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "admin_emails", " Boss@Example.com , other@x.io")
+    _mock_google(monkeypatch, sub="g-admin", email="boss@example.com")
+    await client.post("/api/session", json={"nickname": "someone"})
+    assert (await client.get("/api/admin/me")).json() == {"is_admin": False}
+    assert (await client.get("/api/admin/summary")).status_code == 403
+
+    r = await _start_and_callback(client)
+    assert r.status_code == 302
+    assert (await client.get("/api/admin/me")).json() == {"is_admin": True}
+    assert (await client.get("/api/admin/summary")).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_non_admin_email_stays_regular(
+    client: AsyncClient, google_on: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "admin_emails", "boss@example.com")
+    _mock_google(monkeypatch, sub="g-user", email="u@x.io")
+    await client.post("/api/session", json={"nickname": "someone"})
+    await _start_and_callback(client)
+    assert (await client.get("/api/admin/me")).json() == {"is_admin": False}

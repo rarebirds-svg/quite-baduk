@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     # 이 시각(ISO 8601, 시간대 포함 권장) 전에는 키가 있어도 연동을 끈다. 개인정보처리방침
     # 시행일에 맞춰 재시작 없이 켜기 위함. 비우면 제한 없음. 예: 2026-12-17T00:00:00+09:00
     google_enabled_from: str = ""
+    # 어드민으로 인정할 구글 계정 이메일(쉼표 구분, 대소문자 무시). 이 이메일로 구글 연동한
+    # 세션은 닉네임과 무관하게 어드민이다. 운영값은 ~/.baduk.env에만 둔다.
+    admin_emails: str = ""
 
     @property
     def google_enabled(self) -> bool:
@@ -81,6 +84,10 @@ class Settings(BaseSettings):
             if _dt.datetime.now(_dt.UTC) < start:
                 return False
         return True
+
+    @property
+    def admin_email_set(self) -> set[str]:
+        return {e.strip().lower() for e in self.admin_emails.split(",") if e.strip()}
 
     @property
     def google_host_list(self) -> set[str]:

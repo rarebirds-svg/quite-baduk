@@ -277,7 +277,7 @@ async def spectate_presence(
     game = await _live_game_or_404(db, game_id)
     key = _viewer_key(sess, body.viewer_id)
     is_player = sess is not None and game.session_id == sess.id
-    hidden = is_player or (sess is not None and is_admin(sess))
+    hidden = is_player or (sess is not None and await is_admin(db, sess))
     if game.status == "active" and not hidden:
         spectator_presence.touch(
             game_id,

@@ -177,8 +177,8 @@ class AdminStats(BaseModel):
 
 
 @router.get("/me", response_model=AdminIdentity)
-async def whoami(sess: CurrentSession) -> AdminIdentity:
-    return AdminIdentity(is_admin=is_admin(sess))
+async def whoami(sess: CurrentSession, db: DbSession) -> AdminIdentity:
+    return AdminIdentity(is_admin=await is_admin(db, sess))
 
 
 @router.get("/summary", response_model=AdminSummary)
