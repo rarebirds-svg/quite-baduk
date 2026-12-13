@@ -39,7 +39,9 @@ export async function createSession(
   });
   await expect(details).toBeEnabled({ timeout: 5000 });
   await details.click();
-  await expect(page).toHaveURL(/\/game\/new$/);
+  // dev 서버가 /game/new를 처음 컴파일하는 동안에는 이동이 기본 5초를 넘길 수 있다
+  // (quickStart와 같은 여유를 준다).
+  await expect(page).toHaveURL(/\/game\/new$/, { timeout: 30000 });
   return nickname;
 }
 
@@ -91,5 +93,5 @@ export async function createGame(page: Page, opts: CreateGameOpts = {}): Promise
   const start = page.getByRole("button", { name: /대국 시작$|Start game$|^Start$/ });
   await expect(start).toBeEnabled({ timeout: 5000 });
   await start.click();
-  await expect(page).toHaveURL(/\/game\/play\/\d+$/);
+  await expect(page).toHaveURL(/\/game\/play\/\d+$/, { timeout: 30000 });
 }
