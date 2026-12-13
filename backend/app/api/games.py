@@ -55,7 +55,7 @@ async def _fetch_readable_game(db: AsyncSession, game_id: int, sess: Session) ->
     game = res.scalar_one_or_none()
     if game is None:
         raise HTTPException(status_code=404, detail="game_not_found")
-    if not owns(game, sess) and not is_admin(sess):
+    if not owns(game, sess) and not await is_admin(db, sess):
         raise HTTPException(status_code=403, detail="forbidden")
     return game
 
