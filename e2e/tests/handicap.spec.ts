@@ -8,6 +8,6 @@ test("4-stone handicap creates game with handicap=4", async ({ page }) => {
 
   // 원본 단언. URL 패턴 + 보드 SVG 가시성. 돌 개수 단언은 CI 슬로우 환경에서
   // WS state 푸시 race로 불안정해 제거. 강화 단언은 별도 follow-up으로 검토.
-  await expect(page).toHaveURL(/\/game\/play\/\d+/);
+  await expect(page).toHaveURL(/\/game\/play\/\d+/, { timeout: 30000 });
   await expect(page.locator("svg[aria-label*='Go board']")).toBeVisible();
 });

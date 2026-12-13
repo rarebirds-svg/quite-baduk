@@ -1,6 +1,6 @@
 {
   "app": { "title": "Inkbaduk · 조용한 승부" },
-  "nav": { "home": "홈", "newGame": "새 대국", "startNow": "바로 시작", "history": "전적", "daily": "일일 챌린지", "spectate": "관전", "settings": "설정", "admin": "관리자", "volume": "Vol. I", "glossary": "용어사전", "faq": "FAQ", "play": "두기", "watch": "관전", "learn": "배우기", "myGames": "내 기록", "startNickname": "닉네임으로 시작", "continueGoogle": "Google로 이어하기", "exit": "나가기", "prefs": "언어·테마", "langKo": "한국어", "langEn": "English", "mainLabel": "주 메뉴", "tabsLabel": "하단 메뉴" },
+  "nav": { "home": "홈", "newGame": "새 대국", "startNow": "바로 시작", "history": "전적", "daily": "일일 챌린지", "spectate": "관전", "settings": "설정", "admin": "관리자", "volume": "Vol. I", "glossary": "용어사전", "faq": "FAQ", "play": "대국", "news": "뉴스", "watch": "관전", "learn": "배우기", "myGames": "내 기록", "startNickname": "닉네임으로 시작", "continueGoogle": "Google로 이어하기", "exit": "나가기", "prefs": "언어·테마", "langKo": "한국어", "langEn": "English", "mainLabel": "주 메뉴", "tabsLabel": "하단 메뉴" },
   "footer": { "tagline": "KataGo Human-SL과 두는 한국식 바둑", "navLabel": "사이트 정보", "switchLanguage": "English" },
   "a11y": { "skipToMain": "본문 바로가기" },
   "spectate": {
@@ -686,5 +686,6 @@
   "breadcrumb": { "glossary": "용어", "faq": "FAQ" },
   "offline": { "banner": "오프라인 상태입니다. 연결을 확인해 주세요." },
   "account": { "nudge": {"afterGameTitle": "이 대국, 계속 보관할까요?", "historyTitle": "전적을 잃지 않게 보관하세요", "body": "닉네임 세션은 마지막 방문 7일 뒤 사라집니다. Google 계정을 연결하면 다른 기기에서도, 7일이 지나도 전적과 기보를 이어 볼 수 있어요. 이메일은 계정 확인에만 쓰고 다른 곳에 보내지 않습니다."} },
+  "news": {"title": "주요 뉴스", "subtitle": "잉크바둑이 매주 고른 바둑계 소식을 모았습니다.", "source": "출처", "empty": "아직 모아 둔 소식이 없습니다.", "more": "지난 소식 보기"},
   "policyNotice": {"label": "공지", "body": "개인정보처리방침이 2026년 12월 13일부터 바뀌었습니다.", "detail": "대국 보관을 위해 Google 계정을 직접 연동한 경우에만 Google 계정 ID·이메일·이름을 받고, 필수 쿠키 목록을 정리했습니다. 닉네임만 쓰시면 달라지는 점은 없습니다.", "link": "방침 보기", "dismiss": "공지 닫기"}
 }

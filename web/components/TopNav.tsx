@@ -1,5 +1,5 @@
 "use client";
-// 상단 머리줄 — 로그인 여부와 무관하게 같은 네 메뉴(두기·관전·배우기·내 기록)와
+// 상단 머리줄 — 로그인 여부와 무관하게 같은 다섯 메뉴(대국·관전·배우기·뉴스·내 기록)와
 // 언어·테마 메뉴, 계정 버튼을 둔다. 대국 화면에서는 로고와 나가기만 남긴 얇은 줄이 된다.
 import Link from "@/components/LocaleLink";
 import { useEffect } from "react";
@@ -117,7 +117,7 @@ export default function TopNav() {
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
         <Brand />
 
-        {/* 모바일에서는 같은 네 항목이 하단 탭으로 나온다. */}
+        {/* 모바일에서는 같은 항목이 하단 탭으로 나온다. */}
         <ul className="ml-4 hidden items-center gap-5 md:flex">
           <li>
             <Link
@@ -161,6 +161,15 @@ export default function TopNav() {
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
+          </li>
+          <li>
+            <Link
+              href={sectionHref("news", hasSession)}
+              aria-current={section === "news" ? "page" : undefined}
+              className={menuClass(section === "news")}
+            >
+              {t("nav.news")}
+            </Link>
           </li>
           <li>
             <Link

@@ -1,7 +1,7 @@
 "use client";
-// 모바일 하단 탭 — 상단 메뉴와 같은 네 항목(두기·관전·배우기·내 기록).
+// 모바일 하단 탭 — 상단 메뉴와 같은 다섯 항목(대국·관전·배우기·뉴스·내 기록).
 // 대국·관전·복기 화면에서는 판 아래 조작부를 가리지 않도록 숨긴다.
-import { BookOpen, CircleDot, Eye, ListOrdered, type LucideIcon } from "lucide-react";
+import { BookOpen, CircleDot, Eye, ListOrdered, Newspaper, type LucideIcon } from "lucide-react";
 import Link from "@/components/LocaleLink";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
@@ -47,7 +47,7 @@ export default function MobileTabBar() {
         aria-label={t("nav.tabsLabel")}
         className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-faint bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-4">
+        <ul className="mx-auto grid max-w-md grid-cols-5">
           <li>
             <Link
               href={sectionHref("play", hasSession)}
@@ -89,6 +89,15 @@ export default function MobileTabBar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
+          </li>
+          <li>
+            <Link
+              href={sectionHref("news", hasSession)}
+              aria-current={current("news")}
+              className={tabClass(section === "news")}
+            >
+              <TabBody icon={Newspaper} label={t("nav.news")} />
+            </Link>
           </li>
           <li>
             <Link
