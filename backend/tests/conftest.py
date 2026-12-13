@@ -24,6 +24,9 @@ def _isolate_engine_pool():
     """
     def _wipe() -> None:
         reset_pool_state()
+        from app import admin_analysis
+        admin_analysis.reset()
+        admin_analysis.set_factory(None)
         from app.api import ws as ws_mod
         ws_mod._connections.clear()
 

@@ -16,6 +16,8 @@ import { SpectatorList, useSpectators } from "@/components/SpectatorList";
 import { cn } from "@/lib/cn";
 import { WATCH_BOARD_MAX } from "@/lib/boardFit";
 import { useStepKeys } from "@/lib/hooks/useStepKeys";
+import { useAuthStore } from "@/store/authStore";
+import { AdminEstimatePanel, useAdminEstimate } from "@/components/AdminEstimatePanel";
 
 interface MoveEntryRaw {
   move_number: number;
@@ -58,6 +60,11 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
   const followLive = useRef(true);
   // 관전자 목록은 진행 중 대국에서만 — 하트비트도 그때만 보낸다.
   const spectators = useSpectators(gameId, game?.status === "active");
+  // 관리자 전용 형세판단 — 대국자에게는 보이지도 알려지지도 않는다.
+  const isAdmin = useAuthStore((s) => s.isAdmin);
+  const [estimateOn, setEstimateOn] = useState(false);
+  const [heatmapOn, setHeatmapOn] = useState(true);
+  const adminEstimate = useAdminEstimate(gameId, idx, isAdmin && estimateOn && game !== null);
 
   const load = useCallback(async () => {
     try {
@@ -210,6 +217,7 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
           board={board}
           lastMove={lastMove}
           maxSize={WATCH_BOARD_MAX}
+          ownership={heatmapOn ? adminEstimate.estimate?.ownership : undefined}
         />
       </div>
 
@@ -275,6 +283,18 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
         </div>
         {behind && (
           <p className="font-sans text-xs text-ink-mute">{t("spectate.behindLive")}</p>
+        )}
+
+        {isAdmin && (
+          <AdminEstimatePanel
+            enabled={estimateOn}
+            onToggle={() => setEstimateOn((v) => !v)}
+            heatmap={heatmapOn}
+            onToggleHeatmap={() => setHeatmapOn((v) => !v)}
+            estimate={adminEstimate.estimate}
+            loading={adminEstimate.loading}
+            error={adminEstimate.error}
+          />
         )}
 
         <SpectatorList data={spectators} />
