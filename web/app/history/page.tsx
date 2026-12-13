@@ -94,7 +94,7 @@ export default function HistoryPage() {
 
   return (
     <div className="mx-auto max-w-6xl py-8 px-4">
-      <Hero title={t("nav.history")} subtitle={t("session.ephemeralNote")} />
+      <Hero title={t("nav.myGames")} subtitle={t("session.ephemeralNote")} />
       <SaveGamesNudge variant="history" className="mt-4" />
 
       {stats && (

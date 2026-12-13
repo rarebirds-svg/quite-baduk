@@ -14,4 +14,9 @@ describe("shouldShowPolicyNotice", () => {
     expect(shouldShowPolicyNotice(POLICY_NOTICE_UNTIL, "/", false)).toBe(false);
     expect(shouldShowPolicyNotice(before, "/admin/analytics", false)).toBe(false);
   });
+  it("stays out of the way on the play screen", () => {
+    expect(shouldShowPolicyNotice(before, "/game/play/12", false)).toBe(false);
+    expect(shouldShowPolicyNotice(before, "/en/game/play", false)).toBe(false);
+    expect(shouldShowPolicyNotice(before, "/game/new", false)).toBe(true);
+  });
 });
