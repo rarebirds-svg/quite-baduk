@@ -29,6 +29,7 @@ export default function Board({
   ownership,
   pendingMove = null,
   pendingColor = "B",
+  maxSize,
 }: {
   size: number;
   board: string;
@@ -53,6 +54,9 @@ export default function Board({
   // 착수 확인 모드의 가착수 — 확정 전 반투명 돌과 점선 링으로 표시한다.
   pendingMove?: { x: number; y: number } | null;
   pendingColor?: "B" | "W";
+  // 판의 최대 한 변 길이(CSS 길이식). 대국·관전 화면은 조작부가 스크롤 없이
+  // 보이도록 남는 높이에 맞춘 값을 넘긴다. 생략하면 기본 상한을 쓴다.
+  maxSize?: string;
 }) {
   const CELL = 30;
   const pad = CELL;
@@ -134,7 +138,7 @@ export default function Board({
       viewBox={`0 0 ${W} ${W}`}
       width="100%"
       style={{
-        maxWidth: "min(90vh, 90vw, 900px)",
+        maxWidth: maxSize ?? "min(90vh, 90vw, 900px)",
         backgroundColor: palette.bg,
         transition: "background-color 200ms ease-out",
       }}

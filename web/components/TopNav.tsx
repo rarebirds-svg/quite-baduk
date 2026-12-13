@@ -68,8 +68,7 @@ export default function TopNav() {
     <nav className="border-b border-ink-faint bg-paper">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
         <Link
-          href="/game/new"
-          rel="nofollow"
+          href="/"
           className="flex shrink-0 items-center gap-2"
           aria-label={t("app.title")}
         >

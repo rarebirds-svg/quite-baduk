@@ -13,6 +13,9 @@ import { CountryFlag } from "@/components/CountryFlag";
 import { PLAYER_COUNTRY, type PlayerId } from "@/components/PlayerPicker";
 import { formatGameResult } from "@/lib/formatResult";
 import { SpectatorList, useSpectators } from "@/components/SpectatorList";
+import { cn } from "@/lib/cn";
+import { WATCH_BOARD_MAX } from "@/lib/boardFit";
+import { useStepKeys } from "@/lib/hooks/useStepKeys";
 
 interface MoveEntryRaw {
   move_number: number;
@@ -118,6 +121,32 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
     return xy ? { x: xy[0], y: xy[1] } : null;
   }, [game, idx]);
 
+  const total = game?.moves.length ?? 0;
+  const goFirst = () => {
+    setIdx(0);
+    followLive.current = false;
+  };
+  const goPrev = () => {
+    setIdx((i) => Math.max(0, i - 1));
+    followLive.current = false;
+  };
+  const goNext = () => {
+    setIdx((i) => {
+      const next = Math.min(total, i + 1);
+      followLive.current = next >= total;
+      return next;
+    });
+  };
+  const goLast = () => {
+    setIdx(total);
+    followLive.current = true;
+  };
+  // ← → 한 수, Home/End 처음·현재 국면.
+  useStepKeys(
+    { onPrev: goPrev, onNext: goNext, onFirst: goFirst, onLast: goLast },
+    game !== null,
+  );
+
   if (error === "not_found") {
     return (
       <div className="space-y-4">
@@ -156,120 +185,100 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
   const whiteCountry = userIsBlack ? aiCountry : userCountry;
 
   const atLive = idx >= game.moves.length;
+  const behind = isLive && !atLive && !followLive.current;
+
+  const playerRow = (stone: "black" | "white", name: string, country: string | null) => (
+    <div className="flex items-center gap-2.5">
+      <span
+        aria-hidden
+        className={cn(
+          "h-4 w-4 shrink-0 rounded-full border border-ink",
+          stone === "black" ? "bg-stone-black" : "bg-stone-white",
+        )}
+      />
+      <CountryFlag code={country} />
+      <span className="min-w-0 truncate font-sans text-base font-semibold text-ink">{name}</span>
+    </div>
+  );
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-baseline justify-between gap-3 flex-wrap">
-        <Hero title={t("spectate.watchHeading")} subtitle="" />
+    <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1fr)_280px] md:items-start md:gap-8">
+      <h1 className="sr-only">{t("spectate.watchHeading")}</h1>
+      <div className="w-full">
+        <Board
+          size={game.board_size}
+          board={board}
+          lastMove={lastMove}
+          maxSize={WATCH_BOARD_MAX}
+        />
+      </div>
+
+      <aside className="flex flex-col gap-5">
         <Link
           href="/spectate"
-          className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline"
+          className="self-start font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline"
         >
           ← {t("spectate.backToList")}
         </Link>
-      </div>
 
-      <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-mute">
-        <span className="tabular-nums">
-          {idx} / {game.moves.length}
-        </span>
-        <span className="flex items-baseline gap-2 text-ink">
-          <span className="inline-flex items-baseline gap-1">
-            <span>●</span>
-            <CountryFlag code={blackCountry} />
-            <span className="font-sans text-xs">{blackName}</span>
-          </span>
-          <span className="text-ink-faint">vs</span>
-          <span className="inline-flex items-baseline gap-1">
-            <span>○</span>
-            <CountryFlag code={whiteCountry} />
-            <span className="font-sans text-xs">{whiteName}</span>
+        <div className="flex flex-col gap-2 border-y border-ink-faint py-3">
+          {playerRow("black", blackName, blackCountry)}
+          {playerRow("white", whiteName, whiteCountry)}
+        </div>
+
+        <div className="flex items-baseline justify-between gap-2 font-mono text-sm text-ink-mute">
+          <span className="tabular-nums text-ink">
+            {idx} / {total}
           </span>
           {isLive ? (
-            <span className="ml-1 inline-flex items-center gap-1 text-moss">
-              <span className="w-1.5 h-1.5 rounded-full bg-moss" aria-hidden />
+            <span className="inline-flex items-center gap-1.5 text-moss">
+              <span className="h-1.5 w-1.5 rounded-full bg-moss" aria-hidden />
               {t("spectate.liveBadge")}
             </span>
           ) : (
-            game.result && (
-              <span className="text-ink-faint ml-1">· {formatGameResult(game.result, locale)}</span>
-            )
+            game.result && <span>{formatGameResult(game.result, locale)}</span>
           )}
-        </span>
-      </div>
+        </div>
 
-      <div className="w-full mx-auto">
-        <Board size={game.board_size} board={board} lastMove={lastMove} />
-      </div>
-
-      <div className="relative">
         <input
           type="range"
           min={0}
-          max={game.moves.length}
+          max={total}
           value={idx}
           onChange={(e) => {
             const v = Number(e.target.value);
             setIdx(v);
-            followLive.current = v >= game.moves.length;
+            followLive.current = v >= total;
           }}
-          className="w-full accent-oxblood block"
+          className="block w-full accent-oxblood"
           aria-label={t("review.scrubber")}
         />
-      </div>
 
-      <div className="flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setIdx(0);
-            followLive.current = false;
-          }}
-        >
-          {t("review.first")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setIdx((i) => Math.max(0, i - 1));
-            followLive.current = false;
-          }}
-        >
-          {t("review.prev")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setIdx((i) => {
-              const next = Math.min(game.moves.length, i + 1);
-              followLive.current = next >= game.moves.length;
-              return next;
-            });
-          }}
-        >
-          {t("review.next")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setIdx(game.moves.length);
-            followLive.current = true;
-          }}
-        >
-          {isLive ? t("spectate.toLive") : t("review.last")}
-        </Button>
-        {isLive && !atLive && !followLive.current && (
-          <span className="self-center font-sans text-xs text-ink-faint">
-            {t("spectate.behindLive")}
-          </span>
+        <div className="grid grid-cols-4 gap-2">
+          <Button variant="outline" className="h-11 px-1" onClick={goFirst} aria-keyshortcuts="Home">
+            {t("review.first")}
+          </Button>
+          <Button variant="outline" className="h-11 px-1" onClick={goPrev} aria-keyshortcuts="ArrowLeft">
+            {t("review.prev")}
+          </Button>
+          <Button variant="outline" className="h-11 px-1" onClick={goNext} aria-keyshortcuts="ArrowRight">
+            {t("review.next")}
+          </Button>
+          <Button
+            variant={behind ? "default" : "outline"}
+            className="h-11 px-1"
+            onClick={goLast}
+            aria-keyshortcuts="End"
+          >
+            {isLive ? t("spectate.toLive") : t("review.last")}
+          </Button>
+        </div>
+        {behind && (
+          <p className="font-sans text-xs text-ink-mute">{t("spectate.behindLive")}</p>
         )}
-      </div>
 
-      <SpectatorList data={spectators} />
+        <SpectatorList data={spectators} />
+      </aside>
     </div>
   );
 }

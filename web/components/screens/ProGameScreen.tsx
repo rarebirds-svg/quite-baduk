@@ -12,6 +12,8 @@ import { gtpToXy, replay, type ReplayMove } from "@/lib/board";
 import { Button } from "@/components/ui/button";
 import { Hero } from "@/components/editorial/Hero";
 import { formatGameResult } from "@/lib/formatResult";
+import { VIEWER_BOARD_MAX } from "@/lib/boardFit";
+import { useStepKeys } from "@/lib/hooks/useStepKeys";
 
 interface ProMove {
   move_number: number;
@@ -104,6 +106,30 @@ export default function ProGameScreen({
     return () => clearTimeout(timer);
   }, [playing, idx, game]);
 
+  // ← → 한 수, Home/End 처음·끝. 손으로 넘기면 자동 재생은 멈춘다.
+  const total = game?.moves.length ?? 0;
+  useStepKeys(
+    {
+      onPrev: () => {
+        setPlaying(false);
+        setIdx((i) => Math.max(0, i - 1));
+      },
+      onNext: () => {
+        setPlaying(false);
+        setIdx((i) => Math.min(total, i + 1));
+      },
+      onFirst: () => {
+        setPlaying(false);
+        setIdx(0);
+      },
+      onLast: () => {
+        setPlaying(false);
+        setIdx(total);
+      },
+    },
+    game !== null,
+  );
+
   if (error === "not_found") {
     return (
       <div className="space-y-4">
@@ -168,7 +194,12 @@ export default function ProGameScreen({
       )}
 
       <div className="w-full mx-auto">
-        <Board size={game.board_size} board={board} lastMove={lastMove} />
+        <Board
+          size={game.board_size}
+          board={board}
+          lastMove={lastMove}
+          maxSize={VIEWER_BOARD_MAX}
+        />
       </div>
 
       <div className="relative">
