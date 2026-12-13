@@ -7,10 +7,10 @@ import { useT } from "@/lib/i18n";
 export function AdminAuthNotice({ kind }: { kind: AuthFailure }) {
   const t = useT();
   if (kind === "forbidden") {
-    return <p className="text-sm text-oxblood">{t("admin.forbidden")}</p>;
+    return <p className="text-sm text-accent">{t("admin.forbidden")}</p>;
   }
   return (
-    <p className="text-sm text-oxblood">
+    <p className="text-sm text-accent">
       {t("admin.sessionExpired")}{" "}
       <Link href="/" className="underline">
         {t("admin.relogin")}

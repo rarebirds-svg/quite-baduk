@@ -143,7 +143,7 @@ export default function AdminStatsPage() {
     <div className="space-y-4">
       <Link
         href="/admin"
-        className="inline-flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline"
+        className="inline-flex items-center gap-1 font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
       >
         <ArrowLeft size={14} strokeWidth={1.5} aria-hidden />
         {t("admin.backToConsoleShort")}
@@ -191,7 +191,7 @@ export default function AdminStatsPage() {
             size={14}
             strokeWidth={1.5}
             aria-hidden
-            className={loading ? "animate-spin text-oxblood" : "text-ink-faint"}
+            className={loading ? "animate-spin text-accent" : "text-ink-soft"}
           />
           <span className="tabular-nums">
             {updatedAt
@@ -205,7 +205,7 @@ export default function AdminStatsPage() {
                 })
               : t("admin.statsLoading")}
           </span>
-          <span className="text-ink-faint">·</span>
+          <span className="text-ink-soft">·</span>
           <span>{t("admin.statsTimezone", { tz: tzName })}</span>
         </div>
       </div>
@@ -281,14 +281,14 @@ function StatsBody({ stats }: { stats: AdminStats }) {
     key === todayKey ? t("admin.statsToday") : shortDate(key);
 
   const loginSeries: ChartSeries[] = [
-    { key: "count", label: t("admin.statsLogins"), tone: "oxblood" },
+    { key: "count", label: t("admin.statsLogins"), tone: "accent" },
   ];
   const gameSeries: ChartSeries[] = [
     { key: "started", label: t("admin.statsStarted"), tone: "ink" },
     { key: "finished", label: t("admin.statsFinished"), tone: "moss" },
   ];
   const hourSeries: ChartSeries[] = [
-    { key: "count", label: t("admin.statsLogins"), tone: "oxblood" },
+    { key: "count", label: t("admin.statsLogins"), tone: "accent" },
   ];
   const hh = (h: number) => String(h).padStart(2, "0");
   const lifetime = t("admin.statsLifetime");

@@ -48,7 +48,7 @@ export default function BoardBgSwitcher({
               className={cn(
                 "h-7 w-7 rounded-full border transition-[transform,border-color] duration-150",
                 active
-                  ? "border-oxblood scale-110"
+                  ? "border-accent scale-110"
                   : "border-ink-faint hover:border-ink"
               )}
               style={{ backgroundColor: BOARD_THEMES[key].bg }}

@@ -104,14 +104,14 @@ export function SpectatorList({ data }: { data: SpectatorsPayload | null }) {
           <li key={`${v.nickname}-${i}`} className="inline-flex items-baseline gap-1 text-ink">
             <CountryFlag code={v.country} />
             <span>{v.nickname}</span>
-            {v.is_you && <span className="text-ink-faint">{t("spectate.spectators.you")}</span>}
+            {v.is_you && <span className="text-ink-soft">{t("spectate.spectators.you")}</span>}
           </li>
         ))}
         {hidden > 0 && (
-          <li className="text-ink-faint">{t("spectate.spectators.more", { n: hidden })}</li>
+          <li className="text-ink-soft">{t("spectate.spectators.more", { n: hidden })}</li>
         )}
         {data.guests > 0 && (
-          <li className="text-ink-faint">{t("spectate.spectators.guests", { n: data.guests })}</li>
+          <li className="text-ink-soft">{t("spectate.spectators.guests", { n: data.guests })}</li>
         )}
       </ul>
     </section>

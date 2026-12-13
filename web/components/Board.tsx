@@ -2,7 +2,8 @@
 import { useEffect, useId, useState } from "react";
 import { COLS, starPoints, xyToGtp } from "@/lib/board";
 import { tokens } from "@/lib/tokens";
-import { BOARD_THEMES, useBoardTheme } from "@/store/boardThemeStore";
+import { useTheme } from "next-themes";
+import { BOARD_THEMES, PAPER_NIGHT, useBoardTheme } from "@/store/boardThemeStore";
 import { useT } from "@/lib/i18n";
 
 type OverlayColor = "primary" | "secondary" | "tertiary";
@@ -10,7 +11,7 @@ type OverlayItem = { x: number; y: number; color: OverlayColor | string; label?:
 type Pt = [number, number];
 
 const OVERLAY_TOKEN: Record<OverlayColor, string> = {
-  primary: "rgb(var(--oxblood))",
+  primary: "rgb(var(--accent))",
   secondary: "rgb(var(--ink-mute))",
   tertiary: "rgb(var(--ink-faint))",
 };
@@ -34,9 +35,9 @@ export default function Board({
   size: number;
   board: string;
   lastMove?: { x: number; y: number } | null;
-  // "blunder" — 패착 (mover lost ground), oxblood emphasis ring.
+  // "blunder" — 패착 (mover lost ground), danger emphasis ring.
   // "decisive" — 승착 (mover gained ground), moss emphasis ring.
-  // null/undefined — standard thin oxblood "this is the last move" ring.
+  // null/undefined — standard thin accent "this is the last move" ring.
   lastMoveKind?: "blunder" | "decisive" | null;
   onClick?: (x: number, y: number) => void;
   disabled?: boolean;
@@ -70,7 +71,12 @@ export default function Board({
   const boardTheme = useBoardTheme((s) => s.theme);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const palette = BOARD_THEMES[mounted ? boardTheme : "paper"];
+  const { resolvedTheme } = useTheme();
+  const activeTheme = mounted ? boardTheme : "paper";
+  const palette =
+    mounted && activeTheme === "paper" && resolvedTheme === "dark"
+      ? PAPER_NIGHT
+      : BOARD_THEMES[activeTheme];
 
   const rawId = useId();
   // useId returns ":r0:" — strip the colons so the result is a valid SVG id fragment
@@ -142,7 +148,7 @@ export default function Board({
         backgroundColor: palette.bg,
         transition: "background-color 200ms ease-out",
       }}
-      className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-oxblood"
+      className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       role={interactive ? "application" : "img"}
       aria-label={ariaLabel}
       tabIndex={interactive ? 0 : undefined}
@@ -194,8 +200,8 @@ export default function Board({
         width={W - 1}
         height={W - 1}
         fill="none"
-        stroke={palette.lineInk}
-        strokeWidth={1}
+        stroke={palette.labelInk}
+        strokeWidth={0.5}
       />
 
       {pts.map((p, i) => (
@@ -346,7 +352,11 @@ export default function Board({
         }
         // emphasis(패착/승착)는 의미 우선이라 기존 색 링을 유지한다.
         const stroke =
-          lastMoveKind === "decisive" ? "rgb(var(--moss))" : "rgb(var(--oxblood))";
+          lastMoveKind === "decisive"
+            ? "rgb(var(--moss))"
+            : lastMoveKind === "blunder"
+              ? "rgb(var(--danger))"
+              : "rgb(var(--accent))";
         return (
           <>
             <circle
@@ -443,7 +453,7 @@ export default function Board({
                 y1={pad + y * CELL - CELL * 0.25}
                 x2={pad + x * CELL + CELL * 0.25}
                 y2={pad + y * CELL + CELL * 0.25}
-                stroke="rgb(var(--oxblood))"
+                stroke="rgb(var(--accent))"
                 strokeWidth={1.25}
               />
               <line
@@ -451,7 +461,7 @@ export default function Board({
                 y1={pad + y * CELL - CELL * 0.25}
                 x2={pad + x * CELL - CELL * 0.25}
                 y2={pad + y * CELL + CELL * 0.25}
-                stroke="rgb(var(--oxblood))"
+                stroke="rgb(var(--accent))"
                 strokeWidth={1.25}
               />
             </g>
@@ -474,7 +484,7 @@ export default function Board({
               cy={pcy}
               r={CELL * 0.5}
               fill="none"
-              stroke="rgb(var(--oxblood))"
+              stroke="rgb(var(--accent))"
               strokeWidth={1.5}
               strokeDasharray="3 2"
             />
@@ -492,11 +502,11 @@ export default function Board({
               cy={ccy}
               r={CELL * 0.42}
               fill="none"
-              stroke="rgb(var(--oxblood))"
+              stroke="rgb(var(--accent))"
               strokeWidth={2}
             />
-            <line x1={ccx - CELL * 0.5} y1={ccy} x2={ccx + CELL * 0.5} y2={ccy} stroke="rgb(var(--oxblood))" strokeWidth={0.75} opacity={0.5} />
-            <line x1={ccx} y1={ccy - CELL * 0.5} x2={ccx} y2={ccy + CELL * 0.5} stroke="rgb(var(--oxblood))" strokeWidth={0.75} opacity={0.5} />
+            <line x1={ccx - CELL * 0.5} y1={ccy} x2={ccx + CELL * 0.5} y2={ccy} stroke="rgb(var(--accent))" strokeWidth={0.75} opacity={0.5} />
+            <line x1={ccx} y1={ccy - CELL * 0.5} x2={ccx} y2={ccy + CELL * 0.5} stroke="rgb(var(--accent))" strokeWidth={0.75} opacity={0.5} />
           </g>
         );
       })()}

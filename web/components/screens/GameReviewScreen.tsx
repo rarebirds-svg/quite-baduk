@@ -237,7 +237,7 @@ export default function GameReviewScreen({ gameId }: { gameId: number }) {
               max={game.moves.length}
               value={idx}
               onChange={(e) => { setIdx(Number(e.target.value)); setPlaying(false); }}
-              className="w-full accent-oxblood"
+              className="w-full accent-accent"
               aria-label={t("review.scrubber")}
             />
             <div className="flex items-center justify-between font-mono text-xs text-ink-mute">
@@ -309,7 +309,7 @@ export default function GameReviewScreen({ gameId }: { gameId: number }) {
           </div>
           <a
             href={`/api/games/${gameId}/sgf`}
-            className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline"
+            className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
           >
             {t("game.downloadSgf")}
           </a>

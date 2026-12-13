@@ -172,7 +172,7 @@ export default function GameControls({
           onClick={onHint}
           disabled={disabled || hintLoading}
           variant="outline"
-          className={`${BTN} text-oxblood border-oxblood`}
+          className={`${BTN} text-accent border-accent`}
           aria-busy={hintLoading || undefined}
           aria-live="polite"
         >
@@ -236,7 +236,7 @@ export default function GameControls({
           onClick={onResign}
           disabled={disabled}
           variant="outline"
-          className={`${BTN} border-ink-faint text-ink-mute hover:border-oxblood hover:text-oxblood`}
+          className={`${BTN} border-ink-faint text-ink-mute hover:border-danger hover:text-danger`}
         >
           <IconResign />
           <span className={LABEL}>

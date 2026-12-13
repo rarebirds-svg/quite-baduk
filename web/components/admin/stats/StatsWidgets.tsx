@@ -22,16 +22,16 @@ export interface NicknameRow {
   win_rate: number;
 }
 
-export type SeriesTone = "oxblood" | "moss" | "ink";
+export type SeriesTone = "accent" | "moss" | "ink";
 
 const TONE_BAR: Record<SeriesTone, string> = {
-  oxblood: "bg-oxblood",
+  accent: "bg-accent",
   moss: "bg-moss",
   ink: "bg-ink-mute",
 };
 
 const TONE_TEXT: Record<SeriesTone, string> = {
-  oxblood: "text-oxblood",
+  accent: "text-accent",
   moss: "text-moss",
   ink: "text-ink-mute",
 };
@@ -80,7 +80,7 @@ export function StatsSection({
     <section aria-labelledby={id} className={cn("space-y-4", className)}>
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink pb-2">
         <h2 id={id} className="flex items-baseline gap-3">
-          <span className="font-mono text-xs tabular-nums text-oxblood">{index}</span>
+          <span className="font-mono text-xs tabular-nums text-accent">{index}</span>
           <span className="font-serif text-2xl font-semibold tracking-tight">{title}</span>
         </h2>
         {meta && <div className="font-sans text-xs text-ink-mute">{meta}</div>}
@@ -154,11 +154,11 @@ export function KpiCard({
 
 function DeltaBadge({ delta }: { delta: KpiDelta }) {
   if (delta.pct === null) {
-    return <div className="font-sans text-xs text-ink-faint">{delta.label}</div>;
+    return <div className="font-sans text-xs text-ink-soft">{delta.label}</div>;
   }
   const rounded = Math.round(delta.pct);
   const tone =
-    rounded > 0 ? "text-moss" : rounded < 0 ? "text-oxblood" : "text-ink-mute";
+    rounded > 0 ? "text-moss" : rounded < 0 ? "text-accent" : "text-ink-mute";
   const Icon = rounded > 0 ? ArrowUpRight : rounded < 0 ? ArrowDownRight : Minus;
   return (
     <div className="flex flex-wrap items-center gap-1 font-sans text-xs">
@@ -229,7 +229,7 @@ export function BarChart({
         {/* y축 */}
         <div
           className={cn(
-            "flex shrink-0 flex-col justify-between text-right font-mono text-[10px] leading-none tabular-nums text-ink-faint",
+            "flex shrink-0 flex-col justify-between text-right font-mono text-[10px] leading-none tabular-nums text-ink-soft",
             heightClass,
           )}
           aria-hidden
@@ -322,7 +322,7 @@ export function BarChart({
                   className={cn(
                     "min-w-0 flex-1 overflow-visible whitespace-nowrap text-center font-mono text-[10px] tabular-nums",
                     mobileHidden && "invisible sm:visible",
-                    p.key === partialKey || p.key === highlightKey ? "text-ink" : "text-ink-faint",
+                    p.key === partialKey || p.key === highlightKey ? "text-ink" : "text-ink-soft",
                   )}
                 >
                   {show && !crowded ? xLabel(p.key, i) : ""}
@@ -395,7 +395,7 @@ export function ChartFacts({ facts }: { facts: { label: string; value: string }[
     <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-ink-faint pt-3 sm:grid-cols-4">
       {facts.map((f) => (
         <div key={f.label} className="min-w-0">
-          <dt className="font-sans text-[11px] uppercase tracking-label text-ink-faint">
+          <dt className="font-sans text-[11px] uppercase tracking-label text-ink-soft">
             {f.label}
           </dt>
           <dd className="truncate font-mono text-sm tabular-nums text-ink">{f.value}</dd>
@@ -417,7 +417,7 @@ export function ShareList({
   emptyLabel: string;
 }) {
   if (rows.length === 0) {
-    return <p className="py-4 text-center font-sans text-sm text-ink-faint">{emptyLabel}</p>;
+    return <p className="py-4 text-center font-sans text-sm text-ink-soft">{emptyLabel}</p>;
   }
   const total = rows.reduce((acc, r) => acc + r.count, 0);
   const max = Math.max(1, ...rows.map((r) => r.count));
@@ -440,7 +440,7 @@ export function ShareList({
             </div>
             <div className="h-1.5 bg-paper-deep" aria-hidden>
               <div
-                className={cn("h-full", i === 0 ? "bg-oxblood" : "bg-oxblood/50")}
+                className={cn("h-full", i === 0 ? "bg-accent" : "bg-accent/50")}
                 style={{ width: `${(r.count / max) * 100}%` }}
               />
             </div>
@@ -471,7 +471,7 @@ export function NicknameTable({
   };
 }) {
   if (rows.length === 0) {
-    return <p className="py-4 text-center font-sans text-sm text-ink-faint">{labels.empty}</p>;
+    return <p className="py-4 text-center font-sans text-sm text-ink-soft">{labels.empty}</p>;
   }
   const th =
     "px-3 py-2 font-sans text-[11px] font-semibold uppercase tracking-label text-ink-mute";
@@ -509,7 +509,7 @@ export function NicknameTable({
               key={r.nickname}
               className="border-b border-ink-faint/60 transition-base hover:bg-paper-deep"
             >
-              <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums text-ink-faint">
+              <td className="px-3 py-2.5 text-right font-mono text-xs tabular-nums text-ink-soft">
                 {i + 1}
               </td>
               <th
@@ -525,13 +525,13 @@ export function NicknameTable({
               <td className="px-3 py-2.5 text-right font-mono tabular-nums text-moss">
                 {formatInt(r.wins, locale)}
               </td>
-              <td className="px-3 py-2.5 text-right font-mono tabular-nums text-oxblood">
+              <td className="px-3 py-2.5 text-right font-mono tabular-nums text-accent">
                 {formatInt(r.losses, locale)}
               </td>
               <td className="px-3 py-2.5">
                 {r.decisive > 0 ? (
                   <div className="flex items-center gap-2">
-                    <div className="h-1.5 w-20 bg-oxblood/30" aria-hidden>
+                    <div className="h-1.5 w-20 bg-accent/30" aria-hidden>
                       <div
                         className="h-full bg-moss"
                         style={{ width: `${r.win_rate * 100}%` }}
@@ -542,7 +542,7 @@ export function NicknameTable({
                     </span>
                   </div>
                 ) : (
-                  <span className="font-mono text-xs text-ink-faint">—</span>
+                  <span className="font-mono text-xs text-ink-soft">—</span>
                 )}
               </td>
             </tr>

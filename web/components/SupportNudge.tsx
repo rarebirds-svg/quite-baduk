@@ -46,7 +46,7 @@ export function SupportNudge({ context = "default" }: SupportNudgeProps) {
     >
       <span className="text-ink-mute leading-relaxed">
         {t("support.nudge")}{" "}
-        <Link href="/support" className="text-oxblood hover:underline">
+        <Link href="/support" className="text-accent hover:underline">
           {t("support.nudgeCta")} →
         </Link>
       </span>
@@ -54,7 +54,7 @@ export function SupportNudge({ context = "default" }: SupportNudgeProps) {
         type="button"
         onClick={dismiss}
         aria-label={t("support.nudgeDismiss")}
-        className="ml-auto shrink-0 text-ink-faint hover:text-ink"
+        className="ml-auto shrink-0 text-ink-soft hover:text-ink"
       >
         <X size={14} strokeWidth={1.5} />
       </button>

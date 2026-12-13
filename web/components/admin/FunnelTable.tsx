@@ -44,7 +44,7 @@ function Overall({ row }: { row: FunnelRow }) {
         const prev = i === 0 ? null : row[STAGES[i - 1].key];
         return (
           <li key={s.key} className="border border-ink-faint p-3" title={s.hint}>
-            <div className="font-mono text-[11px] uppercase tracking-label text-ink-faint">{s.label}</div>
+            <div className="font-mono text-[11px] uppercase tracking-label text-ink-soft">{s.label}</div>
             <div className="font-mono text-2xl tabular-nums text-ink">{row[s.key]}</div>
             <div className="font-mono text-xs tabular-nums text-ink-mute">
               {prev === null ? " " : `직전 대비 ${pct(row[s.key], prev)}`}
@@ -61,9 +61,9 @@ function Breakdown({ title, rows, labelOf }: { title: string; rows: FunnelRow[];
   return (
     <div className="mt-4 overflow-x-auto">
       <table className="w-full font-sans text-sm text-ink">
-        <caption className="mb-1 text-left font-mono text-xs text-ink-faint">{title}</caption>
+        <caption className="mb-1 text-left font-mono text-xs text-ink-soft">{title}</caption>
         <thead>
-          <tr className="border-b border-ink-faint text-left font-mono text-[11px] uppercase tracking-label text-ink-faint">
+          <tr className="border-b border-ink-faint text-left font-mono text-[11px] uppercase tracking-label text-ink-soft">
             <th className="py-1 pr-2 font-normal">구분</th>
             {STAGES.map((s) => (
               <th key={s.key} className="py-1 pr-2 text-right font-normal">{s.label}</th>
@@ -78,7 +78,7 @@ function Breakdown({ title, rows, labelOf }: { title: string; rows: FunnelRow[];
                 <td key={s.key} className="py-1.5 pr-2 text-right font-mono tabular-nums">
                   {r[s.key]}
                   {i >= 2 && (
-                    <span className="ml-1 text-xs text-ink-faint">{pct(r[s.key], r.sessions)}</span>
+                    <span className="ml-1 text-xs text-ink-soft">{pct(r[s.key], r.sessions)}</span>
                   )}
                 </td>
               ))}
@@ -93,11 +93,11 @@ function Breakdown({ title, rows, labelOf }: { title: string; rows: FunnelRow[];
 export function FunnelTable({ data }: { data: FunnelOverview }) {
   return (
     <section className="mb-8">
-      <h2 className="mb-2 border-b border-ink-faint pb-1 font-mono text-xs uppercase tracking-label text-ink-faint">
+      <h2 className="mb-2 border-b border-ink-faint pb-1 font-mono text-xs uppercase tracking-label text-ink-soft">
         입문 퍼널 (최근 {data.window_days}일)
       </h2>
       <Overall row={data.overall} />
-      <p className="mt-2 font-sans text-xs text-ink-faint">
+      <p className="mt-2 font-sans text-xs text-ink-soft">
         방문은 페이지 기준이라 세션 시작과 1:1로 이어지지 않습니다. 첫 착수·완주·재방문의 %는 세션 시작 대비입니다.
       </p>
       <Breakdown title="언어별 (방문은 /en 경로 여부, 세션은 시작 화면 언어)" rows={data.by_locale} labelOf={(k) => LOCALE_LABEL[k] ?? k} />

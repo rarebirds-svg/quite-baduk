@@ -5,15 +5,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-sans text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-sans text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-ink text-paper hover:bg-ink/90",
-        outline: "border border-ink text-ink hover:bg-paper-deep",
+        default: "bg-accent text-paper hover:bg-accent/90",
+        outline: "border border-ink-faint text-ink hover:border-ink-mute hover:bg-paper-deep",
         ghost: "text-ink hover:bg-paper-deep",
-        link: "text-oxblood underline-offset-4 hover:underline",
-        destructive: "bg-oxblood text-paper hover:bg-oxblood/90",
+        link: "text-accent underline-offset-4 hover:underline",
+        destructive: "bg-danger text-paper hover:bg-danger/90",
       },
       size: {
         sm: "h-8 px-3 text-xs",

@@ -151,8 +151,8 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
     return (
       <div className="space-y-4">
         <Hero title={t("spectate.watchHeading")} subtitle="" />
-        <p className="text-sm text-oxblood">{t("spectate.notFound")}</p>
-        <Link href="/spectate" className="text-oxblood hover:underline text-sm">
+        <p className="text-sm text-danger">{t("spectate.notFound")}</p>
+        <Link href="/spectate" className="text-accent hover:underline text-sm">
           ← {t("spectate.backToList")}
         </Link>
       </div>
@@ -216,7 +216,7 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
       <aside className="flex flex-col gap-5">
         <Link
           href="/spectate"
-          className="self-start font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline"
+          className="self-start font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
         >
           ← {t("spectate.backToList")}
         </Link>
@@ -250,7 +250,7 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
             setIdx(v);
             followLive.current = v >= total;
           }}
-          className="block w-full accent-oxblood"
+          className="block w-full accent-accent"
           aria-label={t("review.scrubber")}
         />
 

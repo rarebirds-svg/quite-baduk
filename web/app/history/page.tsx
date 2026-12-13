@@ -133,7 +133,7 @@ export default function HistoryPage() {
                       <div className="font-serif text-2xl tabular-nums">
                         {Math.round(r.winrate * 100)}%
                       </div>
-                      <div className="font-mono text-xs text-ink-faint tabular-nums">
+                      <div className="font-mono text-xs text-ink-soft tabular-nums">
                         {r.wins} / {r.total}
                       </div>
                     </div>
@@ -165,7 +165,7 @@ export default function HistoryPage() {
           )}
         </div>
         {games.length === 0 ? (
-          <p className="text-sm text-ink-faint">{t("history.empty")}</p>
+          <p className="text-sm text-ink-soft">{t("history.empty")}</p>
         ) : (
           <div className="overflow-x-auto border border-ink-faint">
             <table className="w-full font-mono text-sm">
@@ -204,7 +204,7 @@ export default function HistoryPage() {
                           {g.result ? <span className="ml-1 font-sans text-xs text-ink-mute">{formatGameResult(g.result, locale)}</span> : null}
                         </span>
                       ) : g.winner === "ai" ? (
-                        <span className="font-sans font-semibold text-oxblood">
+                        <span className="font-sans font-semibold text-accent">
                           {t("admin.loss")}
                           {g.result ? <span className="ml-1 font-sans text-xs text-ink-mute">{formatGameResult(g.result, locale)}</span> : null}
                         </span>
@@ -219,8 +219,8 @@ export default function HistoryPage() {
                     <td className="p-2 tabular-nums text-ink-mute">{duration(g.started_at, g.finished_at)}</td>
                     <td className="p-2">
                       <span className="flex gap-2">
-                        <Link className="text-oxblood hover:underline" href={gameReviewHref(g.id)}>review</Link>
-                        <a className="text-oxblood hover:underline" href={`/api/games/${g.id}/sgf`}>SGF</a>
+                        <Link className="text-accent hover:underline" href={gameReviewHref(g.id)}>review</Link>
+                        <a className="text-accent hover:underline" href={`/api/games/${g.id}/sgf`}>SGF</a>
                       </span>
                     </td>
                   </tr>

@@ -54,7 +54,7 @@ function SupportRow({
           {label}
         </span>
         {placeholder ? (
-          <span className="font-mono text-sm italic text-ink-faint">
+          <span className="font-mono text-sm italic text-ink-soft">
             {pendingLabel}
           </span>
         ) : href && !isMissing(href) ? (
@@ -62,7 +62,7 @@ function SupportRow({
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-sm text-oxblood hover:underline break-all"
+            className="font-mono text-sm text-accent hover:underline break-all"
           >
             {displayValue ?? href}
           </a>
@@ -72,7 +72,7 @@ function SupportRow({
           </span>
         )}
         {hint && (
-          <span className="font-sans text-xs text-ink-faint leading-relaxed mt-1">
+          <span className="font-sans text-xs text-ink-soft leading-relaxed mt-1">
             {hint}
           </span>
         )}
@@ -169,10 +169,10 @@ export default function SupportPage() {
 
       <RuleDivider weight="faint" />
 
-      <p className="font-sans text-xs text-ink-faint">
+      <p className="font-sans text-xs text-ink-soft">
         <a
           href="/supporters"
-          className="text-oxblood hover:underline"
+          className="text-accent hover:underline"
         >
           {t("support.viewSupporters")} →
         </a>

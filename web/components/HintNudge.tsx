@@ -22,13 +22,13 @@ export function HintNudge({
   return (
     <div
       role="status"
-      className="border border-oxblood bg-paper-deep px-3 py-2 flex items-baseline gap-2 font-sans text-sm"
+      className="border border-accent bg-paper-deep px-3 py-2 flex items-baseline gap-2 font-sans text-sm"
       aria-live="polite"
     >
       <Lightbulb
         size={14}
         strokeWidth={1.5}
-        className="text-oxblood shrink-0 translate-y-0.5"
+        className="text-accent shrink-0 translate-y-0.5"
         aria-hidden
       />
       <span className="text-ink leading-relaxed">{message}</span>
@@ -37,7 +37,7 @@ export function HintNudge({
           <button
             type="button"
             onClick={onAction}
-            className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline"
+            className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
           >
             {actionLabel}
           </button>
@@ -46,7 +46,7 @@ export function HintNudge({
           type="button"
           onClick={onDismiss}
           aria-label={dismissLabel}
-          className="text-ink-faint hover:text-ink"
+          className="text-ink-soft hover:text-ink"
         >
           <X size={14} strokeWidth={1.5} />
         </button>

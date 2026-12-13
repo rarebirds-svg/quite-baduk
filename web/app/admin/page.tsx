@@ -245,11 +245,11 @@ export default function AdminPage() {
           <span className="w-2 h-2 rounded-full bg-moss" aria-hidden />
           {liveCount} {t("admin.liveBadge")}
         </span>
-        <span className="text-ink-faint">·</span>
+        <span className="text-ink-soft">·</span>
         <span>{t("admin.refreshed").replace("{sec}", String(REFRESH_SEC))}</span>
         {engine && (
           <>
-            <span className="text-ink-faint">·</span>
+            <span className="text-ink-soft">·</span>
             <span>
               <Link href="#engine" className="hover:underline">
                 <span className={"inline-block w-2 h-2 rounded-full align-middle mr-1 " + (engine.is_alive ? "bg-moss" : "bg-ink-faint")} aria-hidden />
@@ -321,7 +321,7 @@ export default function AdminPage() {
               <span className={engine.is_alive ? "text-moss" : "text-ink-mute"}>
                 {engine.is_alive ? "ALIVE" : engine.mode === "mock" ? "MOCK" : "IDLE"}
               </span>
-              <span className="text-ink-faint"> · {engine.mode}</span>
+              <span className="text-ink-soft"> · {engine.mode}</span>
             </div>
             <div className="text-ink-mute">
               {t("admin.engineUptime")}: {fmtTime(engine.backend_started_at)}
@@ -336,7 +336,7 @@ export default function AdminPage() {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-ink-faint">…</p>
+          <p className="text-sm text-ink-soft">…</p>
         )}
       </section>
 
@@ -359,9 +359,9 @@ export default function AdminPage() {
             </thead>
             <tbody>
               {sessions === null ? (
-                <tr><td colSpan={7} className="p-4 text-center text-ink-faint">…</td></tr>
+                <tr><td colSpan={7} className="p-4 text-center text-ink-soft">…</td></tr>
               ) : sessions.length === 0 ? (
-                <tr><td colSpan={7} className="p-4 text-center text-ink-faint">{t("admin.empty")}</td></tr>
+                <tr><td colSpan={7} className="p-4 text-center text-ink-soft">{t("admin.empty")}</td></tr>
               ) : (
                 sessions.map((s) => (
                   <tr key={s.id} className="border-b border-ink-faint/40">
@@ -372,22 +372,22 @@ export default function AdminPage() {
                           {t("admin.liveBadge")}
                         </span>
                       ) : (
-                        <span className="text-ink-faint">—</span>
+                        <span className="text-ink-soft">—</span>
                       )}
                     </td>
                     <td className="p-2 font-sans text-ink">
-                      <Link href={`/admin/sessions/${s.id}`} className="hover:underline text-oxblood inline-flex items-baseline gap-1.5">
+                      <Link href={`/admin/sessions/${s.id}`} className="hover:underline text-accent inline-flex items-baseline gap-1.5">
                         <CountryFlag code={s.country} />
                         {s.nickname}
                       </Link>
                     </td>
                     <td className="p-2 tabular-nums text-ink-mute">
                       <div>{fmtDate(s.created_at)}</div>
-                      <div className="text-ink-faint">{fmtTime(s.created_at)}</div>
+                      <div className="text-ink-soft">{fmtTime(s.created_at)}</div>
                     </td>
                     <td className="p-2 tabular-nums text-ink-mute">
                       <div>{fmtDate(s.last_seen_at)}</div>
-                      <div className="text-ink-faint">{fmtTime(s.last_seen_at)}</div>
+                      <div className="text-ink-soft">{fmtTime(s.last_seen_at)}</div>
                     </td>
                     <td className="p-2 text-right tabular-nums">{s.active_game_count}</td>
                     <td className="p-2 text-right tabular-nums">{s.game_count}</td>
@@ -396,7 +396,7 @@ export default function AdminPage() {
                         type="button"
                         onClick={() => disconnectSession(s)}
                         disabled={disconnectingId === s.id}
-                        className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {disconnectingId === s.id ? "…" : t("admin.disconnect")}
                       </button>
@@ -408,16 +408,16 @@ export default function AdminPage() {
           </table>
         </div>
         <div className="mt-3 flex gap-4">
-          <Link href="/admin/login-history" className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline">
+          <Link href="/admin/login-history" className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline">
             {t("admin.viewLoginHistory")}
           </Link>
-          <Link href="/admin/stats" className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline">
+          <Link href="/admin/stats" className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline">
             {t("admin.viewStats")}
           </Link>
-          <Link href="/admin/analytics" className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline">
+          <Link href="/admin/analytics" className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline">
             방문 통계
           </Link>
-          <Link href="/admin/pro-games" className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline">
+          <Link href="/admin/pro-games" className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline">
             {t("adminPro.heading")}
           </Link>
         </div>
@@ -450,7 +450,7 @@ export default function AdminPage() {
                 >
                   <span>{t(`admin.filter${f.charAt(0).toUpperCase() + f.slice(1)}`)}</span>
                   {count !== null && (
-                    <span className={filter === f ? "font-mono tabular-nums opacity-70" : "font-mono tabular-nums text-ink-faint"}>
+                    <span className={filter === f ? "font-mono tabular-nums opacity-70" : "font-mono tabular-nums text-ink-soft"}>
                       {count}
                     </span>
                   )}
@@ -531,9 +531,9 @@ export default function AdminPage() {
             </thead>
             <tbody>
               {games === null ? (
-                <tr><td colSpan={15} className="p-4 text-center text-ink-faint">…</td></tr>
+                <tr><td colSpan={15} className="p-4 text-center text-ink-soft">…</td></tr>
               ) : games.length === 0 ? (
-                <tr><td colSpan={15} className="p-4 text-center text-ink-faint">{t("admin.empty")}</td></tr>
+                <tr><td colSpan={15} className="p-4 text-center text-ink-soft">{t("admin.empty")}</td></tr>
               ) : (
                 games.map((g) => (
                   <tr key={g.id} className="border-b border-ink-faint/40">
@@ -545,14 +545,14 @@ export default function AdminPage() {
                           {t("admin.liveBadge")}
                         </span>
                       ) : (
-                        <span className="text-ink-faint">—</span>
+                        <span className="text-ink-soft">—</span>
                       )}
                     </td>
                     <td className="p-2 font-sans text-ink whitespace-nowrap">
                       <span className="inline-flex items-baseline gap-1.5">
                         <CountryFlag code={g.user_country} />
                         {g.session_id ? (
-                          <Link href={`/admin/sessions/${g.session_id}`} className="text-oxblood hover:underline">
+                          <Link href={`/admin/sessions/${g.session_id}`} className="text-accent hover:underline">
                             {g.nickname ?? "—"}
                           </Link>
                         ) : (
@@ -564,7 +564,7 @@ export default function AdminPage() {
                       {g.winner === "user" ? (
                         <span className="text-moss font-sans font-semibold">{t("admin.win")}</span>
                       ) : g.winner === "ai" ? (
-                        <span className="text-oxblood font-sans font-semibold">{t("admin.loss")}</span>
+                        <span className="text-accent font-sans font-semibold">{t("admin.loss")}</span>
                       ) : (
                         <span className="text-ink-mute">{t("admin.inProgress")}</span>
                       )}
@@ -573,18 +573,18 @@ export default function AdminPage() {
                     <td className="p-2 text-right tabular-nums">{g.board_size}×{g.board_size}</td>
                     <td className="p-2 text-right tabular-nums">{g.handicap}</td>
                     <td className="p-2 text-ink-mute">
-                      {g.user_rank ? formatRank(g.user_rank, locale) : <span className="text-ink-faint">—</span>}
+                      {g.user_rank ? formatRank(g.user_rank, locale) : <span className="text-ink-soft">—</span>}
                     </td>
                     <td className="p-2 text-ink-mute whitespace-nowrap">
                       <div>{g.ai_player ? t(`game.players.${g.ai_player}.name`) : formatRank(g.ai_rank, locale)}</div>
-                      <div className="text-ink-faint text-xs">{t(`game.aiStyleName.${g.ai_style}`)}</div>
+                      <div className="text-ink-soft text-xs">{t(`game.aiStyleName.${g.ai_style}`)}</div>
                     </td>
                     <td className="p-2 text-right tabular-nums">{g.move_count}</td>
                     <td className="p-2 text-right tabular-nums">{g.undo_count}</td>
                     <td className="p-2 text-right tabular-nums">{g.hint_count}</td>
                     <td className="p-2 tabular-nums text-ink-mute whitespace-nowrap">
                       <div>{fmtDate(g.started_at)}</div>
-                      <div className="text-ink-faint">{fmtTime(g.started_at)}</div>
+                      <div className="text-ink-soft">{fmtTime(g.started_at)}</div>
                     </td>
                     <td className="p-2 tabular-nums text-ink-mute">
                       {g.finished_at ? duration(g.started_at, g.finished_at) : "—"}
@@ -593,12 +593,12 @@ export default function AdminPage() {
                       <span className="flex gap-2">
                         <button
                           type="button"
-                          className="text-oxblood hover:underline bg-transparent border-0 p-0 font-inherit cursor-pointer"
+                          className="text-accent hover:underline bg-transparent border-0 p-0 font-inherit cursor-pointer"
                           onClick={() => setReviewGameId(g.id)}
                         >
                           review
                         </button>
-                        <a className="text-oxblood hover:underline" href={`/api/games/${g.id}/sgf`}>SGF</a>
+                        <a className="text-accent hover:underline" href={`/api/games/${g.id}/sgf`}>SGF</a>
                       </span>
                     </td>
                   </tr>

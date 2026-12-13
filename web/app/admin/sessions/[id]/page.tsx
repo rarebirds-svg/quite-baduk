@@ -210,7 +210,7 @@ export default function AdminSessionDetailPage() {
                 </thead>
                 <tbody>
                   {detail.history.length === 0 ? (
-                    <tr><td colSpan={4} className="p-4 text-center text-ink-faint">{t("admin.empty")}</td></tr>
+                    <tr><td colSpan={4} className="p-4 text-center text-ink-soft">{t("admin.empty")}</td></tr>
                   ) : (
                     detail.history.map((h) => (
                       <tr key={h.id} className="border-b border-ink-faint/40">
@@ -260,7 +260,7 @@ export default function AdminSessionDetailPage() {
                 </thead>
                 <tbody>
                   {detail.games.length === 0 ? (
-                    <tr><td colSpan={13} className="p-4 text-center text-ink-faint">{t("admin.empty")}</td></tr>
+                    <tr><td colSpan={13} className="p-4 text-center text-ink-soft">{t("admin.empty")}</td></tr>
                   ) : (
                     detail.games.map((g) => (
                       <tr key={g.id} className="border-b border-ink-faint/40">
@@ -269,7 +269,7 @@ export default function AdminSessionDetailPage() {
                           {g.winner === "user" ? (
                             <span className="text-moss font-sans font-semibold">{t("admin.win")}</span>
                           ) : g.winner === "ai" ? (
-                            <span className="text-oxblood font-sans font-semibold">{t("admin.loss")}</span>
+                            <span className="text-accent font-sans font-semibold">{t("admin.loss")}</span>
                           ) : (
                             <span className="text-ink-mute">{t("admin.inProgress")}</span>
                           )}
@@ -278,11 +278,11 @@ export default function AdminSessionDetailPage() {
                         <td className="p-2 text-right tabular-nums">{g.board_size}×{g.board_size}</td>
                         <td className="p-2 text-right tabular-nums">{g.handicap}</td>
                         <td className="p-2 text-ink-mute">
-                          {g.user_rank ? formatRank(g.user_rank, locale) : <span className="text-ink-faint">—</span>}
+                          {g.user_rank ? formatRank(g.user_rank, locale) : <span className="text-ink-soft">—</span>}
                         </td>
                         <td className="p-2 text-ink-mute whitespace-nowrap">
                           <div>{g.ai_player ? t(`game.players.${g.ai_player}.name`) : formatRank(g.ai_rank, locale)}</div>
-                          <div className="text-ink-faint text-xs">{t(`game.aiStyleName.${g.ai_style}`)}</div>
+                          <div className="text-ink-soft text-xs">{t(`game.aiStyleName.${g.ai_style}`)}</div>
                         </td>
                         <td className="p-2 text-right tabular-nums">{g.move_count}</td>
                         <td className="p-2 text-right tabular-nums">{g.undo_count}</td>
@@ -293,12 +293,12 @@ export default function AdminSessionDetailPage() {
                           <span className="flex gap-2">
                             <button
                               type="button"
-                              className="text-oxblood hover:underline bg-transparent border-0 p-0 font-inherit cursor-pointer"
+                              className="text-accent hover:underline bg-transparent border-0 p-0 font-inherit cursor-pointer"
                               onClick={() => setReviewGameId(g.id)}
                             >
                               review
                             </button>
-                            <a className="text-oxblood hover:underline" href={`/api/games/${g.id}/sgf`}>SGF</a>
+                            <a className="text-accent hover:underline" href={`/api/games/${g.id}/sgf`}>SGF</a>
                           </span>
                         </td>
                       </tr>

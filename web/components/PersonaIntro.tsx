@@ -28,7 +28,7 @@ export function PersonaIntro({ playerId, rankLabel, onDismiss }: PersonaIntroPro
     <div
       role="status"
       aria-live="polite"
-      className="flex items-start gap-3 border border-ink bg-paper-deep px-4 py-3 font-sans"
+      className="flex items-start gap-3 rounded-sm border border-ink-faint bg-paper-deep px-4 py-3 font-sans"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="font-serif text-base leading-snug text-ink">{title}</p>
@@ -47,7 +47,7 @@ export function PersonaIntro({ playerId, rankLabel, onDismiss }: PersonaIntroPro
         type="button"
         onClick={onDismiss}
         aria-label={t("game.personaIntro.dismiss")}
-        className="shrink-0 text-ink-faint hover:text-ink"
+        className="shrink-0 text-ink-soft hover:text-ink"
       >
         <X size={14} strokeWidth={1.5} />
       </button>

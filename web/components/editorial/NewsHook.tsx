@@ -12,11 +12,11 @@ export function NewsHook({ data }: { data: NewsHookData | null }) {
   const body = locale === "ko" ? data.body_ko : data.body_en;
   const guide = locale === "ko" ? data.guide_ko : data.guide_en;
   return (
-    <div className="mt-8 flex items-start gap-3 border border-oxblood/30 rounded-sm bg-oxblood/5 px-5 py-4">
-      <Newspaper size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-oxblood" aria-hidden="true" />
+    <div className="mt-8 flex items-start gap-3 border border-accent/30 rounded-sm bg-accent/5 px-5 py-4">
+      <Newspaper size={16} strokeWidth={1.5} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
       <div className="flex flex-col gap-2">
         <p className="font-sans text-sm leading-relaxed text-ink">
-          <span className="font-semibold uppercase tracking-widest text-xs text-oxblood mr-2">
+          <span className="font-semibold uppercase tracking-widest text-xs text-accent mr-2">
             {t("home.newsHook.kicker")}
           </span>
           {body}

@@ -18,7 +18,7 @@ export const Hero = React.forwardRef<HTMLElement, HeroProps>(
     return (
       <section ref={ref} className={cn("flex flex-col gap-3", className)} {...props}>
         {volume && (
-          <div className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood">
+          <div className="font-sans text-xs font-semibold uppercase tracking-label text-accent">
             {volume}
           </div>
         )}

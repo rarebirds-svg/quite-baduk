@@ -44,7 +44,7 @@ export default function StylePicker({ value, onChange, label }: StylePickerProps
               className={
                 "flex flex-col gap-1 border px-3 py-2 text-left transition-base " +
                 (selected
-                  ? "border-oxblood bg-paper-deep"
+                  ? "border-accent bg-paper-deep"
                   : "border-ink-faint hover:border-ink-mute")
               }
             >

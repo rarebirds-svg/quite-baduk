@@ -19,19 +19,19 @@ export function ContentCard({ href, title, slug, excerpt, ctaLabel, className }:
     <Link
       href={href}
       className={cn(
-        "group flex flex-col gap-3 border border-ink-faint bg-paper p-5 transition-base hover:border-oxblood",
+        "group flex flex-col gap-3 border border-ink-faint bg-paper p-5 transition-base hover:border-accent",
         className,
       )}
     >
       <div className="flex flex-col gap-1">
         <h3 className="font-serif text-2xl font-semibold leading-tight text-ink">{title}</h3>
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-label text-ink-faint">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-label text-ink-soft">
           {slug.toUpperCase()}
         </span>
       </div>
       <RuleDivider weight="faint" />
       <p className="font-sans text-sm leading-relaxed text-ink-mute line-clamp-2">{excerpt}</p>
-      <span className="mt-auto font-mono text-xs font-semibold uppercase tracking-label text-oxblood transition-base group-hover:opacity-80">
+      <span className="mt-auto font-mono text-xs font-semibold uppercase tracking-label text-accent transition-base group-hover:opacity-80">
         {ctaLabel}
       </span>
     </Link>

@@ -58,7 +58,7 @@ export default function SpectateListPage() {
   // useSearchParams는 Suspense 경계를 요구한다 — 없으면 라우트 전체가
   // 클라이언트 렌더로 강등된다.
   return (
-    <Suspense fallback={<p className="text-sm text-ink-faint">…</p>}>
+    <Suspense fallback={<p className="text-sm text-ink-soft">…</p>}>
       <SpectateListContent />
     </Suspense>
   );
@@ -108,7 +108,7 @@ function SpectateListContent() {
 
         <TabsContent value="inkbaduk" className="space-y-6 pt-4">
           {rows === null ? (
-            <p className="text-sm text-ink-faint">…</p>
+            <p className="text-sm text-ink-soft">…</p>
           ) : rows.length === 0 ? (
             <p className="text-sm text-ink-mute">{t("spectate.empty")}</p>
           ) : (
@@ -116,12 +116,12 @@ function SpectateListContent() {
               <section>
                 <h2 className="font-serif text-xl mb-3 flex items-baseline gap-2">
                   {t("spectate.liveSection")}
-                  <span className="font-mono text-xs text-ink-faint tabular-nums">
+                  <span className="font-mono text-xs text-ink-soft tabular-nums">
                     {live.length}
                   </span>
                 </h2>
                 {live.length === 0 ? (
-                  <p className="text-xs text-ink-faint font-sans">
+                  <p className="text-xs text-ink-soft font-sans">
                     {t("spectate.noLive")}
                   </p>
                 ) : (
@@ -134,12 +134,12 @@ function SpectateListContent() {
               <section>
                 <h2 className="font-serif text-xl mb-3 flex items-baseline gap-2">
                   {t("spectate.endedSection")}
-                  <span className="font-mono text-xs text-ink-faint tabular-nums">
+                  <span className="font-mono text-xs text-ink-soft tabular-nums">
                     {ended.length}
                   </span>
                 </h2>
                 {ended.length === 0 ? (
-                  <p className="text-xs text-ink-faint font-sans">
+                  <p className="text-xs text-ink-soft font-sans">
                     {t("spectate.noEnded")}
                   </p>
                 ) : (
@@ -193,10 +193,10 @@ function SpectateGrid({
                   <span>
                     {blackName}
                     {blackRank && (
-                      <span className="text-ink-faint text-xs"> ({blackRank})</span>
+                      <span className="text-ink-soft text-xs"> ({blackRank})</span>
                     )}
                   </span>
-                  <span className="text-ink-faint">vs</span>
+                  <span className="text-ink-soft">vs</span>
                   <CountryFlag code={aiCountry} />
                   <span>{aiName}</span>
                 </span>
@@ -206,12 +206,12 @@ function SpectateGrid({
                     {t("spectate.liveBadge")}
                   </span>
                 ) : (
-                  <span className="font-sans text-xs text-ink-faint shrink-0">
+                  <span className="font-sans text-xs text-ink-soft shrink-0">
                     {r.result ? formatGameResult(r.result, locale) : "—"}
                   </span>
                 )}
               </div>
-              <div className="mt-1 font-mono text-[11px] text-ink-faint tabular-nums flex gap-3">
+              <div className="mt-1 font-mono text-[11px] text-ink-soft tabular-nums flex gap-3">
                 <span>{r.board_size}×{r.board_size}</span>
                 <span>{r.move_count}{t("spectate.movesSuffix")}</span>
                 <span>{fmtTime(r.started_at)}</span>

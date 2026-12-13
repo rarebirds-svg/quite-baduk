@@ -37,7 +37,7 @@ export const WinrateBar = React.forwardRef<HTMLDivElement, WinrateBarProps>(
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={hasValue ? blackPct : undefined}
-          className="relative h-2 w-full border border-ink overflow-hidden"
+          className="relative h-2 w-full overflow-hidden rounded-full border border-ink-faint"
         >
           <div
             className="absolute inset-y-0 left-0 bg-ink transition-[width] duration-300"

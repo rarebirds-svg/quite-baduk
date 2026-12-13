@@ -55,12 +55,12 @@ export default function HomeLanding({ newsHook }: { newsHook: NewsHookData | nul
     <div className="mx-auto max-w-3xl px-6 py-12 md:py-16">
       {/* Hero — brand identity lives in TopNav, so no masthead here */}
       <section className="pb-14 md:pb-20">
-        <p className="font-sans text-xs font-semibold uppercase tracking-widest text-oxblood mb-5">
+        <p className="font-sans text-xs font-semibold uppercase tracking-widest text-accent mb-5">
           {t("home.edition")}
         </p>
         <h1
           ref={headingRef}
-          className="break-keep font-serif italic text-4xl leading-[1.15] text-ink sm:whitespace-nowrap sm:text-5xl md:text-7xl"
+          className="break-keep font-serif text-4xl leading-[1.15] text-ink sm:whitespace-nowrap sm:text-5xl md:text-7xl"
         >
           {headline}
         </h1>
@@ -93,7 +93,7 @@ export default function HomeLanding({ newsHook }: { newsHook: NewsHookData | nul
         <div className="mt-8 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
           {[1, 2, 3].map((n) => (
             <article key={n} className="flex flex-col gap-2">
-              <span className="font-mono tabular-nums text-xs text-oxblood">
+              <span className="font-mono tabular-nums text-xs text-accent">
                 0{n}
               </span>
               <h2 className="font-serif text-lg text-ink leading-snug">

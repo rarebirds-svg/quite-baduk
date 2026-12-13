@@ -16,7 +16,7 @@ You implement frontend code for the Baduk Go web app following the approved Edit
 ## Required Discipline
 
 - **Use the `frontend-design` skill** — invoke it via Skill tool at the start of your work. It guides distinctive production-grade UI.
-- **Tokens only** — no hardcoded hex colors, no `style={{ color: "#..." }}`. Use `bg-paper`, `text-ink`, `border-oxblood`, etc. defined in `web/tailwind.config.ts`.
+- **Tokens only** — no hardcoded hex colors, no `style={{ color: "#..." }}`. Use `bg-paper`, `text-ink`, `border-accent`, etc. defined in `web/tailwind.config.ts`.
 - **Typography via Tailwind classes** — `font-serif`, `font-sans`, `font-mono`. No inline `font-family:`.
 - **Icons via Lucide React** — `import { X } from "lucide-react"`, `strokeWidth={1.5}`, size 16 default. No emojis.
 - **No framer-motion** — CSS/Tailwind transitions only. `transition-base` (150ms), `transition-stone` (300ms cubic-bezier) where defined.

@@ -75,7 +75,7 @@ export function buildResultCardSvg(spec: ResultCardSpec): string {
   const sans = "Pretendard, -apple-system, 'Segoe UI', Roboto, sans-serif";
   const mono = "'IBM Plex Mono', Menlo, monospace";
   parts.push(
-    `<text x="${tx}" y="120" font-family="${sans}" font-size="18" font-weight="600" letter-spacing="4" fill="${c.oxblood}">${esc((spec.brand ?? "INKBADUK").toUpperCase())}</text>`,
+    `<text x="${tx}" y="120" font-family="${sans}" font-size="18" font-weight="600" letter-spacing="4" fill="${c.accent}">${esc((spec.brand ?? "INKBADUK").toUpperCase())}</text>`,
     `<text x="${tx}" y="200" font-family="${serif}" font-size="52" fill="${c.ink}">${esc(spec.title)}</text>`,
     `<text x="${tx}" y="248" font-family="${mono}" font-size="22" fill="${c["ink-mute"]}">${esc(spec.subtitle)}</text>`,
     `<line x1="${tx}" y1="300" x2="${CARD_W - 60}" y2="300" stroke="${c["ink-faint"]}" stroke-width="1"/>`,

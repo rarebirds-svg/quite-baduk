@@ -55,7 +55,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute transition-base hover:text-oxblood"
+                    className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute transition-base hover:text-accent"
                   >
                     {t(link.key)}
                   </Link>

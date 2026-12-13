@@ -127,7 +127,7 @@ export default function QuickStartForm({ autoFocus = true }: { autoFocus?: boole
       </form>
 
       {error && (
-        <p role="alert" className="font-sans text-sm text-oxblood">
+        <p role="alert" className="font-sans text-sm text-danger">
           {error}{" "}
           <Link href="/game/new" className="underline underline-offset-4">
             {t("quickstart.retryDetails")}
@@ -138,7 +138,7 @@ export default function QuickStartForm({ autoFocus = true }: { autoFocus?: boole
       {session ? (
         <Link
           href="/game/new"
-          className="self-start font-sans text-sm text-ink-mute underline underline-offset-4 transition-base hover:text-oxblood"
+          className="self-start font-sans text-sm text-ink-mute underline underline-offset-4 transition-base hover:text-accent"
         >
           {t("quickstart.details")}
         </Link>
@@ -147,7 +147,7 @@ export default function QuickStartForm({ autoFocus = true }: { autoFocus?: boole
           type="button"
           variant="link"
           size="sm"
-          className="self-start px-0 text-ink-mute hover:text-oxblood"
+          className="self-start px-0 text-ink-mute hover:text-accent"
           onClick={onDetails}
           disabled={busy !== null || !ready}
         >

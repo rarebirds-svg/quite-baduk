@@ -68,7 +68,7 @@ export function ContentSearchFilter<T extends FilterableItem>({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={searchPlaceholder}
-          className="h-10 w-full max-w-sm border border-ink-faint bg-paper px-3 font-sans text-sm text-ink placeholder:text-ink-faint focus:border-oxblood focus:outline-none"
+          className="h-10 w-full max-w-sm border border-ink-faint bg-paper px-3 font-sans text-sm text-ink placeholder:text-ink-soft focus:border-accent focus:outline-none"
         />
         <div className="flex flex-wrap gap-1">
           <ChipButton
@@ -115,7 +115,7 @@ function ChipButton({
       className={cn(
         "min-w-[2rem] border px-2 py-1 font-mono text-xs font-semibold uppercase tracking-label transition-base",
         active
-          ? "border-oxblood bg-oxblood text-paper"
+          ? "border-accent bg-accent text-paper"
           : "border-ink-faint bg-paper text-ink-mute hover:border-ink",
       )}
     >
