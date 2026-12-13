@@ -47,6 +47,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     await pool.start_all()
 
     from app.session_purge import run_purge_loop
+    from app.stale_games import run_stale_game_loop
 
     purge_task = asyncio.create_task(
         run_purge_loop(
@@ -54,6 +55,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             ttl_sec=settings.session_ttl_sec,
         )
     )
+    stale_task: asyncio.Task[None] | None = None
+    if settings.stale_game_idle_sec > 0:
+        stale_task = asyncio.create_task(
+            run_stale_game_loop(
+                interval_sec=settings.stale_game_check_interval_sec,
+                idle_sec=settings.stale_game_idle_sec,
+            )
+        )
     try:
         yield
     finally:
@@ -62,11 +71,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             await last_seen_cache.flush_all(AsyncSessionLocal)
         finally:
             await last_seen_cache.stop_flusher()
-        purge_task.cancel()
-        try:
-            await purge_task
-        except asyncio.CancelledError:
-            pass
+        for task in (purge_task, stale_task):
+            if task is None:
+                continue
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
         await pool.stop_all()
 
 

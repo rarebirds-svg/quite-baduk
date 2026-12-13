@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     # consecutive days without a visit.
     session_ttl_sec: int = 604_800  # 7 days
     session_purge_interval_sec: int = 3600
+    # 마지막 착수(없으면 대국 시작) 뒤로 이만큼 수가 없으면 진행 중 대국을 '중단'
+    # (abandoned)으로 바꾼다 — 2026-12-13 운영 결정 1시간. 0이면 끈다.
+    stale_game_idle_sec: int = 3600
+    stale_game_check_interval_sec: int = 300
     # When unset, cookie_secure is True in production and False otherwise.
     # Explicit `COOKIE_SECURE=true|false` always wins.
     cookie_secure_override: bool | None = None
