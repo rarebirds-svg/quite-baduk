@@ -1,7 +1,6 @@
 "use client";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { KeybindHint } from "@/components/editorial/KeybindHint";
 import {
   IconPass,
   IconResign,
@@ -17,6 +16,25 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
+// 모바일: 아이콘 위·글자 아래의 좁은 버튼(하단 고정 바). md 이상: 아이콘과
+// 글자를 한 줄에 둔 패널 버튼(오른쪽 패널, 2열).
+const BTN =
+  "flex flex-col h-auto py-2.5 px-1 gap-1 min-w-0 md:h-11 md:flex-row md:justify-start md:gap-2 md:px-3 md:py-0";
+const LABEL =
+  "font-sans text-[10px] sm:text-xs font-semibold uppercase tracking-tight md:tracking-label whitespace-nowrap";
+
+// 단축키 표시 — 키보드가 있는(호버 가능한) 넓은 화면에서만 버튼 안에 보인다.
+function Key({ k }: { k: string }) {
+  return (
+    <kbd
+      aria-hidden
+      className="ml-auto hidden h-5 min-w-[1.25rem] items-center justify-center border border-ink-faint px-1 font-mono text-[10px] font-medium text-ink-mute md:[@media(hover:hover)]:inline-flex"
+    >
+      {k}
+    </kbd>
+  );
+}
 
 export interface GameControlsProps {
   onPass: () => void;
@@ -120,27 +138,27 @@ export default function GameControls({
       : "grid-cols-4";
 
   return (
-    <div className="flex flex-col gap-2 border-t border-ink-faint pt-3">
-      <div className={`grid gap-2 ${gridClass}`}>
+    <div className={`grid gap-2 ${gridClass} md:grid-cols-2`}>
         <Button
           onClick={onPass}
           disabled={disabled}
           variant="outline"
-          className="flex flex-col h-auto py-3 px-1 sm:px-2 gap-1 min-w-0"
+          className={BTN}
         >
           <IconPass />
-          <span className="font-sans text-[10px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-label whitespace-nowrap">
+          <span className={LABEL}>
             {t("game.pass")}
           </span>
+          <Key k="P" />
         </Button>
         <Button
           onClick={onUndo}
           disabled={undoDisabled}
           variant="outline"
-          className="flex flex-col h-auto py-3 px-1 sm:px-2 gap-1 min-w-0"
+          className={BTN}
         >
           <IconUndo />
-          <span className="font-sans text-[10px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-label whitespace-nowrap">
+          <span className={LABEL}>
             {t("game.undo")}
             {typeof undosRemaining === "number" && (
               <span className="ml-1 font-mono tabular-nums text-ink-mute">
@@ -148,33 +166,36 @@ export default function GameControls({
               </span>
             )}
           </span>
+          <Key k="U" />
         </Button>
         <Button
           onClick={onHint}
           disabled={disabled || hintLoading}
           variant="outline"
-          className="flex flex-col h-auto py-3 px-1 sm:px-2 gap-1 min-w-0 text-oxblood border-oxblood"
+          className={`${BTN} text-oxblood border-oxblood`}
           aria-busy={hintLoading || undefined}
           aria-live="polite"
         >
           <IconHint />
-          <span className="font-sans text-[10px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-label whitespace-nowrap">
+          <span className={LABEL}>
             {hintLoading ? t("game.hintLoading") : t("game.hint")}
           </span>
+          <Key k="H" />
         </Button>
         {showEstimateButton && (
           <Button
             onClick={onEstimate}
             disabled={disabled || estimateLoading}
             variant="outline"
-            className="flex flex-col h-auto py-3 px-1 sm:px-2 gap-1 min-w-0 text-gold border-gold"
+            className={`${BTN} text-gold border-gold`}
             aria-busy={estimateLoading || undefined}
             aria-live="polite"
           >
             <IconEstimate />
-            <span className="font-sans text-[10px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-label whitespace-nowrap">
+            <span className={LABEL}>
               {estimateLoading ? t("game.estimateLoading") : t("game.estimate")}
             </span>
+            <Key k="E" />
           </Button>
         )}
         {showScoreButton && (
@@ -192,13 +213,14 @@ export default function GameControls({
                     onClick={onScoreRequest}
                     disabled={scoreDisabled}
                     variant="outline"
-                    className="flex flex-col h-auto w-full py-3 px-1 sm:px-2 gap-1 min-w-0 data-[enabled=true]:border-moss data-[enabled=true]:text-moss"
+                    className={`${BTN} w-full data-[enabled=true]:border-moss data-[enabled=true]:text-moss`}
                     data-enabled={scoringAvailable ? "true" : "false"}
                   >
                     <IconScore />
-                    <span className="font-sans text-[10px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-label whitespace-nowrap">
+                    <span className={LABEL}>
                       {t("game.requestScoring")}
                     </span>
+                    <Key k="S" />
                   </Button>
                 </span>
               </TooltipTrigger>
@@ -213,27 +235,15 @@ export default function GameControls({
         <Button
           onClick={onResign}
           disabled={disabled}
-          variant="destructive"
-          className="flex flex-col h-auto py-3 px-1 sm:px-2 gap-1 min-w-0"
+          variant="outline"
+          className={`${BTN} border-ink-faint text-ink-mute hover:border-oxblood hover:text-oxblood`}
         >
           <IconResign />
-          <span className="font-sans text-[10px] sm:text-xs font-semibold uppercase tracking-tight sm:tracking-label whitespace-nowrap">
+          <span className={LABEL}>
             {t("game.resign")}
           </span>
+          <Key k="R" />
         </Button>
-      </div>
-      <div className="flex gap-4 justify-center flex-wrap">
-        <KeybindHint keys={["P"]} description={t("game.pass")} />
-        <KeybindHint keys={["U"]} description={t("game.undo")} />
-        <KeybindHint keys={["H"]} description={t("game.hint")} />
-        {showEstimateButton && (
-          <KeybindHint keys={["E"]} description={t("game.estimate")} />
-        )}
-        {showScoreButton && (
-          <KeybindHint keys={["S"]} description={t("game.requestScoring")} />
-        )}
-        <KeybindHint keys={["R"]} description={t("game.resign")} />
-      </div>
     </div>
   );
 }

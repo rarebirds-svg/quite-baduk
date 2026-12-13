@@ -64,6 +64,8 @@ import {
   resolveNavigation,
 } from "@/lib/hooks/useNavigationGuard";
 import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
+import { cn } from "@/lib/cn";
+import { PLAY_BOARD_MAX } from "@/lib/boardFit";
 
 interface GameMeta {
   board_size: number;
@@ -584,9 +586,9 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
   }, [showHeatmap, estimate, scoringDetail]);
 
   return (
-    <div className="flex flex-col gap-4 py-4 md:grid md:grid-cols-[minmax(0,1fr)_280px] md:gap-8">
+    <div className="flex flex-col gap-4 py-4 md:grid md:grid-cols-[minmax(0,1fr)_280px] md:grid-rows-[auto_1fr] md:gap-x-8 md:gap-y-6">
       <h1 className="sr-only">{t("game.playTitle")}</h1>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 md:row-span-2">
         <PlayerCaption
           color={meta?.user_color === "black" ? "white" : "black"}
           name={
@@ -627,6 +629,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
           ownership={heatmapOwnership}
           pendingMove={confirmMode ? pendingMove : null}
           pendingColor={g.toMove === "W" ? "W" : "B"}
+          maxSize={PLAY_BOARD_MAX}
         />
         {confirmMode && pendingMove && !g.gameOver && !g.aiThinking && (
           <div
@@ -697,20 +700,6 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
           />
         )}
 
-        <GameControls
-          onPass={pass}
-          onResign={() => setConfirmResign(true)}
-          onUndo={undo}
-          onHint={hintMe}
-          onScoreRequest={requestScoring}
-          onEstimate={requestEstimate}
-          disabled={g.gameOver || g.aiThinking || replaced}
-          undosRemaining={Math.max(0, UNDO_LIMIT - g.undoCount)}
-          scoringAvailable={g.endgamePhase && !g.gameOver}
-          hintLoading={hintLoading}
-          estimateLoading={estimateLoading}
-        />
-
         {g.gameOver && (
           <>
             <div className="border border-ink p-4 font-serif text-lg flex items-center">
@@ -747,7 +736,10 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
         )}
       </div>
 
-      <aside className="flex flex-col gap-6" aria-label={t("game.sidebarLabel")}>
+      <aside
+        className="flex flex-col gap-6 md:col-start-2 md:row-start-2"
+        aria-label={t("game.sidebarLabel")}
+      >
         <AnalysisDensityToggle />
         {hint.length > 0 && hintWinrate !== null ? (
           <AnalysisOverlay topMoves={hint} winrate={hintWinrate} />
@@ -787,6 +779,31 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
         <BoardBgSwitcher compact />
         <SoundToggle />
       </aside>
+
+      {/* 조작 버튼 — 모바일은 화면 아래에 붙는 바, md 이상은 오른쪽 패널 맨 위.
+          한 번만 렌더해 단축키 리스너가 중복 등록되지 않게 하고, 위치는 CSS로만
+          바꾼다. 대국이 끝나면 모바일에선 결과 영역을 가리지 않도록 숨긴다. */}
+      <div
+        className={cn(
+          "sticky bottom-0 z-30 -mx-4 border-t border-ink-faint bg-paper px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]",
+          "md:static md:z-auto md:col-start-2 md:row-start-1 md:mx-0 md:border-0 md:bg-transparent md:p-0",
+          g.gameOver && "max-md:hidden",
+        )}
+      >
+          <GameControls
+            onPass={pass}
+            onResign={() => setConfirmResign(true)}
+            onUndo={undo}
+            onHint={hintMe}
+            onScoreRequest={requestScoring}
+            onEstimate={requestEstimate}
+            disabled={g.gameOver || g.aiThinking || replaced}
+            undosRemaining={Math.max(0, UNDO_LIMIT - g.undoCount)}
+            scoringAvailable={g.endgamePhase && !g.gameOver}
+            hintLoading={hintLoading}
+            estimateLoading={estimateLoading}
+          />
+      </div>
 
       <Dialog open={confirmPass} onOpenChange={setConfirmPass}>
         <DialogContent>
