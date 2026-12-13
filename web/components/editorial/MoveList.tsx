@@ -46,7 +46,7 @@ export const MoveList = React.forwardRef<HTMLOListElement, MoveListProps>(
                 )}
               />
             </span>
-            <span className={cn(isCurrent && "text-oxblood font-semibold")}>
+            <span className={cn(isCurrent && "text-accent font-semibold")}>
               {isSpecial ? (
                 <em className="not-italic text-ink-mute">{m.coord}</em>
               ) : (

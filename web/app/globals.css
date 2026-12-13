@@ -4,34 +4,39 @@
 
 @layer base {
   :root {
-    /* Light — Day Edition */
-    --paper: 245 239 230;
-    --paper-deep: 233 223 201;
-    --ink: 26 23 21;
-    --ink-mute: 107 99 90;
-    --ink-faint: 184 175 163;
-    --oxblood: 123 30 36;
-    --gold: 134 101 25;
-    --moss: 46 74 58;
+    /* Light — 밝은 종이 위의 세이지 그린 */
+    --paper: 248 249 246;
+    --paper-deep: 237 241 235;
+    --ink: 36 42 40;
+    --ink-mute: 94 104 100;
+    /* 덜 중요한 글자(보조 설명·비활성). 선에는 ink-faint를 쓴다. */
+    --ink-soft: 132 142 137;
+    --ink-faint: 200 208 202;
+    --accent: 58 106 92;
+    --danger: 168 58 48;
+    --gold: 138 102 28;
+    --moss: 46 92 66;
     --stone-black: 15 13 12;
-    --stone-white: 250 245 236;
+    --stone-white: 250 248 242;
 
     /* Sans stack (Pretendard from CDN — not loaded via next/font) */
     --font-sans: "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif;
   }
 
   .dark {
-    /* Dark — Night Edition */
-    --paper: 28 25 23;
-    --paper-deep: 38 34 31;
-    --ink: 242 235 223;
-    --ink-mute: 155 146 136;
-    --ink-faint: 92 84 77;
-    --oxblood: 209 108 115;
+    /* Dark — 눈부심을 줄인 녹회색 먹 */
+    --paper: 30 33 32;
+    --paper-deep: 40 44 42;
+    --ink: 230 235 231;
+    --ink-mute: 152 162 157;
+    --ink-soft: 118 128 123;
+    --ink-faint: 76 84 80;
+    --accent: 126 178 160;
+    --danger: 226 124 112;
     --gold: 217 166 72;
-    --moss: 106 148 120;
+    --moss: 116 164 132;
     --stone-black: 15 13 12;
-    --stone-white: 250 245 236;
+    --stone-white: 250 248 242;
   }
 
   html, body { height: 100%; }
@@ -49,7 +54,6 @@
   }
 
   h1, h2, h3, h4 {
-    font-family: var(--font-serif), Georgia, serif;
     letter-spacing: -0.015em;
   }
 
@@ -68,7 +72,7 @@
   .font-label {
     font-size: 0.6875rem;
     line-height: 1;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     font-weight: 600;
   }

@@ -36,14 +36,14 @@ export default function TermsPage() {
         <BrandMark size={32} />
         <div className="flex items-baseline gap-3 font-sans text-xs font-semibold uppercase tracking-widest text-ink-mute">
           <span>{t("home.masthead")}</span>
-          <span className="text-ink-faint">·</span>
+          <span className="text-ink-soft">·</span>
           <span className="font-mono tabular-nums">{t("nav.volume")}</span>
         </div>
       </header>
 
       {/* Page title */}
       <section className="py-10 md:py-14">
-        <p className="font-sans text-xs font-semibold uppercase tracking-widest text-oxblood mb-4">
+        <p className="font-sans text-xs font-semibold uppercase tracking-widest text-accent mb-4">
           {dict.eyebrow}
         </p>
         <h1 className="font-serif italic text-4xl md:text-6xl leading-[1.15] text-ink">
@@ -63,7 +63,7 @@ export default function TermsPage() {
           return (
             <article key={key}>
               <div className="flex items-baseline gap-4 mb-3">
-                <span className="font-mono tabular-nums text-xs text-oxblood shrink-0">
+                <span className="font-mono tabular-nums text-xs text-accent shrink-0">
                   {String(idx + 1).padStart(2, "0")}
                 </span>
                 <h2 className="font-serif text-lg md:text-xl text-ink leading-snug">
@@ -89,12 +89,12 @@ export default function TermsPage() {
       <div className="mt-14 md:mt-16">
         <RuleDivider weight="faint" />
         <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <p className="font-sans text-xs text-ink-faint">
+          <p className="font-sans text-xs text-ink-soft">
             {dict.lastUpdated}: {dict.lastUpdatedDate}
           </p>
           <Link
             href="/"
-            className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute transition-base hover:text-oxblood"
+            className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute transition-base hover:text-accent"
           >
             ← {dict.backHome}
           </Link>

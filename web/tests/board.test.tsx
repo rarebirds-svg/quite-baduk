@@ -244,7 +244,7 @@ describe("Board last-move marker", () => {
     );
     const dot = container.querySelector("circle[data-last-move]");
     expect(dot).not.toBeNull();
-    expect(dot?.getAttribute("fill")).toBe("rgb(250 245 236)"); // stone-white
+    expect(dot?.getAttribute("fill")).toBe("rgb(250 248 242)"); // stone-white
   });
 
   it("백돌 마지막 수에는 검은색 채움 점을 그린다", () => {
@@ -264,7 +264,7 @@ describe("Board last-move marker", () => {
       <Board size={9} board={board} lastMove={{ x: 0, y: 0 }} lastMoveKind="blunder" />
     );
     expect(container.querySelector("circle[data-last-move]")).toBeNull();
-    const rings = container.querySelectorAll('circle[stroke="rgb(var(--oxblood))"]');
+    const rings = container.querySelectorAll('circle[stroke="rgb(var(--danger))"]');
     expect(rings.length).toBeGreaterThanOrEqual(2);
   });
 });

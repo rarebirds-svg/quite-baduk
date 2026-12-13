@@ -17,7 +17,7 @@ export const SelectTrigger = React.forwardRef<
     className={cn(
       "flex h-10 w-full items-center justify-between rounded-sm border border-ink-faint bg-paper px-3 py-2 text-sm",
       "placeholder:text-ink-mute",
-      "focus-visible:outline-none focus-visible:border-ink focus-visible:ring-1 focus-visible:ring-ink",
+      "focus-visible:outline-none focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-accent",
       "disabled:cursor-not-allowed disabled:opacity-50",
       className
     )}
@@ -40,7 +40,7 @@ export const SelectContent = React.forwardRef<
       ref={ref}
       position={position}
       className={cn(
-        "relative z-50 min-w-[8rem] max-h-[var(--radix-select-content-available-height)] overflow-hidden border border-ink-faint bg-paper text-ink ed-anim-fade",
+        "relative z-50 min-w-[8rem] max-h-[var(--radix-select-content-available-height)] overflow-hidden rounded-sm border border-ink-faint bg-paper text-ink ed-anim-fade",
         position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
         className
       )}

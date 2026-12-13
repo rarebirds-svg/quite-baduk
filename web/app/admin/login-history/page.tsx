@@ -126,15 +126,15 @@ export default function AdminLoginHistoryPage() {
           </thead>
           <tbody>
             {rows === null ? (
-              <tr><td colSpan={5} className="p-4 text-center text-ink-faint">…</td></tr>
+              <tr><td colSpan={5} className="p-4 text-center text-ink-soft">…</td></tr>
             ) : rows.length === 0 ? (
-              <tr><td colSpan={5} className="p-4 text-center text-ink-faint">{t("admin.empty")}</td></tr>
+              <tr><td colSpan={5} className="p-4 text-center text-ink-soft">{t("admin.empty")}</td></tr>
             ) : (
               rows.map((r) => (
                 <tr key={r.id} className="border-b border-ink-faint/40">
                   <td className="p-2 font-sans text-ink">
                     {r.session_id ? (
-                      <Link href={`/admin/sessions/${r.session_id}`} className="text-oxblood hover:underline">
+                      <Link href={`/admin/sessions/${r.session_id}`} className="text-accent hover:underline">
                         {r.nickname}
                       </Link>
                     ) : (

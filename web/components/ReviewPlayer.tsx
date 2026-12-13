@@ -361,7 +361,7 @@ export default function ReviewPlayer({
 
   if (error) {
     return (
-      <p className="text-sm text-oxblood p-4 text-center">
+      <p className="text-sm text-danger p-4 text-center">
         {t("errors.game_not_found")}
       </p>
     );
@@ -462,7 +462,7 @@ export default function ReviewPlayer({
           className={
             "px-3 py-1.5 font-sans text-xs uppercase tracking-label transition-base border-l border-ink-faint flex items-center gap-2 " +
             (mode === "learn"
-              ? "bg-oxblood text-paper"
+              ? "bg-accent text-paper"
               : "text-ink-mute hover:text-ink")
           }
         >
@@ -485,8 +485,8 @@ export default function ReviewPlayer({
           difference from review mode is obvious even before the first
           analysis result lands. */}
       {learning && (
-        <div className="flex items-center gap-3 border border-oxblood bg-paper-deep px-3 py-2 font-sans text-xs">
-          <span className="font-semibold uppercase tracking-label text-oxblood">
+        <div className="flex items-center gap-3 border border-accent bg-paper-deep px-3 py-2 font-sans text-xs">
+          <span className="font-semibold uppercase tracking-label text-accent">
             {t("review.modeLearn")}
           </span>
           <span className="text-ink-mute">
@@ -540,7 +540,7 @@ export default function ReviewPlayer({
                 {userIsBlack && <CountryFlag code={game.user_country} />}
                 <span className="font-sans text-xs">{blackName}</span>
               </span>
-              <span className="text-ink-faint">vs</span>
+              <span className="text-ink-soft">vs</span>
               <span className="inline-flex items-baseline gap-1">
                 <span className="text-ink">○</span>
                 {!userIsBlack && <CountryFlag code={game.user_country} />}
@@ -553,7 +553,7 @@ export default function ReviewPlayer({
                 </span>
               ) : (
                 game.result && (
-                  <span className="text-ink-faint ml-1">· {formatGameResult(game.result, locale)}</span>
+                  <span className="text-ink-soft ml-1">· {formatGameResult(game.result, locale)}</span>
                 )
               )}
             </span>
@@ -578,12 +578,12 @@ export default function ReviewPlayer({
         </div>
       )}
 
-      {/* Board frame: oxblood accent ring in learn mode so the user
+      {/* Board frame: accent accent ring in learn mode so the user
           can tell at a glance which mode the panel is in. */}
       <div
         className={
           "w-full mx-auto " +
-          (learning ? "ring-1 ring-oxblood ring-offset-2 ring-offset-paper" : "")
+          (learning ? "ring-1 ring-accent ring-offset-2 ring-offset-paper" : "")
         }
       >
         <Board
@@ -607,7 +607,7 @@ export default function ReviewPlayer({
           of mode). Color escalates by magnitude:
             < 3pp           → 회색 (소소한 변동)
             3–10pp          → gold (주의할 만한 swing)
-            > 10pp 패착     → oxblood
+            > 10pp 패착     → danger
             > 10pp 승착     → moss
       */}
       {currentMove && drop !== null && (
@@ -615,7 +615,7 @@ export default function ReviewPlayer({
           className={
             "border px-3 py-2 font-sans text-sm flex flex-col gap-1 " +
             (isBlunder
-              ? "border-oxblood text-oxblood bg-paper-deep"
+              ? "border-danger text-danger bg-paper-deep"
               : isDecisive
               ? "border-moss text-moss bg-paper-deep"
               : isNoticeable
@@ -681,7 +681,7 @@ export default function ReviewPlayer({
           max={game.moves.length}
           value={idx}
           onChange={(e) => { setIdx(Number(e.target.value)); setPlaying(false); }}
-          className="w-full accent-oxblood block"
+          className="w-full accent-accent block"
           aria-label={t("review.scrubber")}
         />
         {learning && (turningPoints.length > 0 || noticeableSwings.length > 0) && (
@@ -689,7 +689,7 @@ export default function ReviewPlayer({
             aria-hidden="true"
             className="pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 h-2"
           >
-            {/* gold dots first (smaller) so oxblood / moss turning dots
+            {/* gold dots first (smaller) so accent / moss turning dots
                 draw over them when the move qualifies as both — keeps the
                 stronger signal visible. */}
             {noticeableSwings.map(({ n, drop: d }) => {
@@ -711,7 +711,7 @@ export default function ReviewPlayer({
                   key={n}
                   className={
                     "absolute -translate-x-1/2 h-2 w-2 rounded-full " +
-                    (kind === "blunder" ? "bg-oxblood" : "bg-moss")
+                    (kind === "blunder" ? "bg-danger" : "bg-moss")
                   }
                   style={{ left: `${pct}%` }}
                   title={`#${n} ${kind === "blunder" ? t("review.blunderTag") : t("review.decisiveTag")}`}
@@ -766,7 +766,7 @@ export default function ReviewPlayer({
           href={`/api/games/${gameId}/sgf`}
           target="_blank"
           rel="noopener noreferrer"
-          className="self-center font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline"
+          className="self-center font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
         >
           SGF
         </a>
@@ -777,7 +777,7 @@ export default function ReviewPlayer({
       {learning && (
         <div className="border border-ink-faint divide-y divide-ink-faint">
           <div className="px-3 py-2 flex items-baseline justify-between font-sans text-xs">
-            <span className="font-semibold uppercase tracking-label text-oxblood">
+            <span className="font-semibold uppercase tracking-label text-accent">
               {t("review.turningPointListTitle")}
             </span>
             <span className="font-mono tabular-nums text-ink-mute">
@@ -799,7 +799,7 @@ export default function ReviewPlayer({
               const m = game.moves[n - 1];
               const isCurrent = n === idx;
               const kind = d > 0 ? "blunder" : "decisive";
-              const tone = kind === "blunder" ? "text-oxblood" : "text-moss";
+              const tone = kind === "blunder" ? "text-danger" : "text-moss";
               const label = kind === "blunder" ? t("review.blunderTag") : t("review.decisiveTag");
               return (
                 <button

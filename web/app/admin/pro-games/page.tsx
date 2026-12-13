@@ -124,7 +124,7 @@ export default function AdminProGamesPage() {
       </div>
 
       {rows === null ? (
-        <p className="text-sm text-ink-faint">…</p>
+        <p className="text-sm text-ink-soft">…</p>
       ) : rows.length === 0 ? (
         <p className="text-sm text-ink-mute">{t("adminPro.empty")}</p>
       ) : (
@@ -136,7 +136,7 @@ export default function AdminProGamesPage() {
             >
               <span className="font-sans text-sm text-ink">
                 {r.black_player} vs {r.white_player}
-                <span className="text-ink-faint text-xs">
+                <span className="text-ink-soft text-xs">
                   {" "}
                   · {r.collection}
                   {r.event ? ` · ${r.event}` : ""}
@@ -149,7 +149,7 @@ export default function AdminProGamesPage() {
               <button
                 type="button"
                 onClick={() => onDelete(r.id)}
-                className="font-sans text-xs uppercase tracking-label text-oxblood hover:underline shrink-0"
+                className="font-sans text-xs uppercase tracking-label text-accent hover:underline shrink-0"
               >
                 {t("adminPro.delete")}
               </button>

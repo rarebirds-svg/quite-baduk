@@ -46,7 +46,7 @@ export default async function ThemePage({
       <header>
         <h1>{data.label}</h1>
         <p className="text-ink-mute">{data.description}</p>
-        <p className="text-ink-faint">총 {data.total}국</p>
+        <p className="text-ink-soft">총 {data.total}국</p>
       </header>
       <ul className="not-prose grid gap-2">
         {data.games.map((g) => (
@@ -56,8 +56,8 @@ export default async function ThemePage({
                 {g.black_player} vs {g.white_player}
               </span>
               {g.event && <span className="text-ink-mute"> · {g.event}</span>}
-              {g.game_date && <span className="text-ink-faint"> · {g.game_date}</span>}
-              {g.result && <span className="text-ink-faint"> · {formatGameResult(g.result)}</span>}
+              {g.game_date && <span className="text-ink-soft"> · {g.game_date}</span>}
+              {g.result && <span className="text-ink-soft"> · {formatGameResult(g.result)}</span>}
             </a>
           </li>
         ))}

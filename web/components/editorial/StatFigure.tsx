@@ -28,7 +28,7 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(
           </span>
         )}
         {trend === "down" && (
-          <span className="text-oxblood ml-1" aria-label="down">
+          <span className="text-danger ml-1" aria-label="down">
             ▼
           </span>
         )}

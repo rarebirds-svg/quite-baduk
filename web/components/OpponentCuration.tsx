@@ -50,7 +50,7 @@ export default function OpponentCuration({ value, onChange }: OpponentCurationPr
               className={
                 "flex items-center justify-between gap-3 rounded-sm border px-4 py-3 text-left transition-base " +
                 (selectedInGroup
-                  ? "border-oxblood bg-paper-deep"
+                  ? "border-accent bg-paper-deep"
                   : "border-ink-faint hover:border-ink-mute")
               }
             >
@@ -70,7 +70,7 @@ export default function OpponentCuration({ value, onChange }: OpponentCurationPr
                   aria-hidden
                   className={
                     "h-2 w-2 rounded-full " +
-                    (selectedInGroup ? "bg-oxblood" : "bg-transparent")
+                    (selectedInGroup ? "bg-accent" : "bg-transparent")
                   }
                 />
               </span>
@@ -83,7 +83,7 @@ export default function OpponentCuration({ value, onChange }: OpponentCurationPr
         type="button"
         aria-expanded={showAll}
         onClick={() => setShowAll((v) => !v)}
-        className="self-start font-sans text-xs font-semibold text-oxblood hover:underline"
+        className="self-start font-sans text-xs font-semibold text-accent hover:underline"
       >
         {showAll ? t("game.opponentBrowseLess") : t("game.opponentBrowseAll")}
       </button>

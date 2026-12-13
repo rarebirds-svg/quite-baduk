@@ -125,7 +125,7 @@ export default function TopNav() {
                 </Button>
               )}
               {/* 비로그인의 단 하나의 primary 행동 — 랜딩 #start 폼으로 보낸다. */}
-              <Button asChild size="sm" className="bg-oxblood text-paper hover:bg-oxblood/90">
+              <Button asChild size="sm" className="bg-accent text-paper hover:bg-accent/90">
                 <Link href="/#start">{t("nav.startNow")}</Link>
               </Button>
             </>
@@ -134,7 +134,7 @@ export default function TopNav() {
           <button
             onClick={() => switchLocale(locale === "ko" ? "en" : "ko")}
             aria-label={t("nav.toggleLanguage")}
-            className="flex h-9 w-9 shrink-0 items-center justify-center border border-ink-faint font-mono text-[10px] font-semibold uppercase tracking-label text-ink-mute hover:bg-paper-deep"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-ink-faint font-mono text-[10px] font-semibold uppercase tracking-label text-ink-mute hover:bg-paper-deep"
           >
             {locale === "ko" ? "EN" : "KO"}
           </button>
@@ -142,7 +142,7 @@ export default function TopNav() {
           <button
             onClick={() => setTheme(nextTheme)}
             aria-label={t("nav.toggleTheme")}
-            className="flex h-9 w-9 shrink-0 items-center justify-center border border-ink-faint text-ink-mute hover:bg-paper-deep hover:text-ink"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-ink-faint text-ink-mute hover:bg-paper-deep hover:text-ink"
           >
             <ThemeIcon size={16} strokeWidth={1.5} />
           </button>
@@ -186,7 +186,7 @@ export default function TopNav() {
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <Link href="/admin" className="text-oxblood">
+                      <Link href="/admin" className="text-accent">
                         {t("nav.admin")}
                       </Link>
                     </DropdownMenuItem>

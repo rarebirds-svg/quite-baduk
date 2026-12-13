@@ -50,8 +50,8 @@ export default async function MonthlyPickPage({
           {data.black_player} vs {data.white_player}
         </h1>
         {data.event && <p className="text-ink-mute">{data.event}</p>}
-        {data.game_date && <p className="text-ink-faint">{data.game_date}</p>}
-        {data.result && <p className="text-ink-faint">결과 {formatGameResult(data.result)}</p>}
+        {data.game_date && <p className="text-ink-soft">{data.game_date}</p>}
+        {data.result && <p className="text-ink-soft">결과 {formatGameResult(data.result)}</p>}
       </header>
       <p className="not-prose">
         <a href={`/spectate/pro/${data.id}`}>관전·복기 →</a>

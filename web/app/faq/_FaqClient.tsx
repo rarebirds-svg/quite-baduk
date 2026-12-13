@@ -25,7 +25,7 @@ export function FaqClient({ items }: { items: AccordionContentItem[] }) {
         <div className="border-t border-ink-faint pt-6 text-center">
           <Link
             href="/support"
-            className="font-mono text-xs font-semibold uppercase tracking-label text-oxblood transition-base hover:opacity-80"
+            className="font-mono text-xs font-semibold uppercase tracking-label text-accent transition-base hover:opacity-80"
           >
             {t("faq.notFoundCta")}
           </Link>

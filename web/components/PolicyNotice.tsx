@@ -49,7 +49,7 @@ export default function PolicyNotice() {
       <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-2">
         <p className="flex-1 font-sans text-xs text-ink">
           {t("policyNotice.body")}{" "}
-          <Link href="/privacy" className="font-semibold underline underline-offset-4 transition-base hover:text-oxblood">
+          <Link href="/privacy" className="font-semibold underline underline-offset-4 transition-base hover:text-accent">
             {t("policyNotice.link")}
           </Link>
         </p>

@@ -634,7 +634,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
         {confirmMode && pendingMove && !g.gameOver && !g.aiThinking && (
           <div
             role="status"
-            className="flex flex-wrap items-center gap-3 border border-ink bg-paper-deep px-3 py-2 font-sans text-sm"
+            className="flex flex-wrap items-center gap-3 rounded-sm border border-ink-faint bg-paper-deep px-3 py-2 font-sans text-sm"
           >
             <span className="text-ink">
               {t("game.moveConfirm.prompt", {
@@ -667,7 +667,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
         {replaced && (
           <div
             role="alert"
-            className="border border-oxblood bg-paper-deep px-3 py-2 flex flex-wrap items-center gap-3 font-sans text-sm"
+            className="border border-danger bg-paper-deep px-3 py-2 flex flex-wrap items-center gap-3 font-sans text-sm"
           >
             <span className="text-ink leading-relaxed">
               {t("game.wsReplaced.message")}
@@ -702,11 +702,11 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
 
         {g.gameOver && (
           <>
-            <div className="border border-ink p-4 font-serif text-lg flex items-center">
+            <div className="rounded-sm border border-ink-faint bg-paper-deep p-4 font-serif text-lg flex items-center">
               <span>{t("game.result")}: {formatGameResult(g.result, locale)}</span>
               <button
                 type="button"
-                className="ml-3 font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline"
+                className="ml-3 font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
                 onClick={() => setKifuOpen(true)}
               >
                 {t("game.viewKifu")}
@@ -1083,7 +1083,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
                     className={
                       "px-2 py-1 border transition-base " +
                       (kifuSize === s
-                        ? "border-oxblood text-oxblood bg-paper-deep"
+                        ? "border-accent text-accent bg-paper-deep"
                         : "border-ink-faint text-ink-mute hover:border-ink-mute")
                     }
                   >

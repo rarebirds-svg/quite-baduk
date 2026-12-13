@@ -123,7 +123,7 @@ export function ProGameList({
               className={
                 "px-3 py-1.5 font-sans text-xs uppercase tracking-label transition-base " +
                 (collection === c
-                  ? "bg-oxblood text-paper"
+                  ? "bg-accent text-paper"
                   : "text-ink-mute hover:text-ink")
               }
             >
@@ -156,7 +156,7 @@ export function ProGameList({
       </div>
 
       {rows === null ? (
-        <p className="text-sm text-ink-faint">…</p>
+        <p className="text-sm text-ink-soft">…</p>
       ) : rows.length === 0 ? (
         <p className="text-sm text-ink-mute">{t("spectate.proEmpty")}</p>
       ) : (
@@ -172,19 +172,19 @@ export function ProGameList({
                     <span className="font-sans text-sm text-ink">
                       {localizePlayer(r.black_player, locale)}
                       {localizeRank(r.black_rank, locale) && (
-                        <span className="text-ink-faint text-xs"> {localizeRank(r.black_rank, locale)}</span>
+                        <span className="text-ink-soft text-xs"> {localizeRank(r.black_rank, locale)}</span>
                       )}
-                      <span className="text-ink-faint"> vs </span>
+                      <span className="text-ink-soft"> vs </span>
                       {localizePlayer(r.white_player, locale)}
                       {localizeRank(r.white_rank, locale) && (
-                        <span className="text-ink-faint text-xs"> {localizeRank(r.white_rank, locale)}</span>
+                        <span className="text-ink-soft text-xs"> {localizeRank(r.white_rank, locale)}</span>
                       )}
                     </span>
-                    <span className="font-sans text-xs text-ink-faint shrink-0">
+                    <span className="font-sans text-xs text-ink-soft shrink-0">
                       {r.result ? formatGameResult(r.result, locale) : "—"}
                     </span>
                   </div>
-                  <div className="mt-1 font-mono text-[11px] text-ink-faint tabular-nums flex flex-wrap gap-3">
+                  <div className="mt-1 font-mono text-[11px] text-ink-soft tabular-nums flex flex-wrap gap-3">
                     {formatProEvent(r.event, r.round, locale) && (
                       <span>{formatProEvent(r.event, r.round, locale)}</span>
                     )}
@@ -204,7 +204,7 @@ export function ProGameList({
 
           {pageCount > 1 && (
             <div className="flex items-center justify-between gap-3 pt-1">
-              <span className="font-mono text-xs text-ink-faint tabular-nums">
+              <span className="font-mono text-xs text-ink-soft tabular-nums">
                 {rangeFrom}–{rangeTo} / {total}
               </span>
               <div className="flex gap-2">

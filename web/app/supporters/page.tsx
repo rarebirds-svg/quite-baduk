@@ -46,8 +46,8 @@ export default function SupportersPage() {
           <p className="font-sans text-sm text-ink-mute">
             {t("supporters.empty")}
           </p>
-          <p className="font-sans text-xs text-ink-faint mt-2">
-            <a href="/support" className="text-oxblood hover:underline">
+          <p className="font-sans text-xs text-ink-soft mt-2">
+            <a href="/support" className="text-accent hover:underline">
               {t("supporters.becomeSupporter")} →
             </a>
           </p>
@@ -75,12 +75,12 @@ export default function SupportersPage() {
                         key={`${m}-${i}`}
                         className="flex items-baseline gap-3"
                       >
-                        <span className="font-mono text-[10px] tabular-nums text-ink-faint shrink-0 w-8">
+                        <span className="font-mono text-[10px] tabular-nums text-ink-soft shrink-0 w-8">
                           {s.date.slice(8, 10)}.
                         </span>
                         <span className="text-ink">{s.name}</span>
                         {s.note && (
-                          <span className="text-ink-faint text-xs italic">
+                          <span className="text-ink-soft text-xs italic">
                             — {s.note}
                           </span>
                         )}
@@ -95,8 +95,8 @@ export default function SupportersPage() {
 
       <RuleDivider weight="faint" className="my-8" />
 
-      <p className="font-sans text-xs text-ink-faint">
-        <a href="/support" className="text-oxblood hover:underline">
+      <p className="font-sans text-xs text-ink-soft">
+        <a href="/support" className="text-accent hover:underline">
           {t("supporters.becomeSupporter")} →
         </a>
       </p>

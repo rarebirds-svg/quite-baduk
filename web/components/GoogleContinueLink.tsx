@@ -12,7 +12,7 @@ export default function GoogleContinueLink({ next = "/history" }: { next?: strin
   return (
     <a
       href={`${GOOGLE_START}?next=${encodeURIComponent(next)}`}
-      className="self-start font-sans text-sm text-ink-mute underline underline-offset-4 transition-base hover:text-oxblood"
+      className="self-start font-sans text-sm text-ink-mute underline underline-offset-4 transition-base hover:text-accent"
     >
       {t("session.continueWithGoogle")}
     </a>

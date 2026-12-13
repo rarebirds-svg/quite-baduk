@@ -25,14 +25,14 @@ export default function AnalysisOverlay({
             key={m.move}
             className="grid grid-cols-[1.25rem_1fr_4rem_auto] items-baseline gap-2 border-b border-ink-faint/40 py-1.5"
           >
-            <span className="font-sans text-[10px] font-semibold uppercase tracking-label text-oxblood">
+            <span className="font-sans text-[10px] font-semibold uppercase tracking-label text-accent">
               {i + 1}
             </span>
             <span className="text-ink font-semibold">{m.move}</span>
             <span className="text-ink-mute tabular-nums text-right">
               {(m.winrate * 100).toFixed(1)}%
             </span>
-            <span className="text-ink-faint tabular-nums text-right">{m.visits}v</span>
+            <span className="text-ink-soft tabular-nums text-right">{m.visits}v</span>
           </li>
         ))}
       </ol>

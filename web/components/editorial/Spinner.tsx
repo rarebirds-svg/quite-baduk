@@ -17,7 +17,7 @@ export const Spinner = React.forwardRef<HTMLDivElement, SpinnerProps>(
         className={cn("relative w-full overflow-hidden bg-ink-faint/30", h, className)}
         {...props}
       >
-        <div className={cn("absolute inset-y-0 w-1/3 bg-oxblood ed-spinner-bar")} />
+        <div className={cn("absolute inset-y-0 w-1/3 bg-accent ed-spinner-bar")} />
       </div>
     );
   }

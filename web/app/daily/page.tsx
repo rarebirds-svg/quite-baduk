@@ -280,8 +280,8 @@ export default function DailyChallengePage() {
     best: "border-moss text-moss",
     ok: "border-moss text-moss",
     weak: "border-gold text-gold",
-    miss: "border-oxblood text-oxblood",
-    illegal: "border-oxblood text-oxblood",
+    miss: "border-danger text-danger",
+    illegal: "border-danger text-danger",
   };
 
   // Pill button used in every filter row.
@@ -303,9 +303,9 @@ export default function DailyChallengePage() {
       className={
         "px-2.5 py-1 border font-sans text-[11px] sm:text-xs uppercase tracking-tight transition-base " +
         (disabled
-          ? "border-ink-faint text-ink-faint cursor-not-allowed"
+          ? "border-ink-faint text-ink-soft cursor-not-allowed"
           : active
-          ? "border-oxblood text-oxblood bg-paper-deep"
+          ? "border-accent text-accent bg-paper-deep"
           : "border-ink-faint text-ink-mute hover:border-ink-mute")
       }
     >
@@ -332,7 +332,7 @@ export default function DailyChallengePage() {
       {/* ── Filters ─────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-3 border border-ink-faint p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood w-20">
+          <span className="font-sans text-xs font-semibold uppercase tracking-label text-accent w-20">
             {t("daily.filterBoard")}
           </span>
           <Pill
@@ -354,7 +354,7 @@ export default function DailyChallengePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood w-20">
+          <span className="font-sans text-xs font-semibold uppercase tracking-label text-accent w-20">
             {t("daily.filterTopic")}
           </span>
           <Pill active={topic === null} onClick={() => setTopic(null)}>
@@ -373,7 +373,7 @@ export default function DailyChallengePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood w-20">
+          <span className="font-sans text-xs font-semibold uppercase tracking-label text-accent w-20">
             {t("daily.filterDifficulty")}
           </span>
           <Pill
@@ -397,7 +397,7 @@ export default function DailyChallengePage() {
 
       {/* ── Puzzle area ─────────────────────────────────────────────── */}
       {error ? (
-        <div className="p-4 text-oxblood">{t("errors.validation")}</div>
+        <div className="p-4 text-danger">{t("errors.validation")}</div>
       ) : noMatch ? (
         <div className="border border-ink-faint p-6 text-center font-sans text-sm text-ink-mute">
           {t("daily.noMatch")}
@@ -407,13 +407,13 @@ export default function DailyChallengePage() {
       ) : (
         <>
           <div className="flex items-baseline gap-3 font-sans text-xs">
-            <span className="font-semibold uppercase tracking-label text-oxblood">
+            <span className="font-semibold uppercase tracking-label text-accent">
               {t(`daily.topic.${challenge.topic}`)}
             </span>
             <span className="text-ink-mute">
               {t(`daily.difficulty.${challenge.difficulty}`)}
             </span>
-            <span className="text-ink-faint">
+            <span className="text-ink-soft">
               {challenge.board_size}×{challenge.board_size}
             </span>
             <span className="text-ink-mute ml-auto">
@@ -540,7 +540,7 @@ export default function DailyChallengePage() {
       {/* Attribution footer — required by CC BY-NC-SA 4.0 for the
           gogameguru subset. Always rendered (unobtrusive) regardless
           of which puzzle the user is currently on. */}
-      <p className="border-t border-ink-faint pt-3 mt-4 font-sans text-[11px] text-ink-faint leading-relaxed">
+      <p className="border-t border-ink-faint pt-3 mt-4 font-sans text-[11px] text-ink-soft leading-relaxed">
         {t("daily.credits")}{" "}
         <a
           href="https://creativecommons.org/licenses/by-nc-sa/4.0/"

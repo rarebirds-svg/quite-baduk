@@ -134,8 +134,8 @@ export default function ProGameScreen({
     return (
       <div className="space-y-4">
         <Hero title={t("spectate.tabPro")} subtitle="" />
-        <p className="text-sm text-oxblood">{t("spectate.proNotFound")}</p>
-        <Link href="/spectate/pro" className="text-oxblood hover:underline text-sm">
+        <p className="text-sm text-danger">{t("spectate.proNotFound")}</p>
+        <Link href="/spectate/pro" className="text-accent hover:underline text-sm">
           ← {t("spectate.proBackToList")}
         </Link>
       </div>
@@ -165,7 +165,7 @@ export default function ProGameScreen({
         />
         <Link
           href="/spectate/pro"
-          className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood hover:underline"
+          className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
         >
           ← {t("spectate.proBackToList")}
         </Link>
@@ -177,16 +177,16 @@ export default function ProGameScreen({
         </span>
         <span className="flex items-baseline gap-2 text-ink">
           <span className="font-sans">{blackLabel}</span>
-          <span className="text-ink-faint">vs</span>
+          <span className="text-ink-soft">vs</span>
           <span className="font-sans">{whiteLabel}</span>
           {game.result && (
-            <span className="text-ink-faint ml-1">· {formatGameResult(game.result, locale)}</span>
+            <span className="text-ink-soft ml-1">· {formatGameResult(game.result, locale)}</span>
           )}
         </span>
       </div>
 
       {(game.event || game.game_date) && (
-        <p className="font-sans text-xs text-ink-faint">
+        <p className="font-sans text-xs text-ink-soft">
           {[formatProEvent(game.event, game.round, locale) || null, game.game_date]
             .filter(Boolean)
             .join(" · ")}
@@ -212,7 +212,7 @@ export default function ProGameScreen({
             setPlaying(false);
             setIdx(Number(e.target.value));
           }}
-          className="w-full accent-oxblood block"
+          className="w-full accent-accent block"
           aria-label={t("review.scrubber")}
         />
       </div>

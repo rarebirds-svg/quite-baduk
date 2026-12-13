@@ -14,8 +14,8 @@ import VisitBeacon from "@/components/VisitBeacon";
 import { LocaleProvider, type Locale } from "@/lib/i18n";
 import { alternatesFor, requestLocale, requestPath } from "@/lib/i18n/server";
 
-// --paper light: rgb(245 239 230) = #F5EFE6  (from globals.css :root)
-// --paper dark:  rgb(28 25 23)   = #1C1917   (from globals.css .dark)
+// --paper light: rgb(248 249 246) = #F8F9F6  (from globals.css :root)
+// --paper dark:  rgb(30 33 32)   = #1E2120   (from globals.css .dark)
 
 // 검색엔진 소유 확인 토큰 — 운영자가 각 웹마스터 도구 발급값으로 교체.
 // 빈 값이면 해당 verification 메타태그는 출력되지 않는다.
@@ -126,8 +126,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F5EFE6" },
-    { media: "(prefers-color-scheme: dark)", color: "#1C1917" },
+    { media: "(prefers-color-scheme: light)", color: "#F8F9F6" },
+    { media: "(prefers-color-scheme: dark)", color: "#1E2120" },
   ],
 };
 

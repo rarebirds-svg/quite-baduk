@@ -28,7 +28,7 @@ emojis=$(grep -nE '🌑|🌓|🌕|🎯|🔔|⭐|✨|🎨|🌙|☀️|🌞|🏆|�
 
 warnings=""
 if [ -n "$colors" ]; then
-  warnings="${warnings}⚠ 하드코딩 색상 — bg-paper/text-ink/border-oxblood 등 토큰 권장:"$'\n'"${colors}"$'\n'
+  warnings="${warnings}⚠ 하드코딩 색상 — bg-paper/text-ink/border-accent 등 토큰 권장:"$'\n'"${colors}"$'\n'
 fi
 if [ -n "$emojis" ]; then
   warnings="${warnings}⚠ 이모지 — Lucide 아이콘 권장:"$'\n'"${emojis}"$'\n'

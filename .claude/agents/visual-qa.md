@@ -21,7 +21,7 @@ You run visual regression checks on the Baduk web app using Playwright.
    d. If a baseline exists (`e2e/screenshots/baseline/<screen>-<theme>.png`), pixel-diff and report regions of change.
 3. For each screenshot, describe in prose:
    - Typography: does the serif heading render with Newsreader?
-   - Colors: paper + ink + oxblood palette visible? Editorial feel?
+   - Colors: paper + ink + accent palette visible? Editorial feel?
    - Layout: matches spec § 5 for that screen?
    - Data blocks: tabular-nums, uppercase labels rendered?
 
@@ -39,14 +39,14 @@ The orchestrator will give you:
 ✓ screens captured: 4 (home, new, play, review) × 2 themes = 8 screenshots
 
 Findings:
-  home — light: ✓ matches spec. Newsreader H1 rendering, oxblood CTA visible.
-  home — dark: ⚠ CTA `bg-oxblood` too saturated against paper-dark; may need dark variant token.
+  home — light: ✓ matches spec. Newsreader H1 rendering, accent CTA visible.
+  home — dark: ⚠ CTA `bg-accent` too saturated against paper-dark; may need dark variant token.
   play — light: ✓
   play — dark: ✗ winrate StatFigure baseline-misaligned with label (2px off)
   ...
 
 Recommended follow-ups:
-  1. Adjust `oxblood-dark` token in tokens.ts (currently #C85058 — consider #B04048 for better legibility).
+  1. Adjust `accent (dark)` token in tokens.ts (currently #C85058 — consider #B04048 for better legibility).
   2. StatFigure: tabular-nums not applied in dark mode — check className.
 ```
 

@@ -56,13 +56,13 @@ function LinkGroup({
           <li key={link.href}>
             <a
               href={link.href}
-              className="group flex items-center justify-between gap-3 py-3 font-sans text-sm text-ink leading-snug transition-base hover:text-oxblood"
+              className="group flex items-center justify-between gap-3 py-3 font-sans text-sm text-ink leading-snug transition-base hover:text-accent"
             >
               <span>{t(link.labelKey)}</span>
               <ArrowRight
                 size={16}
                 strokeWidth={1.5}
-                className="shrink-0 text-ink-faint transition-base group-hover:translate-x-0.5 group-hover:text-oxblood"
+                className="shrink-0 text-ink-soft transition-base group-hover:translate-x-0.5 group-hover:text-accent"
                 aria-hidden="true"
               />
             </a>

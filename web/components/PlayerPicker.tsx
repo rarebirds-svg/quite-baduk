@@ -160,10 +160,10 @@ export default function PlayerPicker({ value, onChange }: PlayerPickerProps) {
         {visibleGroups.map((group) => (
           <div key={group.style} className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between">
-              <span className="font-sans text-xs font-semibold uppercase tracking-label text-oxblood">
+              <span className="font-sans text-xs font-semibold uppercase tracking-label text-accent">
                 {t(`game.aiStyleName.${group.style}`)}
               </span>
-              <span className="font-sans text-xs text-ink-faint">
+              <span className="font-sans text-xs text-ink-soft">
                 {t(`game.aiStyleDesc.${group.style}`)}
               </span>
             </div>
@@ -177,7 +177,7 @@ export default function PlayerPicker({ value, onChange }: PlayerPickerProps) {
                     className={
                       "relative flex flex-col gap-1 border px-3 py-2 transition-base " +
                       (selected
-                        ? "border-oxblood bg-paper-deep"
+                        ? "border-accent bg-paper-deep"
                         : "border-ink-faint hover:border-ink-mute")
                     }
                   >
@@ -207,7 +207,7 @@ export default function PlayerPicker({ value, onChange }: PlayerPickerProps) {
                         setDetailOf(pid);
                       }}
                       aria-label={t("game.playerDetail")}
-                      className="absolute bottom-1 right-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-ink-faint text-ink-mute hover:border-oxblood hover:text-oxblood font-serif text-[11px] leading-none"
+                      className="absolute bottom-1 right-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-ink-faint text-ink-mute hover:border-accent hover:text-accent font-serif text-[11px] leading-none"
                     >
                       i
                     </button>
@@ -219,7 +219,7 @@ export default function PlayerPicker({ value, onChange }: PlayerPickerProps) {
         ))}
       </div>
 
-      <p className="font-sans text-xs text-ink-faint leading-relaxed border-t border-ink-faint pt-3">
+      <p className="font-sans text-xs text-ink-soft leading-relaxed border-t border-ink-faint pt-3">
         {t("game.playerNamesDisclaimer")}
       </p>
 
@@ -240,10 +240,10 @@ export default function PlayerPicker({ value, onChange }: PlayerPickerProps) {
                   <span className="font-mono tabular-nums text-ink-mute">
                     {PLAYER_META[detailOf].proyear}
                   </span>
-                  <span className="font-semibold uppercase tracking-label text-oxblood">
+                  <span className="font-semibold uppercase tracking-label text-accent">
                     {t(`game.aiStyleName.${styleOf}`)}
                   </span>
-                  <span className="text-ink-faint">
+                  <span className="text-ink-soft">
                     {t(`game.aiStyleDesc.${styleOf}`)}
                   </span>
                 </DialogDescription>

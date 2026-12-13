@@ -48,7 +48,7 @@ export default function RankAdvisor({
       <button
         type="button"
         onClick={() => setStep("q1")}
-        className="self-start font-sans text-xs font-semibold text-oxblood hover:underline"
+        className="self-start font-sans text-xs font-semibold text-accent hover:underline"
       >
         {t("game.advisor.trigger")}
       </button>
@@ -59,7 +59,7 @@ export default function RankAdvisor({
     <button
       type="button"
       onClick={onClick}
-      className="w-full rounded-sm border border-ink/25 px-3 py-2 text-left font-sans text-sm text-ink transition-base hover:border-oxblood"
+      className="w-full rounded-sm border border-ink/25 px-3 py-2 text-left font-sans text-sm text-ink transition-base hover:border-accent"
     >
       {label}
     </button>
@@ -89,13 +89,13 @@ export default function RankAdvisor({
           <p className="font-sans text-sm text-ink-mute">
             {t("game.advisor.resultLabel")}{" "}
             <span className="font-semibold text-ink">{formatRank(result.rank, locale)}</span>
-            <span className="font-mono text-ink-faint"> · {result.boardSize}×{result.boardSize}</span>
+            <span className="font-mono text-ink-soft"> · {result.boardSize}×{result.boardSize}</span>
           </p>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={apply}
-              className="rounded-sm border border-ink bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-label text-paper transition-base hover:border-oxblood hover:bg-oxblood"
+              className="rounded-sm border border-ink bg-ink px-4 py-2 font-sans text-xs font-semibold uppercase tracking-label text-paper transition-base hover:border-accent hover:bg-accent"
             >
               {t("game.advisor.apply")}
             </button>

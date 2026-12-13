@@ -20,7 +20,7 @@ describe("buildResultCardSvg", () => {
     // 캔버스 래스터화에서 CSS 변수는 풀리지 않는다 — 실제 rgb 값만 있어야 한다.
     expect(svg).not.toContain("var(--");
     expect((svg.match(/<circle[^>]*r="[0-9.]+"[^>]*fill="rgb\(15 13 12\)"/g) ?? []).length).toBeGreaterThanOrEqual(1);
-    expect(svg).toContain("rgb(250 245 236)");
+    expect(svg).toContain("rgb(250 248 242)");
     expect(svg).toContain("daegong vs 이창호");
     expect(svg).toContain("백 불계승");
   });
