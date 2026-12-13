@@ -29,7 +29,7 @@ export default function BoardBgSwitcher({
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       {!compact && (
-        <span className="font-sans text-[10px] font-semibold uppercase tracking-label text-ink-mute">
+        <span className="font-sans text-[11px] font-semibold tracking-label text-ink-mute">
           {t("settings.boardBg")}
         </span>
       )}

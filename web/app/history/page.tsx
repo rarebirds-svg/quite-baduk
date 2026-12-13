@@ -155,7 +155,7 @@ export default function HistoryPage() {
               <a
                 href="/api/games/export"
                 download
-                className="inline-flex items-center gap-2 border border-ink px-3 py-1.5 font-sans text-xs font-semibold uppercase tracking-label text-ink transition-base hover:bg-paper-deep"
+                className="inline-flex items-center gap-2 border border-ink px-3 py-1.5 font-sans text-xs font-semibold tracking-label text-ink transition-base hover:bg-paper-deep"
               >
                 <Download size={16} strokeWidth={1.5} aria-hidden />
                 {t("history.exportAll")}
@@ -171,20 +171,20 @@ export default function HistoryPage() {
             <table className="w-full font-mono text-sm">
               <thead>
                 <tr className="border-b border-ink-faint bg-paper-deep text-ink-mute">
-                  <th className="text-left p-2 font-sans text-xs font-semibold uppercase tracking-label">#</th>
-                  <th className="text-left p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colNickname")}</th>
-                  <th className="text-left p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colUserRank")}</th>
-                  <th className="text-left p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colAi")}</th>
-                  <th className="text-left p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colAiRank")}</th>
-                  <th className="text-right p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colBoard")}</th>
-                  <th className="text-right p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colHandicap")}</th>
-                  <th className="text-left p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colResult")}</th>
-                  <th className="text-right p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colMoves")}</th>
-                  <th className="text-right p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colUndos")}</th>
-                  <th className="text-right p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colHints")}</th>
-                  <th className="text-left p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colStarted")}</th>
-                  <th className="text-left p-2 font-sans text-xs font-semibold uppercase tracking-label">{t("history.colDuration")}</th>
-                  <th className="text-left p-2 font-sans text-xs font-semibold uppercase tracking-label" />
+                  <th className="text-left p-2 font-sans text-xs font-semibold tracking-label">#</th>
+                  <th className="text-left p-2 font-sans text-xs font-semibold tracking-label">{t("history.colNickname")}</th>
+                  <th className="text-left p-2 font-sans text-xs font-semibold tracking-label">{t("history.colUserRank")}</th>
+                  <th className="text-left p-2 font-sans text-xs font-semibold tracking-label">{t("history.colAi")}</th>
+                  <th className="text-left p-2 font-sans text-xs font-semibold tracking-label">{t("history.colAiRank")}</th>
+                  <th className="text-right p-2 font-sans text-xs font-semibold tracking-label">{t("history.colBoard")}</th>
+                  <th className="text-right p-2 font-sans text-xs font-semibold tracking-label">{t("history.colHandicap")}</th>
+                  <th className="text-left p-2 font-sans text-xs font-semibold tracking-label">{t("history.colResult")}</th>
+                  <th className="text-right p-2 font-sans text-xs font-semibold tracking-label">{t("history.colMoves")}</th>
+                  <th className="text-right p-2 font-sans text-xs font-semibold tracking-label">{t("history.colUndos")}</th>
+                  <th className="text-right p-2 font-sans text-xs font-semibold tracking-label">{t("history.colHints")}</th>
+                  <th className="text-left p-2 font-sans text-xs font-semibold tracking-label">{t("history.colStarted")}</th>
+                  <th className="text-left p-2 font-sans text-xs font-semibold tracking-label">{t("history.colDuration")}</th>
+                  <th className="text-left p-2 font-sans text-xs font-semibold tracking-label" />
                 </tr>
               </thead>
               <tbody>

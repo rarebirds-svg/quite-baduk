@@ -62,7 +62,7 @@ export default function PolicyNotice() {
           type="button"
           onClick={dismiss}
           aria-label={t("policyNotice.dismiss")}
-          className="text-ink-mute transition-base hover:text-ink"
+          className="-m-1 rounded-sm p-1 text-ink-mute transition-base hover:text-ink"
         >
           <X size={16} strokeWidth={1.5} aria-hidden />
         </button>

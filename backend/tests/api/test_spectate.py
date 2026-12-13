@@ -62,6 +62,8 @@ async def test_spectate_lists_active_game_with_live_session(
     assert row is not None
     assert row["status"] == "active"
     assert row["is_live"] is True
+    # 목록에서 흑·백을 표시할 수 있도록 사용자의 돌 색을 함께 준다.
+    assert row["user_color"] == "black"
 
 
 @pytest.mark.asyncio

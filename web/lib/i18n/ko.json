@@ -9,7 +9,7 @@
     "empty": "관전할 수 있는 대국이 없습니다.",
     "liveSection": "진행 중",
     "endedSection": "종료된 대국",
-    "noLive": "지금 진행 중인 대국이 없습니다.",
+    "noLive": "지금 진행 중인 대국이 없습니다.", "emptyHint": "프로 기보를 둘러보거나, 직접 한 판 두어 첫 대국을 남겨 보세요.", "emptyPro": "프로 기보 보기", "emptyPlay": "한 판 두기",
     "noEnded": "종료된 대국이 없습니다.",
     "liveBadge": "LIVE",
     "movesSuffix": "수",
@@ -192,10 +192,10 @@
   },
   "home": {
     "masthead": "VOL. I",
-    "edition": "새 대국 · 매일의 기보",
+    "edition": "무료 · 가입 없이 바로 시작",
     "hero": {
-      "heading1": "한 판의 대국, 한 편의 문학.",
-      "sub1": "KataGo Human-SL로 재현한 9급에서 9단까지 — 실제 사람의 기보를 배운 AI가 당신의 상대가 됩니다."
+      "heading1": "사람처럼 두는 AI와 바둑 한 판",
+      "sub1": "처음이어도 괜찮습니다. 9급부터 9단까지 내 수준에 맞는 상대를 고르고, 닉네임만 정하면 바로 둘 수 있습니다."
     },
     "newsHook": {
       "kicker": "속보"

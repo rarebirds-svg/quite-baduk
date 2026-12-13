@@ -27,7 +27,7 @@ export const WinrateBar = React.forwardRef<HTMLDivElement, WinrateBarProps>(
     return (
       <div ref={ref} className={cn("flex flex-col gap-2", className)} {...props}>
         {label && (
-          <div className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+          <div className="font-sans text-xs font-semibold tracking-label text-ink-mute">
             {label}
           </div>
         )}

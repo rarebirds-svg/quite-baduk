@@ -139,7 +139,7 @@ export default function NewGamePage() {
           <div className="flex items-center justify-between gap-4">
             <Label
               htmlFor="rank-picker"
-              className="text-xs font-semibold uppercase tracking-label text-ink-mute"
+              className="text-xs font-semibold tracking-label text-ink-mute"
             >
               {t("game.rank")}
             </Label>
@@ -156,7 +156,7 @@ export default function NewGamePage() {
         </section>
 
         <section className="flex items-center justify-between gap-4 py-3">
-          <Label className="text-xs font-semibold uppercase tracking-label text-ink-mute">
+          <Label className="text-xs font-semibold tracking-label text-ink-mute">
             {t("game.boardSize")}
           </Label>
           <BoardSizePicker value={boardSize} onChange={setBoardSize} />
@@ -165,7 +165,7 @@ export default function NewGamePage() {
         <section className="flex items-center justify-between gap-4 py-3">
           <Label
             htmlFor="handicap-picker"
-            className="text-xs font-semibold uppercase tracking-label text-ink-mute"
+            className="text-xs font-semibold tracking-label text-ink-mute"
           >
             {t("game.handicap")}
           </Label>
@@ -180,7 +180,7 @@ export default function NewGamePage() {
 
         {handicap === 0 && (
           <section className="flex items-center justify-between gap-4 py-3">
-            <Label className="text-xs font-semibold uppercase tracking-label text-ink-mute">
+            <Label className="text-xs font-semibold tracking-label text-ink-mute">
               {t("game.color")}
             </Label>
             <div className="flex items-center gap-3">
@@ -210,7 +210,7 @@ export default function NewGamePage() {
 
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline gap-2">
-          <Label className="text-xs font-semibold uppercase tracking-label text-ink-mute">
+          <Label className="text-xs font-semibold tracking-label text-ink-mute">
             {t("game.aiPlayer")}
           </Label>
           <span className="font-sans text-xs text-ink-mute">

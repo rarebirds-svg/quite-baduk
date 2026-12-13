@@ -113,7 +113,7 @@ function ChipButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "min-w-[2rem] border px-2 py-1 font-mono text-xs font-semibold uppercase tracking-label transition-base",
+        "min-w-[2rem] border px-2 py-1 font-mono text-xs font-semibold tracking-label transition-base",
         active
           ? "border-accent bg-accent text-paper"
           : "border-ink-faint bg-paper text-ink-mute hover:border-ink",

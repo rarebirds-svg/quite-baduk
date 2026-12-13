@@ -55,12 +55,12 @@ export default function HomeLanding({ newsHook }: { newsHook: NewsHookData | nul
     <div className="mx-auto max-w-3xl px-6 py-12 md:py-16">
       {/* Hero — brand identity lives in TopNav, so no masthead here */}
       <section className="pb-14 md:pb-20">
-        <p className="font-sans text-xs font-semibold uppercase tracking-widest text-accent mb-5">
+        <p className="font-sans text-xs font-semibold tracking-label text-accent mb-5">
           {t("home.edition")}
         </p>
         <h1
           ref={headingRef}
-          className="break-keep font-serif text-4xl leading-[1.15] text-ink sm:whitespace-nowrap sm:text-5xl md:text-7xl"
+          className="break-keep font-serif text-4xl leading-[1.15] text-ink sm:whitespace-nowrap sm:text-5xl md:text-6xl"
         >
           {headline}
         </h1>
@@ -75,7 +75,7 @@ export default function HomeLanding({ newsHook }: { newsHook: NewsHookData | nul
 
       {/* Quick start — anchored as the call to action */}
       <section id="start" className="mt-10">
-        <p className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute mb-3">
+        <p className="font-sans text-xs font-semibold tracking-label text-ink-mute mb-3">
           {t("home.scrollHint")}
         </p>
         <QuickStartForm />

@@ -25,7 +25,7 @@ export default function AnalysisOverlay({
             key={m.move}
             className="grid grid-cols-[1.25rem_1fr_4rem_auto] items-baseline gap-2 border-b border-ink-faint/40 py-1.5"
           >
-            <span className="font-sans text-[10px] font-semibold uppercase tracking-label text-accent">
+            <span className="font-sans text-[11px] font-semibold tracking-label text-accent">
               {i + 1}
             </span>
             <span className="text-ink font-semibold">{m.move}</span>

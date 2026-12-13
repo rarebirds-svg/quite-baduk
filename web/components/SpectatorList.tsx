@@ -95,7 +95,7 @@ export function SpectatorList({ data }: { data: SpectatorsPayload | null }) {
       aria-label={t("spectate.spectators.label")}
       className="border-t border-ink-faint/30 pt-3 font-sans text-xs text-ink-mute"
     >
-      <h2 className="flex items-center gap-1.5 font-semibold uppercase tracking-label text-ink">
+      <h2 className="flex items-center gap-1.5 font-semibold tracking-label text-ink">
         <Eye size={16} strokeWidth={1.5} aria-hidden />
         {t("spectate.spectators.count", { n: data.total })}
       </h2>

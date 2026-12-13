@@ -301,7 +301,7 @@ export default function DailyChallengePage() {
       onClick={onClick}
       disabled={disabled}
       className={
-        "px-2.5 py-1 border font-sans text-[11px] sm:text-xs uppercase tracking-tight transition-base " +
+        "px-2.5 py-1 border font-sans text-[11px] sm:text-xs tracking-tight transition-base " +
         (disabled
           ? "border-ink-faint text-ink-soft cursor-not-allowed"
           : active
@@ -332,7 +332,7 @@ export default function DailyChallengePage() {
       {/* ── Filters ─────────────────────────────────────────────────── */}
       <div className="flex flex-col gap-3 border border-ink-faint p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-sans text-xs font-semibold uppercase tracking-label text-accent w-20">
+          <span className="font-sans text-xs font-semibold tracking-label text-accent w-20">
             {t("daily.filterBoard")}
           </span>
           <Pill
@@ -354,7 +354,7 @@ export default function DailyChallengePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-sans text-xs font-semibold uppercase tracking-label text-accent w-20">
+          <span className="font-sans text-xs font-semibold tracking-label text-accent w-20">
             {t("daily.filterTopic")}
           </span>
           <Pill active={topic === null} onClick={() => setTopic(null)}>
@@ -373,7 +373,7 @@ export default function DailyChallengePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-sans text-xs font-semibold uppercase tracking-label text-accent w-20">
+          <span className="font-sans text-xs font-semibold tracking-label text-accent w-20">
             {t("daily.filterDifficulty")}
           </span>
           <Pill
@@ -407,7 +407,7 @@ export default function DailyChallengePage() {
       ) : (
         <>
           <div className="flex items-baseline gap-3 font-sans text-xs">
-            <span className="font-semibold uppercase tracking-label text-accent">
+            <span className="font-semibold tracking-label text-accent">
               {t(`daily.topic.${challenge.topic}`)}
             </span>
             <span className="text-ink-mute">
@@ -516,7 +516,7 @@ export default function DailyChallengePage() {
               </div>
               {result.top_moves.length > 0 && (
                 <div className="font-sans text-xs text-ink-mute flex items-baseline gap-2 flex-wrap">
-                  <span className="uppercase tracking-label">
+                  <span className="tracking-label">
                     {t("daily.recommended")}
                   </span>
                   <span className="font-mono tabular-nums text-ink">

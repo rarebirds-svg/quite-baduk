@@ -108,6 +108,7 @@ class SpectateRow(BaseModel):
     user_nickname: str | None
     user_rank: str | None
     user_country: str | None
+    user_color: str  # 'black' | 'white' — 목록에서 누가 흑·백인지 표시
     ai_player: str | None
     ai_rank: str
     ai_style: str
@@ -149,6 +150,7 @@ async def list_spectatable(
                 user_nickname=g.user_nickname,
                 user_rank=g.user_rank,
                 user_country=g.user_country,
+                user_color=g.user_color,
                 ai_player=g.ai_player,
                 ai_rank=g.ai_rank,
                 ai_style=g.ai_style,

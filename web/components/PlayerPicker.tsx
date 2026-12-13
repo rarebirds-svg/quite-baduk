@@ -160,7 +160,7 @@ export default function PlayerPicker({ value, onChange }: PlayerPickerProps) {
         {visibleGroups.map((group) => (
           <div key={group.style} className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between">
-              <span className="font-sans text-xs font-semibold uppercase tracking-label text-accent">
+              <span className="font-sans text-xs font-semibold tracking-label text-accent">
                 {t(`game.aiStyleName.${group.style}`)}
               </span>
               <span className="font-sans text-xs text-ink-soft">
@@ -192,7 +192,7 @@ export default function PlayerPicker({ value, onChange }: PlayerPickerProps) {
                         <span className="font-serif text-base text-ink">
                           {t(`game.players.${pid}.name`)}
                         </span>
-                        <span className="font-mono text-[10px] tabular-nums text-ink-mute">
+                        <span className="font-mono text-[11px] tabular-nums text-ink-mute">
                           {year}
                         </span>
                       </div>
@@ -240,7 +240,7 @@ export default function PlayerPicker({ value, onChange }: PlayerPickerProps) {
                   <span className="font-mono tabular-nums text-ink-mute">
                     {PLAYER_META[detailOf].proyear}
                   </span>
-                  <span className="font-semibold uppercase tracking-label text-accent">
+                  <span className="font-semibold tracking-label text-accent">
                     {t(`game.aiStyleName.${styleOf}`)}
                   </span>
                   <span className="text-ink-soft">

@@ -37,7 +37,7 @@ export function HintNudge({
           <button
             type="button"
             onClick={onAction}
-            className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
+            className="font-sans text-xs font-semibold tracking-label text-accent hover:underline"
           >
             {actionLabel}
           </button>

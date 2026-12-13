@@ -47,7 +47,7 @@ function LinkGroup({
   const t = useT();
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="flex items-center gap-2 font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+      <h3 className="flex items-center gap-2 font-sans text-xs font-semibold tracking-label text-ink-mute">
         {icon}
         {heading}
       </h3>

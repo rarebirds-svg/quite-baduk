@@ -9,7 +9,7 @@
     "empty": "No games available to spectate.",
     "liveSection": "In progress",
     "endedSection": "Finished",
-    "noLive": "No games are in progress right now.",
+    "noLive": "No games are in progress right now.", "emptyHint": "Browse pro game records, or play a game yourself and be the first on the list.", "emptyPro": "Browse pro games", "emptyPlay": "Play a game",
     "noEnded": "No finished games.",
     "liveBadge": "LIVE",
     "movesSuffix": " moves",
@@ -192,10 +192,10 @@
   },
   "home": {
     "masthead": "VOL. I",
-    "edition": "Today's edition · Fresh kifu",
+    "edition": "Free · No sign-up needed",
     "hero": {
-      "heading1": "A game, a piece of literature.",
-      "sub1": "9-kyu to 9-dan, modeled on real human play. KataGo's Human-SL network is your opponent."
+      "heading1": "Play Go against a human-like AI",
+      "sub1": "New to Go? Pick an opponent at your level, from 9 kyu to 9 dan, and start playing with just a nickname."
     },
     "newsHook": {
       "kicker": "Breaking"

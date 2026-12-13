@@ -104,7 +104,7 @@ export default function ShareButtons({
 
   return (
     <div className={cn("not-prose flex flex-wrap items-center gap-2", className)}>
-      <span className="font-mono text-[11px] uppercase tracking-label text-ink-soft">
+      <span className="font-mono text-[11px] tracking-label text-ink-soft">
         {label ?? t("share.label")}
       </span>
 

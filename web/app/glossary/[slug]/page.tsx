@@ -70,7 +70,7 @@ export default function GlossaryDetail({
       <div dangerouslySetInnerHTML={{ __html: c.html }} />
       {relatedItems.length > 0 && (
         <nav aria-label={translate(locale, "glossary.related")} className="not-prose mt-10 border-t border-ink-faint pt-6">
-          <h2 className="mb-3 font-mono text-xs uppercase tracking-label text-ink-soft">
+          <h2 className="mb-3 font-mono text-xs tracking-label text-ink-soft">
             {translate(locale, "glossary.related")}
           </h2>
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
