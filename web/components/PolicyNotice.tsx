@@ -7,7 +7,7 @@ import Link from "@/components/LocaleLink";
 import { useT } from "@/lib/i18n";
 import { stripLocale } from "@/lib/i18n/paths";
 
-export const POLICY_NOTICE_ID = "privacy-20261217";
+export const POLICY_NOTICE_ID = "privacy-20261213";
 // 공지 시작(게시일)부터 시행일 2주 뒤까지 노출.
 export const POLICY_NOTICE_UNTIL = Date.parse("2026-12-31T15:00:00Z");
 const STORAGE_KEY = `notice:${POLICY_NOTICE_ID}`;
