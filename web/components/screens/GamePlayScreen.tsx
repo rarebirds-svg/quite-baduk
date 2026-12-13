@@ -89,6 +89,11 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
   const analysisDensity = useAnalysisPref((s) => s.density);
   const [densityMounted, setDensityMounted] = useState(false);
   useEffect(() => setDensityMounted(true), []);
+  // 홈의 시작 폼처럼 아래로 내려간 화면에서 넘어오면 스크롤 위치가 남아 머리줄이 잘린다 —
+  // 대국 화면은 항상 맨 위에서 시작한다.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   const showAnalyst = !densityMounted || analysisDensity === "analyst";
   const [meta, setMeta] = useState<GameMeta | null>(null);
   const wsRef = useRef<GameWS | null>(null);

@@ -1,16 +1,22 @@
 "use client";
+// 상단 머리줄 — 로그인 여부와 무관하게 같은 네 메뉴(두기·관전·배우기·내 기록)와
+// 언어·테마 메뉴, 계정 버튼을 둔다. 대국 화면에서는 로고와 나가기만 남긴 얇은 줄이 된다.
 import Link from "@/components/LocaleLink";
-import { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
-import { Sun, Moon, Laptop } from "lucide-react";
-import { useT, useLocale, switchLocale } from "@/lib/i18n";
+import { useEffect } from "react";
+import { ChevronDown, LogOut } from "lucide-react";
+import { useT, useLocalizedHref } from "@/lib/i18n";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/cn";
 import { setSessionToken } from "@/lib/sessionToken";
 import { useAuthStore } from "@/store/authStore";
 import { BrandMark } from "@/components/editorial/BrandMark";
 import { Button } from "@/components/ui/button";
 import { attemptNavigation } from "@/lib/hooks/useNavigationGuard";
-import { IS_APP_SHELL } from "@/lib/appShell";
+import { useGoogleLinkEnabled } from "@/lib/hooks/useGoogleLink";
+import { useChromeMode } from "@/lib/hooks/useChromeMode";
+import { LEARN_LINKS, sectionHref } from "@/lib/nav";
+import { GOOGLE_START } from "@/components/AccountLink";
+import PrefsMenu from "@/components/nav/PrefsMenu";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -20,14 +26,42 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
 
+const MENU_LINK =
+  "relative inline-flex h-14 items-center gap-1 px-1 font-sans text-sm transition-base hover:text-ink focus-visible:outline-none focus-visible:text-accent";
+
+function menuClass(active: boolean) {
+  return cn(
+    MENU_LINK,
+    active
+      ? "font-semibold text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-accent"
+      : "text-ink-mute",
+  );
+}
+
+function Brand({ compact = false }: { compact?: boolean }) {
+  const t = useT();
+  return (
+    <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={t("app.title")}>
+      <BrandMark size={20} />
+      <span
+        className={cn(
+          "whitespace-nowrap font-serif font-semibold tracking-tight",
+          compact ? "text-base" : "text-lg",
+        )}
+      >
+        Inkbaduk
+      </span>
+    </Link>
+  );
+}
+
 export default function TopNav() {
   const t = useT();
-  const [locale] = useLocale();
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const href = useLocalizedHref();
   const { session, setSession, isAdmin, setIsAdmin } = useAuthStore();
   const router = useLocaleRouter();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const googleEnabled = useGoogleLinkEnabled();
+  const { mode, section } = useChromeMode();
 
   // Resolve admin status from the backend once per session. We intentionally
   // don't trust the nickname alone — the server decides and returns a flag.
@@ -55,142 +89,138 @@ export default function TopNav() {
     router.push("/");
   };
 
-  const ThemeIcon = !mounted
-    ? Laptop
-    : theme === "system"
-      ? Laptop
-      : resolvedTheme === "dark"
-        ? Moon
-        : Sun;
-  const nextTheme = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
+  // 대국 중 집중 화면 — 판에 높이를 돌려주기 위해 얇은 줄에 로고와 나가기만 둔다.
+  // 진행 중인 대국에서 나가기를 누르면 화면의 이탈 확인 창이 먼저 뜬다.
+  if (mode === "focus") {
+    return (
+      <nav aria-label={t("nav.mainLabel")} className="border-b border-ink-faint bg-paper">
+        <div className="mx-auto flex h-11 max-w-7xl items-center gap-2 px-3 sm:px-4">
+          <Brand compact />
+          <div className="ml-auto flex items-center gap-1">
+            <PrefsMenu />
+            <Button asChild variant="ghost" size="sm" className="gap-1.5 text-ink-mute hover:text-ink">
+              <Link href="/">
+                <LogOut size={16} strokeWidth={1.5} aria-hidden />
+                {t("nav.exit")}
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </nav>
+    );
+  }
+
+  const hasSession = Boolean(session);
 
   return (
-    <nav className="border-b border-ink-faint bg-paper">
+    <nav aria-label={t("nav.mainLabel")} className="border-b border-ink-faint bg-paper">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2"
-          aria-label={t("app.title")}
-        >
-          <BrandMark size={20} />
-          <span className="whitespace-nowrap font-serif text-lg font-semibold tracking-tight">
-            Inkbaduk
-          </span>
-          <span aria-hidden className="hidden h-3 w-px bg-ink-faint sm:inline-block" />
-          <span className="hidden font-mono text-[10px] uppercase tracking-label text-ink-mute sm:inline">
-            {t("nav.volume")}
-          </span>
-        </Link>
+        <Brand />
 
-        <div className="ml-auto flex items-center gap-2">
-          {session && (
-            <>
-              <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
-                <Link href="/game/new">{t("nav.newGame")}</Link>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
-                <Link href="/daily">{t("nav.daily")}</Link>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
-                <Link href="/spectate">{t("nav.spectate")}</Link>
-              </Button>
-              {/* 용어사전·FAQ는 입문자 유입·검색 유입의 핵심 자산이라 푸터에서
-                  상단으로 올린다. 앱 셸 정적 export엔 없는 웹 전용 라우트. */}
-              {!IS_APP_SHELL && (
-                <Button asChild size="sm" variant="outline" className="hidden md:inline-flex">
-                  <Link href="/glossary">{t("nav.glossary")}</Link>
-                </Button>
-              )}
-            </>
+        {/* 모바일에서는 같은 네 항목이 하단 탭으로 나온다. */}
+        <ul className="ml-4 hidden items-center gap-5 md:flex">
+          <li>
+            <Link
+              href={sectionHref("play", hasSession)}
+              aria-current={section === "play" ? "page" : undefined}
+              className={menuClass(section === "play")}
+            >
+              {t("nav.play")}
+            </Link>
+          </li>
+          <li>
+            <Link
+              href={sectionHref("watch", hasSession)}
+              aria-current={section === "watch" ? "page" : undefined}
+              className={menuClass(section === "watch")}
+            >
+              {t("nav.watch")}
+            </Link>
+          </li>
+          <li>
+            {LEARN_LINKS.length === 1 ? (
+              <Link
+                href={LEARN_LINKS[0].href}
+                aria-current={section === "learn" ? "page" : undefined}
+                className={menuClass(section === "learn")}
+              >
+                {t("nav.learn")}
+              </Link>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger className={menuClass(section === "learn")}>
+                  {t("nav.learn")}
+                  <ChevronDown size={16} strokeWidth={1.5} aria-hidden />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" sideOffset={0} className="min-w-[10rem]">
+                  {LEARN_LINKS.map((l) => (
+                    <DropdownMenuItem key={l.href} asChild>
+                      <Link href={l.href}>{t(l.key)}</Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </li>
+          <li>
+            <Link
+              href={sectionHref("records", hasSession)}
+              aria-current={section === "records" ? "page" : undefined}
+              className={menuClass(section === "records")}
+            >
+              {t("nav.myGames")}
+            </Link>
+          </li>
+        </ul>
+
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <PrefsMenu />
+
+          {!session && !googleEnabled && (
+            <Button asChild size="sm">
+              <Link href="/#start">{t("nav.startNow")}</Link>
+            </Button>
           )}
-          {!session && (
-            <>
-              {/* 비로그인도 열람 가능한 공개 콘텐츠. 375px에선 CTA 옆에 보조
-                  링크가 하나만 들어가므로(브랜드 96 + 토글 88 + 여백을 빼면
-                  약 159px, "바로 시작" 76 + "관전" 48 + gap 8 = 132) 관전만
-                  남기고 나머지는 sm 이상에서 노출한다. 프로 기보는 관전 허브의
-                  프로 탭으로, 일일 챌린지는 콘텐츠 상세의 PlayCta로 도달한다. */}
-              <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
-                <Link href="/daily">{t("nav.daily")}</Link>
-              </Button>
-              <Button asChild size="sm" variant="outline">
-                <Link href="/spectate">{t("nav.spectate")}</Link>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
-                <Link href="/spectate/pro">{t("spectate.tabPro")}</Link>
-              </Button>
-              {!IS_APP_SHELL && (
-                <Button asChild size="sm" variant="outline" className="hidden md:inline-flex">
-                  <Link href="/glossary">{t("nav.glossary")}</Link>
+          {/* 구글 이어하기가 켜진 서버에서는 시작 방법 두 가지를 한 버튼에 묶는다. */}
+          {!session && googleEnabled && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="sm" className="gap-1">
+                  {t("nav.startNow")}
+                  <ChevronDown size={16} strokeWidth={1.5} aria-hidden />
                 </Button>
-              )}
-              {/* 비로그인의 단 하나의 primary 행동 — 랜딩 #start 폼으로 보낸다. */}
-              <Button asChild size="sm" className="bg-accent text-paper hover:bg-accent/90">
-                <Link href="/#start">{t("nav.startNow")}</Link>
-              </Button>
-            </>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-[11rem]">
+                <DropdownMenuItem asChild>
+                  <Link href="/#start">{t("nav.startNickname")}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a href={`${GOOGLE_START}?next=${encodeURIComponent(href("/history"))}`}>
+                    {t("nav.continueGoogle")}
+                  </a>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
-
-          <button
-            onClick={() => switchLocale(locale === "ko" ? "en" : "ko")}
-            aria-label={t("nav.toggleLanguage")}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-ink-faint font-mono text-[10px] font-semibold uppercase tracking-label text-ink-mute hover:bg-paper-deep"
-          >
-            {locale === "ko" ? "EN" : "KO"}
-          </button>
-
-          <button
-            onClick={() => setTheme(nextTheme)}
-            aria-label={t("nav.toggleTheme")}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-ink-faint text-ink-mute hover:bg-paper-deep hover:text-ink"
-          >
-            <ThemeIcon size={16} strokeWidth={1.5} />
-          </button>
 
           {session && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="max-w-[6rem] gap-2 truncate sm:max-w-none">
-                  <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-ink" />
+                <Button variant="ghost" size="sm" className="max-w-[8rem] gap-2 sm:max-w-none">
+                  <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-accent" />
                   <span className="truncate">{session.nickname}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem asChild className="sm:hidden">
-                  <Link href="/game/new">{t("nav.newGame")}</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild className="sm:hidden">
-                  <Link href="/daily">{t("nav.daily")}</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild className="sm:hidden">
-                  <Link href="/spectate">{t("nav.spectate")}</Link>
-                </DropdownMenuItem>
-                {!IS_APP_SHELL && (
-                  <>
-                    <DropdownMenuItem asChild className="md:hidden">
-                      <Link href="/glossary">{t("nav.glossary")}</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/faq">{t("nav.faq")}</Link>
-                    </DropdownMenuItem>
-                  </>
-                )}
-                <DropdownMenuSeparator className="sm:hidden" />
-                <DropdownMenuItem asChild>
-                  <Link href="/history">{t("nav.history")}</Link>
-                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/settings">{t("nav.settings")}</Link>
                 </DropdownMenuItem>
                 {isAdmin && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link href="/admin" className="text-accent">
-                        {t("nav.admin")}
-                      </Link>
-                    </DropdownMenuItem>
-                  </>
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin" className="text-accent">
+                      {t("nav.admin")}
+                    </Link>
+                  </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={endSession}>{t("session.endSession")}</DropdownMenuItem>

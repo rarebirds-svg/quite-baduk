@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import TopNav from "@/components/TopNav";
 import Footer from "@/components/Footer";
+import MobileTabBar from "@/components/nav/MobileTabBar";
 import AuthGate from "@/components/AuthGate";
 import OfflineBanner from "@/components/OfflineBanner";
 import PolicyNotice from "@/components/PolicyNotice";
@@ -191,6 +192,7 @@ export default function RootLayout({
                 {children}
               </main>
               <Footer />
+              <MobileTabBar />
             </div>
           </AuthGate>
           <Toaster position="top-center" richColors={false} closeButton />
