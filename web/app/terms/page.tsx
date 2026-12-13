@@ -34,7 +34,7 @@ export default function TermsPage() {
       {/* Masthead */}
       <header className="flex items-center justify-between border-b border-ink pb-4">
         <BrandMark size={32} />
-        <div className="flex items-baseline gap-3 font-sans text-xs font-semibold uppercase tracking-widest text-ink-mute">
+        <div className="flex items-baseline gap-3 font-sans text-xs font-semibold tracking-widest text-ink-mute">
           <span>{t("home.masthead")}</span>
           <span className="text-ink-soft">·</span>
           <span className="font-mono tabular-nums">{t("nav.volume")}</span>
@@ -43,7 +43,7 @@ export default function TermsPage() {
 
       {/* Page title */}
       <section className="py-10 md:py-14">
-        <p className="font-sans text-xs font-semibold uppercase tracking-widest text-accent mb-4">
+        <p className="font-sans text-xs font-semibold tracking-widest text-accent mb-4">
           {dict.eyebrow}
         </p>
         <h1 className="font-serif italic text-4xl md:text-6xl leading-[1.15] text-ink">
@@ -94,7 +94,7 @@ export default function TermsPage() {
           </p>
           <Link
             href="/"
-            className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute transition-base hover:text-accent"
+            className="font-sans text-xs font-semibold tracking-label text-ink-mute transition-base hover:text-accent"
           >
             ← {dict.backHome}
           </Link>

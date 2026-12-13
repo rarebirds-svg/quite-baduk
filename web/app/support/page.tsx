@@ -50,7 +50,7 @@ function SupportRow({
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-ink-faint py-3 last:border-b-0">
       <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+        <span className="font-sans text-xs font-semibold tracking-label text-ink-mute">
           {label}
         </span>
         {placeholder ? (

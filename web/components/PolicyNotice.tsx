@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import Link from "@/components/LocaleLink";
 import { useT } from "@/lib/i18n";
 import { stripLocale } from "@/lib/i18n/paths";
+import { chromeMode } from "@/lib/nav";
 
 export const POLICY_NOTICE_ID = "privacy-20261213";
 // 공지 시작(게시일)부터 시행일 2주 뒤까지 노출.
@@ -14,6 +15,8 @@ const STORAGE_KEY = `notice:${POLICY_NOTICE_ID}`;
 
 export function shouldShowPolicyNotice(now: number, path: string, dismissed: boolean): boolean {
   if (dismissed || now >= POLICY_NOTICE_UNTIL) return false;
+  // 대국 화면에서는 판에 집중하도록 공지를 접는다 — 다른 화면으로 나가면 다시 보인다.
+  if (chromeMode(path) === "focus") return false;
   const p = stripLocale(path);
   return !(p === "/admin" || p.startsWith("/admin/"));
 }
@@ -49,7 +52,9 @@ export default function PolicyNotice() {
       <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-2">
         <p className="flex-1 font-sans text-xs text-ink">
           {t("policyNotice.body")}{" "}
-          <Link href="/privacy" className="font-semibold underline underline-offset-4 transition-base hover:text-accent">
+          {/* 좁은 화면에서는 첫 문장과 링크만 한 줄로 — 자세한 내용은 방침 화면에 있다. */}
+          <span className="hidden md:inline">{t("policyNotice.detail")} </span>
+          <Link href="/privacy" className="whitespace-nowrap font-semibold underline underline-offset-4 transition-base hover:text-accent">
             {t("policyNotice.link")}
           </Link>
         </p>
@@ -57,7 +62,7 @@ export default function PolicyNotice() {
           type="button"
           onClick={dismiss}
           aria-label={t("policyNotice.dismiss")}
-          className="text-ink-mute transition-base hover:text-ink"
+          className="-m-1 rounded-sm p-1 text-ink-mute transition-base hover:text-ink"
         >
           <X size={16} strokeWidth={1.5} aria-hidden />
         </button>

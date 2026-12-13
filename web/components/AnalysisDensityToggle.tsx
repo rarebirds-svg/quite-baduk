@@ -21,7 +21,7 @@ export default function AnalysisDensityToggle({ className = "" }: { className?: 
 
   return (
     <div className={`flex items-center justify-between gap-3 ${className}`}>
-      <span className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+      <span className="font-sans text-xs font-semibold tracking-label text-ink-mute">
         {t("game.analysisView")}
       </span>
       <div

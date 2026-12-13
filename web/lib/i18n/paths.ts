@@ -59,6 +59,7 @@ const EN_INDEXABLE_EXACT = new Set([
   "/terms",
   "/glossary",
   "/faq",
+  "/news",
 ]);
 const EN_INDEXABLE_PATTERNS = [/^\/spectate\/pro\/\d+$/];
 

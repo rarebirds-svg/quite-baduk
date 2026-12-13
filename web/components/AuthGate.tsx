@@ -15,7 +15,7 @@ const PUBLIC_PATHS = new Set(["/", "/privacy", "/terms", "/support", "/supporter
 // prefix subsumes the pro/themes/picks subtrees, so they aren't listed
 // separately. Interactive areas (/game, /admin, /settings, /history) stay
 // session-gated.
-const PUBLIC_PREFIXES = ["/glossary", "/faq", "/daily", "/spectate"];
+const PUBLIC_PREFIXES = ["/glossary", "/faq", "/daily", "/spectate", "/news"];
 
 export function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.has(pathname)) return true;

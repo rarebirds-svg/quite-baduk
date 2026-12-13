@@ -22,14 +22,14 @@ import {
 const BTN =
   "flex flex-col h-auto py-2.5 px-1 gap-1 min-w-0 md:h-11 md:flex-row md:justify-start md:gap-2 md:px-3 md:py-0";
 const LABEL =
-  "font-sans text-[10px] sm:text-xs font-semibold uppercase tracking-tight md:tracking-label whitespace-nowrap";
+  "font-sans text-[10px] sm:text-xs font-semibold tracking-tight md:tracking-label whitespace-nowrap";
 
 // 단축키 표시 — 키보드가 있는(호버 가능한) 넓은 화면에서만 버튼 안에 보인다.
 function Key({ k }: { k: string }) {
   return (
     <kbd
       aria-hidden
-      className="ml-auto hidden h-5 min-w-[1.25rem] items-center justify-center border border-ink-faint px-1 font-mono text-[10px] font-medium text-ink-mute md:[@media(hover:hover)]:inline-flex"
+      className="ml-auto hidden h-5 min-w-[1.25rem] items-center justify-center border border-ink-faint px-1 font-mono text-[11px] font-medium text-ink-mute md:[@media(hover:hover)]:inline-flex"
     >
       {k}
     </kbd>
@@ -127,7 +127,7 @@ export default function GameControls({
   const showScoreButton = Boolean(onScoreRequest);
   const showEstimateButton = Boolean(onEstimate);
   // 4 base + estimate + scoring → up to 6 columns. Tight on phones; the
-  // labels truncate cleanly via uppercase tracking.
+  // labels truncate cleanly via tracking.
   const cols =
     4 + (showEstimateButton ? 1 : 0) + (showScoreButton ? 1 : 0);
   const gridClass =

@@ -18,7 +18,7 @@ export default function PlayCta({ className }: { className?: string }) {
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {/* 좌 — 오늘의 퍼즐. 비로그인도 바로 풀 수 있다. */}
         <div className="flex flex-col gap-3 border border-ink-faint p-5">
-          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-label text-ink-soft">
+          <p className="flex items-center gap-2 font-mono text-[11px] tracking-label text-ink-soft">
             <Puzzle size={16} strokeWidth={1.5} aria-hidden />
             {t("playCta.puzzleEyebrow")}
           </p>
@@ -31,7 +31,7 @@ export default function PlayCta({ className }: { className?: string }) {
 
         {/* 우 — 닉네임 한 줄로 곧장 대국. QuickStartForm이 세션 유/무를 자체 처리한다. */}
         <div className="flex flex-col gap-3 border border-ink-faint p-5">
-          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-label text-ink-soft">
+          <p className="flex items-center gap-2 font-mono text-[11px] tracking-label text-ink-soft">
             <Play size={16} strokeWidth={1.5} aria-hidden />
             {t("playCta.playEyebrow")}
           </p>

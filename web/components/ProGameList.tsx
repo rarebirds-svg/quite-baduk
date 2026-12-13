@@ -121,7 +121,7 @@ export function ProGameList({
                 setPage(0);
               }}
               className={
-                "px-3 py-1.5 font-sans text-xs uppercase tracking-label transition-base " +
+                "px-3 py-1.5 font-sans text-xs tracking-label transition-base " +
                 (collection === c
                   ? "bg-accent text-paper"
                   : "text-ink-mute hover:text-ink")

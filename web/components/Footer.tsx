@@ -1,9 +1,11 @@
 "use client";
 // 전 페이지 공통 푸터 — InkBaduk 워드마크·정책 링크·저작권을 담는다.
 import Link from "@/components/LocaleLink";
-import { useT } from "@/lib/i18n";
+import { Globe } from "lucide-react";
+import { useT, useLocale, switchLocale } from "@/lib/i18n";
 import { BrandMark } from "@/components/editorial/BrandMark";
 import { IS_APP_SHELL } from "@/lib/appShell";
+import { useChromeMode } from "@/lib/hooks/useChromeMode";
 
 const ALL_FOOTER_LINKS = [
   { href: "/spectate/pro", key: "home.footerPro" },
@@ -19,10 +21,16 @@ const WEB_ONLY_HREFS = new Set(["/support", "/supporters", "/glossary", "/faq"])
 
 export default function Footer() {
   const t = useT();
+  const [locale] = useLocale();
+  const { mode } = useChromeMode();
   const year = new Date().getFullYear();
+  const otherLocale = locale === "ko" ? "en" : "ko";
   const links = IS_APP_SHELL
     ? ALL_FOOTER_LINKS.filter((l) => !WEB_ONLY_HREFS.has(l.href))
     : ALL_FOOTER_LINKS;
+
+  // 대국 화면은 판과 조작부만 남긴다 — 바닥글 링크는 나가기 뒤의 화면에서 만난다.
+  if (mode === "focus") return null;
 
   return (
     <footer className="mt-20 border-t border-ink-faint">
@@ -50,21 +58,32 @@ export default function Footer() {
             aria-label={t("footer.navLabel")}
             className="flex flex-col gap-2 sm:items-end"
           >
-            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1">
               {links.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute transition-base hover:text-accent"
+                    className="inline-block py-1 font-sans text-xs font-semibold tracking-label text-ink-mute transition-base hover:text-accent"
                   >
                     {t(link.key)}
                   </Link>
                 </li>
               ))}
             </ul>
-            <p className="font-mono text-[11px] tabular-nums text-ink-mute">
-              © {year} Inkbaduk · 잉크바둑
-            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <button
+                type="button"
+                lang={otherLocale}
+                onClick={() => switchLocale(otherLocale)}
+                className="inline-flex items-center gap-1.5 py-1 font-sans text-xs text-ink-mute underline-offset-4 transition-base hover:text-accent hover:underline"
+              >
+                <Globe size={16} strokeWidth={1.5} aria-hidden />
+                {t("footer.switchLanguage")}
+              </button>
+              <p className="font-mono text-[11px] tabular-nums text-ink-mute">
+                © {year} Inkbaduk · 잉크바둑
+              </p>
+            </div>
           </nav>
         </div>
       </div>

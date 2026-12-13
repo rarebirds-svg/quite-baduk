@@ -14,6 +14,11 @@ import PersonaCommentToggle from "@/components/PersonaCommentToggle";
 import AccountLink from "@/components/AccountLink";
 import { Suspense } from "react";
 import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
+import { Button } from "@/components/ui/button";
+
+const SELECT =
+  "h-10 rounded-sm border border-ink-faint bg-paper px-3 font-sans text-sm text-ink transition-base focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30";
+const LABEL = "font-sans text-sm font-medium text-ink";
 
 export default function SettingsPage() {
   const t = useT();
@@ -45,25 +50,25 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="mt-6 space-y-4 max-w-sm">
-      <h1 className="text-2xl font-bold">{t("settings.heading")}</h1>
+    <div className="mx-auto mt-6 max-w-md space-y-5">
+      <h1 className="border-b border-ink-faint pb-4 font-sans text-2xl font-semibold text-ink">{t("settings.heading")}</h1>
       <label className="flex flex-col gap-1">
-        <span className="text-sm">{t("settings.preferredRank")}</span>
+        <span className={LABEL}>{t("settings.preferredRank")}</span>
         <RankPicker value={rank} onChange={(r) => { setRank(r); localStorage.setItem("preferred_rank", r); }} />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-sm">{t("settings.language")}</span>
-        <select value={locale} onChange={(e) => switchLocale(e.target.value as Locale)} className="border rounded px-2 py-1 dark:bg-gray-900">
-          <option value="ko">한국어</option>
-          <option value="en">English</option>
+        <span className={LABEL}>{t("settings.language")}</span>
+        <select value={locale} onChange={(e) => switchLocale(e.target.value as Locale)} className={SELECT}>
+          <option value="ko">{t("nav.langKo")}</option>
+          <option value="en">{t("nav.langEn")}</option>
         </select>
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-sm">{t("settings.theme")}</span>
-        <select value={theme ?? "system"} onChange={(e) => setTheme(e.target.value)} className="border rounded px-2 py-1 dark:bg-gray-900">
+        <span className={LABEL}>{t("settings.theme")}</span>
+        <select value={theme ?? "system"} onChange={(e) => setTheme(e.target.value)} className={SELECT}>
           <option value="light">{t("settings.themeLight")}</option>
           <option value="dark">{t("settings.themeDark")}</option>
-          <option value="system">System</option>
+          <option value="system">{t("settings.themeSystem")}</option>
         </select>
       </label>
       <BoardBgSwitcher />
@@ -85,12 +90,9 @@ export default function SettingsPage() {
         <AccountLink className="mt-2" />
       </Suspense>
       <div className="pt-6 border-t border-ink-faint">
-        <button
-          onClick={endSession}
-          className="border border-ink/10 rounded-sm px-4 py-2 text-sm hover:bg-paper-deep"
-        >
+        <Button variant="outline" onClick={endSession}>
           {t("session.endSession")}
-        </button>
+        </Button>
       </div>
     </div>
   );

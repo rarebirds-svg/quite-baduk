@@ -19,12 +19,18 @@ import {
 import { ProGameList } from "@/components/ProGameList";
 import { spectateWatchHref } from "@/lib/routes";
 import { formatGameResult } from "@/lib/formatResult";
+import { EmptyState } from "@/components/editorial/EmptyState";
+import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/store/authStore";
+import { sectionHref } from "@/lib/nav";
+import { cn } from "@/lib/cn";
 
 interface SpectateRow {
   id: number;
   user_nickname: string | null;
   user_rank: string | null;
   user_country: string | null;
+  user_color?: "black" | "white";
   ai_player: string | null;
   ai_rank: string;
   ai_style: string;
@@ -71,6 +77,7 @@ function SpectateListContent() {
   // 프로 기보 재생 화면에서 ?tab=pro로 돌아오면 프로 탭을 펼친다.
   const initialTab = searchParams.get("tab") === "pro" ? "pro" : "inkbaduk";
   const [rows, setRows] = useState<SpectateRow[] | null>(null);
+  const hasSession = useAuthStore((st) => Boolean(st.session));
 
   // 관전은 읽기 전용이라 세션이 없어도 그대로 폴링한다.
   useEffect(() => {
@@ -110,7 +117,21 @@ function SpectateListContent() {
           {rows === null ? (
             <p className="text-sm text-ink-soft">…</p>
           ) : rows.length === 0 ? (
-            <p className="text-sm text-ink-mute">{t("spectate.empty")}</p>
+            <EmptyState
+              className="rounded-sm"
+              title={t("spectate.empty")}
+              description={t("spectate.emptyHint")}
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button asChild variant="outline">
+                    <Link href="/spectate/pro">{t("spectate.emptyPro")}</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link href={sectionHref("play", hasSession)}>{t("spectate.emptyPlay")}</Link>
+                  </Button>
+                </div>
+              }
+            />
           ) : (
             <>
               <section>
@@ -122,7 +143,10 @@ function SpectateListContent() {
                 </h2>
                 {live.length === 0 ? (
                   <p className="text-xs text-ink-soft font-sans">
-                    {t("spectate.noLive")}
+                    {t("spectate.noLive")}{" "}
+                    <Link href="/spectate/pro" className="text-accent underline-offset-4 hover:underline">
+                      {t("spectate.emptyPro")}
+                    </Link>
                   </p>
                 ) : (
                   <SpectateGrid rows={live} locale={locale} t={t} live />
@@ -172,36 +196,60 @@ function SpectateGrid({
   return (
     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
       {rows.map((r) => {
-        const blackName = r.user_nickname ?? "—";
-        const blackRank = r.user_rank ? formatRank(r.user_rank, locale) : null;
-        const aiName = r.ai_player
-          ? t(`game.players.${r.ai_player}.name`)
-          : formatRank(r.ai_rank, locale);
-        const userCountry = r.user_country ?? "KR";
-        const aiCountry = r.ai_player
-          ? PLAYER_COUNTRY[r.ai_player as PlayerId]
-          : null;
+        const userRank = r.user_rank ? formatRank(r.user_rank, locale) : null;
+        const user = {
+          name: r.user_nickname ?? "—",
+          rank: userRank,
+          country: r.user_country ?? "KR",
+        };
+        // AI 쪽은 급수와 기풍을 함께 적는다 — 기풍 기사가 있으면 "이창호 (5급 · 실리형)", 없으면 "9급 (균형형)".
+        const aiStyle = r.ai_style ? t(`game.aiStyleName.${r.ai_style}`) : null;
+        const aiRank = formatRank(r.ai_rank, locale);
+        const ai = {
+          name: r.ai_player ? t(`game.players.${r.ai_player}.name`) : aiRank,
+          rank: (r.ai_player ? [aiRank, aiStyle] : [aiStyle]).filter(Boolean).join(" · ") || null,
+          country: r.ai_player ? PLAYER_COUNTRY[r.ai_player as PlayerId] : null,
+        };
+        // 흑을 앞에, 백을 뒤에 둔다. 색 정보가 없는 응답(구버전 API)이면 돌 표시 없이 사용자 먼저.
+        const sides = [
+          { ...(r.user_color === "white" ? ai : user), stone: r.user_color ? ("black" as const) : null },
+          { ...(r.user_color === "white" ? user : ai), stone: r.user_color ? ("white" as const) : null },
+        ];
         return (
           <li key={r.id}>
             <Link
               href={spectateWatchHref(r.id)}
-              className="block border border-ink-faint p-3 hover:bg-paper-deep transition-base"
+              className="block rounded-sm border border-ink-faint p-3 hover:bg-paper-deep transition-base"
             >
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-sans text-sm text-ink inline-flex items-baseline gap-1.5">
-                  <CountryFlag code={userCountry} />
-                  <span>
-                    {blackName}
-                    {blackRank && (
-                      <span className="text-ink-soft text-xs"> ({blackRank})</span>
-                    )}
-                  </span>
-                  <span className="text-ink-soft">vs</span>
-                  <CountryFlag code={aiCountry} />
-                  <span>{aiName}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-sans text-sm text-ink">
+                  {sides.map((side, i) => (
+                    <span key={i} className="inline-flex min-w-0 items-center gap-1.5">
+                      {i === 1 && <span className="mr-0.5 text-ink-soft">vs</span>}
+                      {side.stone && (
+                        <>
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "h-3 w-3 shrink-0 rounded-full border border-ink",
+                              side.stone === "black" ? "bg-stone-black" : "bg-stone-white",
+                            )}
+                          />
+                          <span className="sr-only">
+                            {t(side.stone === "black" ? "game.colorBlack" : "game.colorWhite")}
+                          </span>
+                        </>
+                      )}
+                      <CountryFlag code={side.country} />
+                      <span className="truncate">
+                        {side.name}
+                        {side.rank && <span className="text-xs text-ink-soft"> ({side.rank})</span>}
+                      </span>
+                    </span>
+                  ))}
                 </span>
                 {live ? (
-                  <span className="inline-flex items-center gap-1 font-sans text-[10px] uppercase tracking-label text-moss shrink-0">
+                  <span className="inline-flex items-center gap-1 font-sans text-[11px] tracking-label text-moss shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-moss" aria-hidden />
                     {t("spectate.liveBadge")}
                   </span>

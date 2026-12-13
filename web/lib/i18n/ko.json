@@ -1,7 +1,7 @@
 {
   "app": { "title": "Inkbaduk · 조용한 승부" },
-  "nav": { "home": "홈", "newGame": "새 대국", "startNow": "바로 시작", "history": "전적", "daily": "일일 챌린지", "spectate": "관전", "settings": "설정", "admin": "관리자", "volume": "Vol. I", "toggleLanguage": "언어 전환", "toggleTheme": "테마 전환", "glossary": "용어사전", "faq": "FAQ" },
-  "footer": { "tagline": "KataGo Human-SL과 두는 한국식 바둑", "navLabel": "사이트 정보" },
+  "nav": { "home": "홈", "newGame": "새 대국", "startNow": "바로 시작", "history": "전적", "daily": "일일 챌린지", "spectate": "관전", "settings": "설정", "admin": "관리자", "volume": "Vol. I", "glossary": "용어사전", "faq": "FAQ", "play": "대국", "news": "뉴스", "watch": "관전", "learn": "배우기", "myGames": "내 기록", "startNickname": "닉네임으로 시작", "continueGoogle": "Google로 이어하기", "exit": "나가기", "prefs": "언어·테마", "langKo": "한국어", "langEn": "English", "mainLabel": "주 메뉴", "tabsLabel": "하단 메뉴" },
+  "footer": { "tagline": "KataGo Human-SL과 두는 한국식 바둑", "navLabel": "사이트 정보", "switchLanguage": "English" },
   "a11y": { "skipToMain": "본문 바로가기" },
   "spectate": {
     "heading": "관전",
@@ -9,7 +9,7 @@
     "empty": "관전할 수 있는 대국이 없습니다.",
     "liveSection": "진행 중",
     "endedSection": "종료된 대국",
-    "noLive": "지금 진행 중인 대국이 없습니다.",
+    "noLive": "지금 진행 중인 대국이 없습니다.", "emptyHint": "프로 기보를 둘러보거나, 직접 한 판 두어 첫 대국을 남겨 보세요.", "emptyPro": "프로 기보 보기", "emptyPlay": "한 판 두기",
     "noEnded": "종료된 대국이 없습니다.",
     "liveBadge": "LIVE",
     "movesSuffix": "수",
@@ -193,10 +193,10 @@
   },
   "home": {
     "masthead": "VOL. I",
-    "edition": "새 대국 · 매일의 기보",
+    "edition": "무료 · 가입 없이 바로 시작",
     "hero": {
-      "heading1": "한 판의 대국, 한 편의 문학.",
-      "sub1": "KataGo Human-SL로 재현한 9급에서 9단까지 — 실제 사람의 기보를 배운 AI가 당신의 상대가 됩니다."
+      "heading1": "사람처럼 두는 AI와 바둑 한 판",
+      "sub1": "처음이어도 괜찮습니다. 9급부터 9단까지 내 수준에 맞는 상대를 고르고, 닉네임만 정하면 바로 둘 수 있습니다."
     },
     "newsHook": {
       "kicker": "속보"
@@ -436,7 +436,7 @@
     "colStarted": "시작",
     "colDuration": "소요"
   },
-  "settings": { "heading": "설정", "preferredRank": "선호 급수", "language": "언어", "theme": "테마", "themeLight": "밝게", "themeDark": "어둡게", "saved": "저장됨", "boardBg": "바둑판 배경", "boardBg_paper": "한지", "boardBg_wood": "나무결", "boardBg_kaya": "비자나무", "boardBg_slate": "슬레이트", "analysisView": "형세 정보 표시", "analysisViewHint": "초보 모드는 대국 중 승률·집차를 숨깁니다.", "moveConfirm": "착수 방식", "moveConfirm_auto": "자동", "moveConfirm_tap": "한 번에 착수", "moveConfirm_confirm": "확인 후 착수", "moveConfirmHint": "자동은 터치 기기에서만 확인 단계를 둡니다. 확인 후 착수는 가착수 자리를 한 번 더 누르거나 착수 버튼을 눌러 확정합니다.", "stoneSound": "착수음", "stoneSoundOn": "켜짐", "stoneSoundOff": "꺼짐", "personaCommentary": "기사 인트로·코멘트", "personaCommentaryOn": "켜짐", "personaCommentaryOff": "꺼짐", "personaCommentaryHint": "레전드 기사와 둘 때 시작 인트로와 대국 중 짧은 한마디를 보여줍니다.", "account": { "heading": "계정 연동", "hint": "닉네임만으로 계속 쓸 수 있습니다. Google 계정을 연동해 두면 브라우저를 바꾸거나 7일이 지나도 전적과 기보를 이어 볼 수 있습니다.", "linkGoogle": "Google 계정 연동", "linkedAs": "{email} 계정으로 연동됨", "linkedHint": "다른 기기에서는 첫 화면의 \"Google로 이어하기\"로 들어오면 됩니다.", "unlink": "연동 해제", "linked": "Google 계정을 연동했습니다", "unlinked": "연동을 해제했습니다. 기보는 계정에 남아 있어 다시 연동하면 돌아옵니다.", "error_generic": "계정 연동에 실패했습니다", "error_denied": "Google 로그인이 취소됐습니다", "error_state": "로그인 세션이 만료됐습니다. 다시 시도해주세요", "error_exchange": "Google 응답을 확인하지 못했습니다", "error_token": "Google 응답을 확인하지 못했습니다" } },
+  "settings": { "heading": "설정", "preferredRank": "선호 급수", "language": "언어", "theme": "테마", "themeLight": "밝게", "themeDark": "어둡게", "themeSystem": "기기 설정 따름", "saved": "저장됨", "boardBg": "바둑판 배경", "boardBg_paper": "한지", "boardBg_wood": "나무결", "boardBg_kaya": "비자나무", "boardBg_slate": "슬레이트", "analysisView": "형세 정보 표시", "analysisViewHint": "초보 모드는 대국 중 승률·집차를 숨깁니다.", "moveConfirm": "착수 방식", "moveConfirm_auto": "자동", "moveConfirm_tap": "한 번에 착수", "moveConfirm_confirm": "확인 후 착수", "moveConfirmHint": "자동은 터치 기기에서만 확인 단계를 둡니다. 확인 후 착수는 가착수 자리를 한 번 더 누르거나 착수 버튼을 눌러 확정합니다.", "stoneSound": "착수음", "stoneSoundOn": "켜짐", "stoneSoundOff": "꺼짐", "personaCommentary": "기사 인트로·코멘트", "personaCommentaryOn": "켜짐", "personaCommentaryOff": "꺼짐", "personaCommentaryHint": "레전드 기사와 둘 때 시작 인트로와 대국 중 짧은 한마디를 보여줍니다.", "account": { "heading": "계정 연동", "hint": "닉네임만으로 계속 쓸 수 있습니다. Google 계정을 연동해 두면 브라우저를 바꾸거나 7일이 지나도 전적과 기보를 이어 볼 수 있습니다.", "linkGoogle": "Google 계정 연동", "linkedAs": "{email} 계정으로 연동됨", "linkedHint": "다른 기기에서는 첫 화면의 \"Google로 이어하기\"로 들어오면 됩니다.", "unlink": "연동 해제", "linked": "Google 계정을 연동했습니다", "unlinked": "연동을 해제했습니다. 기보는 계정에 남아 있어 다시 연동하면 돌아옵니다.", "error_generic": "계정 연동에 실패했습니다", "error_denied": "Google 로그인이 취소됐습니다", "error_state": "로그인 세션이 만료됐습니다. 다시 시도해주세요", "error_exchange": "Google 응답을 확인하지 못했습니다", "error_token": "Google 응답을 확인하지 못했습니다" } },
   "privacy": {
     "title": "개인정보처리방침",
     "eyebrow": "정책",
@@ -687,5 +687,6 @@
   "breadcrumb": { "glossary": "용어", "faq": "FAQ" },
   "offline": { "banner": "오프라인 상태입니다. 연결을 확인해 주세요." },
   "account": { "nudge": {"afterGameTitle": "이 대국, 계속 보관할까요?", "historyTitle": "전적을 잃지 않게 보관하세요", "body": "닉네임 세션은 마지막 방문 7일 뒤 사라집니다. Google 계정을 연결하면 다른 기기에서도, 7일이 지나도 전적과 기보를 이어 볼 수 있어요. 이메일은 계정 확인에만 쓰고 다른 곳에 보내지 않습니다."} },
-  "policyNotice": {"label": "공지", "body": "개인정보처리방침이 2026년 12월 13일부터 바뀌었습니다. 대국 보관을 위해 Google 계정을 직접 연동한 경우에만 Google 계정 ID·이메일·이름을 받고, 필수 쿠키 목록을 정리했습니다. 닉네임만 쓰시면 달라지는 점은 없습니다.", "link": "방침 보기", "dismiss": "공지 닫기"}
+  "news": {"title": "주요 뉴스", "subtitle": "잉크바둑이 매주 고른 바둑계 소식을 모았습니다.", "source": "출처", "empty": "아직 모아 둔 소식이 없습니다.", "more": "지난 소식 보기"},
+  "policyNotice": {"label": "공지", "body": "개인정보처리방침이 2026년 12월 13일부터 바뀌었습니다.", "detail": "대국 보관을 위해 Google 계정을 직접 연동한 경우에만 Google 계정 ID·이메일·이름을 받고, 필수 쿠키 목록을 정리했습니다. 닉네임만 쓰시면 달라지는 점은 없습니다.", "link": "방침 보기", "dismiss": "공지 닫기"}
 }

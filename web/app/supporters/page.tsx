@@ -63,7 +63,7 @@ export default function SupportersPage() {
           <div className="space-y-6">
             {months.map((m) => (
               <section key={m}>
-                <h2 className="font-mono text-xs uppercase tracking-label text-ink-mute border-b border-ink-faint pb-1 mb-3">
+                <h2 className="font-mono text-xs tracking-label text-ink-mute border-b border-ink-faint pb-1 mb-3">
                   {m}
                 </h2>
                 <ul className="space-y-1.5 font-sans text-sm text-ink">
@@ -75,7 +75,7 @@ export default function SupportersPage() {
                         key={`${m}-${i}`}
                         className="flex items-baseline gap-3"
                       >
-                        <span className="font-mono text-[10px] tabular-nums text-ink-soft shrink-0 w-8">
+                        <span className="font-mono text-[11px] tabular-nums text-ink-soft shrink-0 w-8">
                           {s.date.slice(8, 10)}.
                         </span>
                         <span className="text-ink">{s.name}</span>

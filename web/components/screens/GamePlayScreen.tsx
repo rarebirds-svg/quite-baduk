@@ -89,6 +89,11 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
   const analysisDensity = useAnalysisPref((s) => s.density);
   const [densityMounted, setDensityMounted] = useState(false);
   useEffect(() => setDensityMounted(true), []);
+  // 홈의 시작 폼처럼 아래로 내려간 화면에서 넘어오면 스크롤 위치가 남아 머리줄이 잘린다 —
+  // 대국 화면은 항상 맨 위에서 시작한다.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   const showAnalyst = !densityMounted || analysisDensity === "analyst";
   const [meta, setMeta] = useState<GameMeta | null>(null);
   const wsRef = useRef<GameWS | null>(null);
@@ -706,7 +711,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
               <span>{t("game.result")}: {formatGameResult(g.result, locale)}</span>
               <button
                 type="button"
-                className="ml-3 font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline"
+                className="ml-3 font-sans text-xs font-semibold tracking-label text-accent hover:underline"
                 onClick={() => setKifuOpen(true)}
               >
                 {t("game.viewKifu")}
@@ -955,7 +960,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
           )}
           {scoringDetail?.ownership && scoringDetail.ownership.length > 0 && (
             <div className="mt-4 flex items-center justify-between border-t border-ink-faint pt-3">
-              <span className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+              <span className="font-sans text-xs font-semibold tracking-label text-ink-mute">
                 {t("game.heatmapToggle")}
               </span>
               <Button
@@ -1024,7 +1029,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
             </div>
           )}
           <div className="mt-4 flex items-center justify-between border-t border-ink-faint pt-3">
-            <span className="font-sans text-xs font-semibold uppercase tracking-label text-ink-mute">
+            <span className="font-sans text-xs font-semibold tracking-label text-ink-mute">
               {t("game.heatmapToggle")}
             </span>
             <Button
@@ -1071,7 +1076,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
               <div
                 role="radiogroup"
                 aria-label={t("review.dialogSize")}
-                className="flex items-center gap-1 font-sans text-[10px] sm:text-xs uppercase tracking-tight"
+                className="flex items-center gap-1 font-sans text-[10px] sm:text-xs tracking-tight"
               >
                 {(["sm", "md", "lg"] as const).map((s) => (
                   <button
