@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.katago.strength import rank_to_config
 from app.core.rules.board import BLACK
 from app.core.rules.handicap import HANDICAP_TABLES
-from app.deps import CurrentSession, DbSession
+from app.deps import CurrentSession, DbSession, is_admin
 from app.engine_pool import drop_slot_owner, get_adapter
 from app.models import AnalysisCache, Game, Session
 from app.ownership import owns
@@ -43,6 +43,14 @@ async def analyze_game(
     ):
         raise HTTPException(status_code=429, detail="rate_limited")
     game = await _fetch_owned(db, game_id, sess)
+    # 진행 중인 대국의 현재 국면 분석은 곧 AI 찬스(추천 수)와 같다. 한도를 이 경로로
+    # 우회하지 못하도록, 어드민이 아니면 지난 수까지만 분석해 준다.
+    if (
+        game.status == "active"
+        and moveNum >= game.move_count
+        and not await is_admin(db, sess)
+    ):
+        raise HTTPException(status_code=403, detail="analysis_locked_during_game")
 
     res = await db.execute(
         select(AnalysisCache)

@@ -14,7 +14,10 @@ async def _signup_and_create_game(client: AsyncClient, nickname: str) -> int:
         json={"ai_rank": "5k", "handicap": 0, "user_color": "black"},
     )
     assert g.status_code == 201
-    return int(g.json()["id"])
+    gid = int(g.json()["id"])
+    # 진행 중 대국의 현재 국면은 분석이 막혀 있으므로(AI 찬스 우회 방지) 끝낸 뒤 분석한다.
+    assert (await client.post(f"/api/games/{gid}/resign")).status_code == 200
+    return gid
 
 
 @pytest.mark.asyncio

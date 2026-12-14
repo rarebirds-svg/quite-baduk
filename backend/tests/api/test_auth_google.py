@@ -87,6 +87,13 @@ async def test_link_existing_session_and_claim_its_games(
     ids = {row["id"] for row in (await client.get("/api/games")).json()}
     assert {g["id"], g2["id"]} <= ids
 
+    # 첫 연동 때 AI 찬스 50회 사용권을 한 번 받는다. 다시 로그인해도 더 받지 않는다.
+    chance = (await client.get(f"/api/games/{g2['id']}")).json()["ai_chance"]
+    assert chance["pass_remaining"] == 50
+    await _start_and_callback(client)
+    chance = (await client.get(f"/api/games/{g2['id']}")).json()["ai_chance"]
+    assert chance["pass_remaining"] == 50
+
 
 @pytest.mark.asyncio
 async def test_new_device_continues_with_old_games(

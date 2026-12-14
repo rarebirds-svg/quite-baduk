@@ -13,11 +13,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.rules.engine import build_sgf
 from app.deps import CurrentSession, DbSession, is_admin
 from app.engine_pool import game_lock, get_cached_state
+from app.entitlements import (
+    AiChanceLimitReached,
+    AiChanceStatus,
+    ai_chance_status,
+    consume_ai_chance,
+)
 from app.models import Game, Session
 from app.models import Move as MoveRow
 from app.ownership import owned_games_clause, owns
 from app.rate_limit import rate_limiter
 from app.schemas.game import (
+    AiChanceInfo,
     CreateGameRequest,
     GameDetail,
     GameSummary,
@@ -166,7 +173,20 @@ async def get_game(
         for m in res.scalars().all()
     ]
     base = GameSummary.model_validate(game, from_attributes=True)
-    return GameDetail(**base.model_dump(), moves=moves)
+    chance = (
+        _chance_info(await ai_chance_status(db, sess, game)) if owns(game, sess) else None
+    )
+    return GameDetail(**base.model_dump(), moves=moves, ai_chance=chance)
+
+
+def _chance_info(st: AiChanceStatus) -> AiChanceInfo:
+    return AiChanceInfo(
+        unlimited=st.unlimited,
+        free_per_game=st.free_per_game,
+        free_remaining=st.free_remaining,
+        pass_remaining=st.pass_remaining,
+        remaining=st.remaining,
+    )
 
 
 @router.delete("/{game_id}", status_code=204)
@@ -222,14 +242,25 @@ async def hint_endpoint(
         raise HTTPException(status_code=429, detail="rate_limited")
     game = await _fetch_owned_game(db, game_id, sess)
     async with game_lock(game.id):
+        # 락을 잡기 전에 읽은 값은 동시 요청과 겹칠 수 있으므로 다시 읽는다.
+        await db.refresh(game, ["hint_count"])
+        # AI 찬스 한도는 손님·로그인 사용자 모두 서버에서 센다(어드민 무제한).
+        # 남은 횟수가 없으면 비싼 추천 수 계산 전에 막고, 차감은 계산이 성공한 뒤에 한다.
+        if (await ai_chance_status(db, sess, game)).remaining == 0:
+            raise HTTPException(status_code=403, detail="ai_chance_limit_reached")
         state = get_cached_state(game.id)
         if state is None:
             from app.services.game_service import _replay_state
             state = await _replay_state(db, game)
         moves = await hint_service(game, state, side=state.to_move)
-        # Track hint usage for per-game history and aggregate stats.
-        game.hint_count = (game.hint_count or 0) + 1
+        try:
+            await consume_ai_chance(db, sess, game)
+        except AiChanceLimitReached:
+            # 다른 대국이 같은 계정의 마지막 사용권을 먼저 쓴 드문 경우.
+            raise HTTPException(status_code=403, detail="ai_chance_limit_reached") from None
         await db.commit()
+        status = await ai_chance_status(db, sess, game)
     return HintResponse(
-        hints=[HintMove(move=m.move, winrate=m.winrate, visits=m.visits) for m in moves]
+        hints=[HintMove(move=m.move, winrate=m.winrate, visits=m.visits) for m in moves],
+        ai_chance=_chance_info(status),
     )

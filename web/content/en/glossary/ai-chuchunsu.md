@@ -8,7 +8,7 @@ created_at: 2026-12-08
 draft_by: hand
 ---
 
-An AI suggested move is the candidate a Go AI rates best in the current position. Engines like [KataGo](/glossary/katago) read out many possible continuations, give each candidate a [win rate](/glossary/win-rate), and recommend the highest. The "AI top pick" shown on broadcast commentary and Inkbaduk's Hint button both show this move.
+An AI suggested move is the candidate a Go AI rates best in the current position. Engines like [KataGo](/glossary/katago) read out many possible continuations, give each candidate a [win rate](/glossary/win-rate), and recommend the highest. The "AI top pick" shown on broadcast commentary and Inkbaduk's AI Hint button both show this move.
 
 A suggested move is not a single fixed answer. Often several candidates are within a hair of each other, and the ranking can change with longer reading. The AI also assumes a perfect opponent, so some of its picks lead to positions that are hard for a person to follow up.
 
