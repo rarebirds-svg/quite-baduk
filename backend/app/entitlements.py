@@ -7,6 +7,7 @@
 - 무료 횟수를 다 쓰면 계정의 사용권에서 쓴다. 무제한 사용권이 유효하면 차감 없이,
   아니면 횟수 사용권(5·10·30·100회)에서 1회씩 차감한다(만료가 빠른 것부터).
 - 사용권은 계정에 붙으므로 구글 계정을 연동한 세션만 쓸 수 있다.
+- 계정마다 처음 한 번 50회 사용권(welcome_50)을 무료로 준다(:func:`grant_welcome_pass`).
 
 결제는 아직 없다. 결제 완료 처리나 운영자 지급이 생기면 :func:`grant_pass`를 부르면 된다.
 """
@@ -28,7 +29,11 @@ class PassProduct:
     code: str
     count: int | None  # None = 무제한
     valid_days: int | None = None  # None = 만료 없음
+    sellable: bool = True  # False면 판매하지 않는 지급 전용 상품
 
+
+# 계정마다 처음 한 번 무료로 주는 사용권.
+WELCOME_PRODUCT = "welcome_50"
 
 # 판매 단위. 가격·무제한 사용권의 기간은 유료화할 때 정한다(지금은 만료 없음).
 PASS_PRODUCTS: dict[str, PassProduct] = {
@@ -39,6 +44,7 @@ PASS_PRODUCTS: dict[str, PassProduct] = {
         PassProduct("pass_30", 30),
         PassProduct("pass_100", 100),
         PassProduct("pass_unlimited", None),
+        PassProduct(WELCOME_PRODUCT, 50, sellable=False),
     )
 }
 
@@ -166,3 +172,23 @@ async def grant_pass(
     db.add(row)
     await db.flush()
     return row
+
+
+def welcome_order_ref(account_id: int) -> str:
+    return f"welcome:{account_id}"
+
+
+async def grant_welcome_pass(db: AsyncSession, account_id: int) -> bool:
+    """계정에 첫 무료 사용권을 한 번만 준다(커밋은 호출자가). 새로 줬으면 True.
+
+    주문 번호를 ``welcome:<계정 id>``로 고정해, 여러 번 불려도(로그인마다, 마이그레이션
+    보충분과 겹쳐도) 계정당 한 장만 남는다.
+    """
+    ref = welcome_order_ref(account_id)
+    exists = (
+        await db.execute(select(AiChancePass.id).where(AiChancePass.order_ref == ref))
+    ).scalar_one_or_none()
+    if exists is not None:
+        return False
+    await grant_pass(db, account_id, WELCOME_PRODUCT, source="grant", order_ref=ref)
+    return True

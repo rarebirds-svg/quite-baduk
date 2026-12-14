@@ -1,4 +1,5 @@
-# AI 찬스 사용권 — 계정에 붙는 추가 횟수(5·10·30·100회)·무제한 사용권. 새 테이블만 만든다.
+# AI 찬스 사용권 — 계정에 붙는 추가 횟수(5·10·30·100회)·무제한 사용권 테이블을 만들고,
+# 이미 있는 계정에 첫 무료 50회 사용권(welcome_50)을 한 장씩 넣는다(주문 번호 welcome:<id>).
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -31,6 +32,14 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(), server_default=sa.func.now()),
     )
     op.create_index("ix_ai_chance_passes_account_id", "ai_chance_passes", ["account_id"])
+    op.execute(
+        """
+        INSERT INTO ai_chance_passes
+            (account_id, product, granted, remaining, source, order_ref, created_at)
+        SELECT id, 'welcome_50', 50, 50, 'grant', 'welcome:' || id, CURRENT_TIMESTAMP
+        FROM accounts
+        """
+    )
 
 
 def downgrade() -> None:

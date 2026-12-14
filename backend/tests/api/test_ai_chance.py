@@ -155,7 +155,9 @@ def test_pass_catalog() -> None:
         "pass_30": 30,
         "pass_100": 100,
         "pass_unlimited": None,
+        "welcome_50": 50,
     }
+    assert PASS_PRODUCTS["welcome_50"].sellable is False
 
 
 @pytest.mark.asyncio
@@ -189,3 +191,21 @@ async def test_pass_bought_after_limit_works_in_same_game(client: AsyncClient) -
         assert r.status_code == 200, r.text
         assert r.json()["ai_chance"]["remaining"] == 9 - i
     assert (await client.post(f"/api/games/{gid}/hint")).status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_welcome_pass_is_granted_once_per_account(client: AsyncClient) -> None:
+    from app import db as db_module
+    from app.entitlements import grant_welcome_pass
+
+    await _start(client, "chance_welcome")
+    acc = await _link_account(client)
+    async with db_module.AsyncSessionLocal() as db:
+        assert await grant_welcome_pass(db, acc) is True
+        assert await grant_welcome_pass(db, acc) is False
+        await db.commit()
+    async with db_module.AsyncSessionLocal() as db:
+        rows = (await db.execute(select(AiChancePass))).scalars().all()
+    assert [(r.product, r.remaining, r.order_ref) for r in rows] == [
+        ("welcome_50", 50, f"welcome:{acc}")
+    ]

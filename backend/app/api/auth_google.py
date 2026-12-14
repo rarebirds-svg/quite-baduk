@@ -37,6 +37,7 @@ from app.config import settings
 from app.core.analytics.funnel import request_locale
 from app.core.nickname import InvalidNickname
 from app.deps import COOKIE_SESSION, CurrentSession, DbSession
+from app.entitlements import grant_welcome_pass
 from app.models import Account, Game, Session, SessionHistory
 from app.rate_limit import rate_limiter
 
@@ -189,6 +190,8 @@ async def _upsert_account(db: AsyncSession, info: dict[str, Any]) -> Account:
             acc.display_name = str(name)[:64]
         acc.last_login_at = _dt.datetime.utcnow()
     await db.flush()
+    # 계정당 한 번, 첫 AI 찬스 50회 사용권. 이미 받았으면 아무것도 하지 않는다.
+    await grant_welcome_pass(db, acc.id)
     return acc
 
 
