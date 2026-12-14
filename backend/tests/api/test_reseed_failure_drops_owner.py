@@ -102,6 +102,8 @@ async def test_analyze_failure_drops_previous_owner(client: AsyncClient) -> None
     first = (await client.post("/api/games", json=body)).json()
     second = (await client.post("/api/games", json=body)).json()
     first_id, second_id = int(first["id"]), int(second["id"])
+    # 진행 중 대국의 현재 국면 분석은 막혀 있으므로 첫 대국은 끝낸다.
+    assert (await client.post(f"/api/games/{first_id}/resign")).status_code == 200
 
     adapter = await get_adapter(first_id)
     assert is_adapter_owner(second_id)

@@ -13,7 +13,7 @@ import {
 } from "@/lib/ws";
 import { useGameStore, UNDO_LIMIT, emaWinrate } from "@/store/gameStore";
 import { useAuthStore } from "@/store/authStore";
-import { api } from "@/lib/api";
+import { api, errorMessageKey } from "@/lib/api";
 import { setSessionToken } from "@/lib/sessionToken";
 import { applyMoveWithCaptures, gtpToXy, xyToGtp } from "@/lib/board";
 import { useT, useLocale } from "@/lib/i18n";
@@ -74,6 +74,15 @@ interface GameMeta {
   ai_style: string;
   ai_player: string | null;
   handicap: number;
+  ai_chance?: AiChanceInfo | null;
+}
+
+interface AiChanceInfo {
+  unlimited: boolean;
+  free_per_game: number;
+  free_remaining: number;
+  pass_remaining: number;
+  remaining: number | null;
 }
 
 export default function GamePlayScreen({ gameId }: { gameId: number }) {
@@ -103,6 +112,8 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
     useState<{ move: string; winrate: number; visits: number }[]>([]);
   const [hintWinrate, setHintWinrate] = useState<number | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
+  // AI 찬스 상태(서버가 센다). null = 아직 모름.
+  const [aiChance, setAiChance] = useState<AiChanceInfo | null>(null);
   // 힌트 발견 유도 — A: 첫 대국 1회 코치마크, B: 같은 자리 장고 시 프롬프트.
   const [hintCoachmark, setHintCoachmark] = useState(false);
   const [hintHesitation, setHintHesitation] = useState(false);
@@ -178,6 +189,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
     api<GameMeta>(`/api/games/${gameId}`).then((detail) => {
       resetGame(detail.board_size);
       setMeta(detail);
+      setAiChance(detail.ai_chance ?? null);
     });
   }, [gameId, resetGame]);
 
@@ -517,15 +529,27 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
       const r = await api<{
         hints: { move: string; winrate: number; visits: number }[];
         winrate?: number;
+        ai_chance?: AiChanceInfo | null;
       }>(`/api/games/${gameId}/hint`, { method: "POST" });
+      if (r.ai_chance) setAiChance(r.ai_chance);
       setHint(r.hints);
       setHintWinrate(
         typeof r.winrate === "number"
           ? r.winrate
           : r.hints[0]?.winrate ?? null
       );
-    } catch {
-      toast.error(t("errors.validation"));
+    } catch (e) {
+      const key = errorMessageKey(e);
+      if (key === "ai_chance_limit_reached") {
+        setAiChance((c) =>
+          c ? { ...c, free_remaining: 0, pass_remaining: 0, remaining: 0 } : c
+        );
+        toast.error(t("errors.ai_chance_limit_reached"));
+      } else if (key === "rate_limited") {
+        toast.error(t("errors.rate_limited"));
+      } else {
+        toast.error(t("errors.validation"));
+      }
     } finally {
       setHintLoading(false);
     }
@@ -690,7 +714,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
 
         {hintCoachmark && !g.gameOver && (
           <HintNudge
-            message={t("game.hintCoachmark")}
+            message={t("game.hintCoachmark", { n: aiChance?.free_per_game ?? 3 })}
             onDismiss={dismissCoachmark}
             dismissLabel={t("game.hintNudgeDismiss")}
           />
@@ -804,6 +828,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
             onEstimate={requestEstimate}
             disabled={g.gameOver || g.aiThinking || replaced}
             undosRemaining={Math.max(0, UNDO_LIMIT - g.undoCount)}
+            hintsRemaining={aiChance ? aiChance.remaining : undefined}
             scoringAvailable={g.endgamePhase && !g.gameOver}
             hintLoading={hintLoading}
             estimateLoading={estimateLoading}

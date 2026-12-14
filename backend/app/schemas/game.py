@@ -61,8 +61,19 @@ class MoveEntry(BaseModel):
     is_undone: bool
 
 
+class AiChanceInfo(BaseModel):
+    unlimited: bool
+    free_per_game: int
+    free_remaining: int
+    pass_remaining: int
+    # 이 대국에서 지금 더 쓸 수 있는 횟수(무료 + 사용권). None = 무제한.
+    remaining: int | None
+
+
 class GameDetail(GameSummary):
     moves: list[MoveEntry]
+    # 요청한 세션 기준 AI 찬스(힌트) 상태. 대국 당사자가 아니면 None.
+    ai_chance: AiChanceInfo | None = None
 
 
 class HintMove(BaseModel):
@@ -73,6 +84,8 @@ class HintMove(BaseModel):
 
 class HintResponse(BaseModel):
     hints: list[HintMove]
+    # 이번 사용을 반영한 AI 찬스 상태.
+    ai_chance: AiChanceInfo | None = None
 
 
 class AnalysisResponse(BaseModel):

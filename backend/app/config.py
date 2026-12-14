@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     # (abandoned)으로 바꾼다 — 2026-12-13 운영 결정 1시간. 0이면 끈다.
     stale_game_idle_sec: int = 3600
     stale_game_check_interval_sec: int = 300
+    # 어드민이 아닌 사용자(손님 포함)에게 대국 한 판마다 무료로 주는 AI 찬스(힌트) 횟수.
+    # 이를 넘으면 계정의 사용권(app/entitlements.py)에서 차감한다.
+    ai_chance_free_per_game: int = 3
     # 관리자 관전 형세판단 전용 엔진 — 이만큼 안 쓰면 내려서 메모리를 돌려준다.
     admin_analysis_idle_sec: int = 600
     # When unset, cookie_secure is True in production and False otherwise.

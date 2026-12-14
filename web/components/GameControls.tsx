@@ -45,6 +45,11 @@ export interface GameControlsProps {
   onEstimate?: () => void;
   disabled?: boolean;
   undosRemaining?: number;
+  /**
+   * 이 대국에서 더 쓸 수 있는 AI 찬스 횟수(무료 + 사용권). null이면 무제한,
+   * undefined면 아직 모름(표시하지 않음). 0이면 버튼을 끈다.
+   */
+  hintsRemaining?: number | null;
   scoringAvailable?: boolean;
   /**
    * True while a hint request is in flight. The hint button shows a
@@ -67,6 +72,7 @@ export default function GameControls({
   onEstimate,
   disabled,
   undosRemaining,
+  hintsRemaining,
   scoringAvailable,
   hintLoading,
   estimateLoading,
@@ -76,6 +82,10 @@ export default function GameControls({
     Boolean(disabled) ||
     (typeof undosRemaining === "number" && undosRemaining <= 0);
   const scoreDisabled = Boolean(disabled) || !scoringAvailable;
+  const hintDisabled =
+    Boolean(disabled) ||
+    Boolean(hintLoading) ||
+    (typeof hintsRemaining === "number" && hintsRemaining <= 0);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -97,7 +107,7 @@ export default function GameControls({
       }
       if (k === "h") {
         e.preventDefault();
-        if (!hintLoading) onHint();
+        if (!hintDisabled) onHint();
       }
       if (k === "e" && onEstimate) {
         e.preventDefault();
@@ -120,7 +130,7 @@ export default function GameControls({
     disabled,
     undoDisabled,
     scoreDisabled,
-    hintLoading,
+    hintDisabled,
     estimateLoading,
   ]);
 
@@ -170,7 +180,7 @@ export default function GameControls({
         </Button>
         <Button
           onClick={onHint}
-          disabled={disabled || hintLoading}
+          disabled={hintDisabled}
           variant="outline"
           className={`${BTN} text-accent border-accent`}
           aria-busy={hintLoading || undefined}
@@ -179,6 +189,14 @@ export default function GameControls({
           <IconHint />
           <span className={LABEL}>
             {hintLoading ? t("game.hintLoading") : t("game.hint")}
+            {!hintLoading && typeof hintsRemaining === "number" && (
+              <span
+                className="ml-1 font-mono tabular-nums text-ink-mute"
+                aria-label={t("game.hintRemainingAria", { n: hintsRemaining })}
+              >
+                {hintsRemaining}
+              </span>
+            )}
           </span>
           <Key k="H" />
         </Button>

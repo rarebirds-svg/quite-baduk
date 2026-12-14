@@ -53,6 +53,8 @@ async def test_analyze_at_early_move_differs_from_latest(
         for c in coords:
             await place_move(db, game=game, session=sess, coord=c)
 
+    # 진행 중 대국의 현재 국면 분석은 막혀 있으므로(AI 찬스 우회 방지) 끝낸 뒤 분석한다.
+    assert (await client.post(f"/api/games/{gid}/resign")).status_code == 200
     # Hit the analyze endpoint at moveNum=2 and at the latest moveNum
     r2 = await client.post(f"/api/games/{gid}/analyze?moveNum=2")
     r_latest = await client.post(f"/api/games/{gid}/analyze?moveNum=10")
