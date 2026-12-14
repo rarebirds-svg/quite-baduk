@@ -172,3 +172,20 @@ async def test_analyze_current_position_blocked_during_game(client: AsyncClient)
 async def test_admin_may_analyze_during_game(client: AsyncClient) -> None:
     gid = await _start(client, "레어버드")
     assert (await client.post(f"/api/games/{gid}/analyze?moveNum=0")).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_pass_bought_after_limit_works_in_same_game(client: AsyncClient) -> None:
+    """무료 3회를 다 써서 막힌 뒤 사용권을 사면, 같은 대국에서도 대국당 제한과 무관하게 쓴다."""
+    gid = await _start(client, "chance_buy_later")
+    acc = await _link_account(client)
+    for _ in range(settings.ai_chance_free_per_game):
+        assert (await client.post(f"/api/games/{gid}/hint")).status_code == 200
+    assert (await client.post(f"/api/games/{gid}/hint")).status_code == 403
+    await _grant(acc, "pass_10")
+    assert (await client.get(f"/api/games/{gid}")).json()["ai_chance"]["remaining"] == 10
+    for i in range(10):
+        r = await client.post(f"/api/games/{gid}/hint")
+        assert r.status_code == 200, r.text
+        assert r.json()["ai_chance"]["remaining"] == 9 - i
+    assert (await client.post(f"/api/games/{gid}/hint")).status_code == 403
