@@ -829,6 +829,15 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
             disabled={g.gameOver || g.aiThinking || replaced}
             undosRemaining={Math.max(0, UNDO_LIMIT - g.undoCount)}
             hintsRemaining={aiChance ? aiChance.remaining : undefined}
+            hintBreakdown={
+              aiChance
+                ? {
+                    free: aiChance.free_remaining,
+                    pass: aiChance.pass_remaining,
+                    unlimited: aiChance.unlimited,
+                  }
+                : null
+            }
             scoringAvailable={g.endgamePhase && !g.gameOver}
             hintLoading={hintLoading}
             estimateLoading={estimateLoading}

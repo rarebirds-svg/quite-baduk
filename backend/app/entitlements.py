@@ -68,7 +68,7 @@ class AiChanceStatus:
         return self.free_remaining + self.pass_remaining
 
 
-def _now() -> dt.datetime:
+def now_utc_naive() -> dt.datetime:
     # DB 시각은 naive UTC로 저장된다.
     return dt.datetime.now(dt.UTC).replace(tzinfo=None)
 
@@ -80,13 +80,13 @@ def _active_passes(account_id: int, now: dt.datetime) -> Select[AiChancePass]:
     )
 
 
-async def _account_passes(
+async def account_passes(
     db: AsyncSession, account_id: int | None
 ) -> tuple[bool, int]:
     """(유효한 무제한 사용권 여부, 횟수 사용권 잔여 합계)."""
     if account_id is None:
         return False, 0
-    now = _now()
+    now = now_utc_naive()
     sub = _active_passes(account_id, now).subquery()
     row = (
         await db.execute(
@@ -104,7 +104,7 @@ async def ai_chance_status(db: AsyncSession, sess: Session, game: Game) -> AiCha
     free_remaining = max(0, free - (game.hint_count or 0))
     if await is_admin(db, sess):
         return AiChanceStatus(True, free, free_remaining, 0)
-    unlimited, pass_remaining = await _account_passes(db, sess.account_id)
+    unlimited, pass_remaining = await account_passes(db, sess.account_id)
     return AiChanceStatus(unlimited, free, free_remaining, pass_remaining)
 
 
@@ -118,7 +118,7 @@ async def consume_ai_chance(db: AsyncSession, sess: Session, game: Game) -> None
     if not status.unlimited and status.free_remaining <= 0:
         if sess.account_id is None:
             raise AiChanceLimitReached
-        now = _now()
+        now = now_utc_naive()
         candidates = (
             await db.execute(
                 _active_passes(sess.account_id, now)
@@ -156,7 +156,7 @@ async def grant_pass(
     """계정에 사용권을 지급한다(커밋은 호출자가). 결제 완료·운영자 지급에서 쓴다."""
     product = PASS_PRODUCTS[product_code]
     expires_at = (
-        _now() + dt.timedelta(days=product.valid_days)
+        now_utc_naive() + dt.timedelta(days=product.valid_days)
         if product.valid_days is not None
         else None
     )

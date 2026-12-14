@@ -23,6 +23,7 @@ export default function AccountLink({ className = "" }: { className?: string }) 
   const setSession = useAuthStore((s) => s.setSession);
   const enabled = useGoogleLinkEnabled(); // 앱 셸은 항상 false(OAuth 리다이렉트는 후속 과제)
   const [busy, setBusy] = useState(false);
+  const [wallet, setWallet] = useState<AiChanceWallet | null>(null);
 
   // 구글에서 돌아온 결과(?linked=1 / ?link_error=)를 한 번 알리고 URL을 정리한다.
   useEffect(() => {
@@ -40,6 +41,12 @@ export default function AccountLink({ className = "" }: { className?: string }) 
     router.replace("/settings");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
+
+  const accountKey = session?.account?.email ?? (session?.account ? "linked" : "none");
+  useEffect(() => {
+    if (!session) return;
+    api<AiChanceWallet>("/api/ai-chance").then(setWallet).catch(() => setWallet(null));
+  }, [session, accountKey]);
 
   if (!enabled || IS_APP_SHELL) return null;
   const account = session?.account ?? null;
@@ -69,6 +76,7 @@ export default function AccountLink({ className = "" }: { className?: string }) 
             {t("settings.account.linkedAs", { email: account.email ?? "Google" })}
           </p>
           <p className="font-sans text-xs text-ink-mute">{t("settings.account.linkedHint")}</p>
+          {wallet && <ChanceWallet wallet={wallet} />}
           <Button variant="outline" size="sm" className="self-start" onClick={unlink} disabled={busy}>
             <Unlink size={16} strokeWidth={1.5} aria-hidden />
             {t("settings.account.unlink")}
@@ -77,6 +85,7 @@ export default function AccountLink({ className = "" }: { className?: string }) 
       ) : (
         <>
           <p className="font-sans text-xs text-ink-mute">{t("settings.account.hint")}</p>
+          <p className="font-sans text-xs text-ink-mute">{t("settings.account.chanceWelcome")}</p>
           <Button asChild size="sm" className="self-start">
             <a href={`${GOOGLE_START}?next=/settings`}>
               <Link2 size={16} strokeWidth={1.5} aria-hidden />
@@ -85,6 +94,34 @@ export default function AccountLink({ className = "" }: { className?: string }) 
           </Button>
         </>
       )}
+    </div>
+  );
+}
+
+interface AiChanceWallet {
+  admin: boolean;
+  linked: boolean;
+  free_per_game: number;
+  unlimited: boolean;
+  pass_remaining: number;
+}
+
+function ChanceWallet({ wallet }: { wallet: AiChanceWallet }) {
+  const t = useT();
+  const value = wallet.unlimited
+    ? t("settings.account.chanceUnlimited")
+    : wallet.pass_remaining > 0
+      ? t("settings.account.chanceRemaining", { n: wallet.pass_remaining })
+      : t("settings.account.chanceNone");
+  return (
+    <div className="flex flex-col gap-1 border-t border-ink-faint pt-2">
+      <p className="flex items-baseline justify-between gap-3 font-sans text-sm text-ink">
+        <span>{t("settings.account.chanceHeading")}</span>
+        <span className="font-sans tabular-nums">{value}</span>
+      </p>
+      <p className="font-sans text-xs text-ink-mute">
+        {t("settings.account.chanceFree", { n: wallet.free_per_game })}
+      </p>
     </div>
   );
 }

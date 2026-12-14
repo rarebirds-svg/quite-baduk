@@ -50,6 +50,8 @@ export interface GameControlsProps {
    * undefined면 아직 모름(표시하지 않음). 0이면 버튼을 끈다.
    */
   hintsRemaining?: number | null;
+  /** 무료·사용권 나눠 보기. 있으면 버튼은 "2+50", 넓은 화면엔 설명 한 줄을 붙인다. */
+  hintBreakdown?: { free: number; pass: number; unlimited: boolean } | null;
   scoringAvailable?: boolean;
   /**
    * True while a hint request is in flight. The hint button shows a
@@ -73,6 +75,7 @@ export default function GameControls({
   disabled,
   undosRemaining,
   hintsRemaining,
+  hintBreakdown,
   scoringAvailable,
   hintLoading,
   estimateLoading,
@@ -147,7 +150,16 @@ export default function GameControls({
       ? "grid-cols-5"
       : "grid-cols-4";
 
+  const breakdownLine = hintBreakdown
+    ? hintBreakdown.unlimited
+      ? t("game.hintUnlimited")
+      : hintBreakdown.pass > 0
+        ? t("game.hintBreakdown", { free: hintBreakdown.free, pass: hintBreakdown.pass })
+        : null
+    : null;
+
   return (
+    <div>
     <div className={`grid gap-2 ${gridClass} md:grid-cols-2`}>
         <Button
           onClick={onPass}
@@ -194,7 +206,9 @@ export default function GameControls({
                 className="ml-1 font-mono tabular-nums text-ink-mute"
                 aria-label={t("game.hintRemainingAria", { n: hintsRemaining })}
               >
-                {hintsRemaining}
+                {hintBreakdown && hintBreakdown.pass > 0
+                  ? `${hintBreakdown.free}+${hintBreakdown.pass}`
+                  : hintsRemaining}
               </span>
             )}
           </span>
@@ -262,6 +276,12 @@ export default function GameControls({
           </span>
           <Key k="R" />
         </Button>
+    </div>
+    {breakdownLine && (
+      <p className="mt-2 hidden font-sans text-xs tabular-nums text-ink-mute md:block">
+        {t("game.hint")} · {breakdownLine}
+      </p>
+    )}
     </div>
   );
 }
