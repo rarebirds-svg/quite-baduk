@@ -23,3 +23,6 @@ class Account(Base):
     display_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     last_login_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    # 새 대국에서 마지막으로 고른 '급수'(AI 상대 기력, 예: "5k"). 다른 기기·재접속 시
+    # 새 대국 화면 기본값으로 쓴다. 대국을 만들 때마다 갱신된다(마이그레이션 0023).
+    preferred_ai_rank: Mapped[str | None] = mapped_column(String(8), nullable=True)

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import structlog
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.katago.strength import SUPPORTED_AI_RANKS, rank_to_config
@@ -36,7 +36,7 @@ from app.engine_pool import (
     release_game,
     set_adapter_owner,
 )
-from app.models import Game, Session
+from app.models import Account, Game, Session
 from app.models import Move as MoveRow
 from app.ownership import owns
 
@@ -167,6 +167,14 @@ async def create_game(
         status="active",
     )
     db.add(game)
+    if session.account_id is not None:
+        # 계정 사용자는 고른 급수를 기억해 다른 기기·재접속 때 기본값으로 쓴다.
+        # 대국 행과 같은 커밋에 실어 SQLite 쓰기를 한 번으로 유지한다.
+        await db.execute(
+            update(Account)
+            .where(Account.id == session.account_id)
+            .values(preferred_ai_rank=ai_rank)
+        )
     await db.commit()
     await db.refresh(game)
 

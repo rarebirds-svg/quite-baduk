@@ -10,24 +10,24 @@ from app.schema_status import head_revision, migration_status
 
 
 def test_head_revision_is_latest_migration_file() -> None:
-    assert head_revision() == "0022"
+    assert head_revision() == "0023"
 
 
 @pytest.mark.asyncio
 async def test_status_unknown_without_alembic_table(db_session: AsyncSession) -> None:
     # create_all로 만든 테스트 DB엔 alembic_version이 없다 → 판단 불가(None), 장애 아님.
     st = await migration_status(db_session)
-    assert st["current"] is None and st["head"] == "0022" and st["pending"] is None
+    assert st["current"] is None and st["head"] == "0023" and st["pending"] is None
 
 
 @pytest.mark.asyncio
 async def test_status_pending_when_behind_head(db_session: AsyncSession) -> None:
     await db_session.execute(text("CREATE TABLE alembic_version (version_num VARCHAR(32))"))
-    await db_session.execute(text("INSERT INTO alembic_version VALUES ('0021')"))
+    await db_session.execute(text("INSERT INTO alembic_version VALUES ('0022')"))
     await db_session.commit()
     st = await migration_status(db_session)
-    assert st == {"current": "0021", "head": "0022", "pending": True}
-    await db_session.execute(text("UPDATE alembic_version SET version_num='0022'"))
+    assert st == {"current": "0022", "head": "0023", "pending": True}
+    await db_session.execute(text("UPDATE alembic_version SET version_num='0023'"))
     await db_session.commit()
     assert (await migration_status(db_session))["pending"] is False
 
@@ -35,12 +35,12 @@ async def test_status_pending_when_behind_head(db_session: AsyncSession) -> None
 @pytest.mark.asyncio
 async def test_health_reports_migrations(client: AsyncClient, db_session: AsyncSession) -> None:
     body = (await client.get("/api/health")).json()
-    assert body["migrations"]["head"] == "0022"
+    assert body["migrations"]["head"] == "0023"
     assert body["status"] == "ok"  # 판단 불가는 degraded로 내리지 않는다
 
     await db_session.execute(text("CREATE TABLE alembic_version (version_num VARCHAR(32))"))
-    await db_session.execute(text("INSERT INTO alembic_version VALUES ('0021')"))
+    await db_session.execute(text("INSERT INTO alembic_version VALUES ('0022')"))
     await db_session.commit()
     body = (await client.get("/api/health")).json()
-    assert body["migrations"] == {"current": "0021", "head": "0022", "pending": True}
+    assert body["migrations"] == {"current": "0022", "head": "0023", "pending": True}
     assert body["status"] == "degraded"
