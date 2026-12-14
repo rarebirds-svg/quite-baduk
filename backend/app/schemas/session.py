@@ -8,6 +8,8 @@ class SessionCreateRequest(BaseModel):
 class AccountPublic(BaseModel):
     provider: str
     email: str | None = None
+    # 새 대국 화면의 '급수'(AI 상대 기력) 기본값. 아직 고른 적이 없으면 None.
+    preferred_rank: str | None = None
 
 
 class SessionPublic(BaseModel):

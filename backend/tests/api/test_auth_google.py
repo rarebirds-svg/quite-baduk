@@ -78,7 +78,7 @@ async def test_link_existing_session_and_claim_its_games(
 
     me = (await client.get("/api/session")).json()
     assert me["nickname"] == "alice"  # 닉네임은 그대로
-    assert me["account"] == {"provider": "google", "email": "u@x.io"}
+    assert me["account"] == {"provider": "google", "email": "u@x.io", "preferred_rank": None}
 
     # 새 대국은 계정에 귀속되고, 예전 대국도 소급 귀속된다 → export에 둘 다.
     g2 = (await client.post(
@@ -241,3 +241,38 @@ async def test_non_admin_email_stays_regular(
     await client.post("/api/session", json={"nickname": "someone"})
     await _start_and_callback(client)
     assert (await client.get("/api/admin/me")).json() == {"is_admin": False}
+
+
+@pytest.mark.asyncio
+async def test_account_remembers_last_rank_across_devices(
+    client: AsyncClient, google_on: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _mock_google(monkeypatch)
+    await client.post("/api/session", json={"nickname": "alice"})
+    # 연동 전 대국은 계정이 없어 기억하지 않는다.
+    await client.post(
+        "/api/games", json={"ai_rank": "3k", "handicap": 0, "user_color": "black"}
+    )
+    await _start_and_callback(client)
+    assert (await client.get("/api/session")).json()["account"]["preferred_rank"] is None
+
+    await client.post(
+        "/api/games", json={"ai_rank": "2d", "handicap": 0, "user_color": "black"}
+    )
+    assert (await client.get("/api/session")).json()["account"]["preferred_rank"] == "2d"
+
+    # 다른 기기에서 구글로 다시 들어와도 같은 급수가 기본값으로 온다.
+    await client.post("/api/session/end")
+    client.cookies.clear()
+    await _start_and_callback(client, next_path="/game/new")
+    me = (await client.get("/api/session")).json()
+    assert me["account"]["preferred_rank"] == "2d"
+
+
+@pytest.mark.asyncio
+async def test_guest_session_has_no_remembered_rank(client: AsyncClient) -> None:
+    await client.post("/api/session", json={"nickname": "bob"})
+    await client.post(
+        "/api/games", json={"ai_rank": "2d", "handicap": 0, "user_color": "black"}
+    )
+    assert (await client.get("/api/session")).json()["account"] is None

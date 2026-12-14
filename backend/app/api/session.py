@@ -146,7 +146,11 @@ async def read_session(
             await db.execute(select(Account).where(Account.id == sess.account_id))
         ).scalar_one_or_none()
         if acc is not None:
-            account = AccountPublic(provider=acc.provider, email=acc.email)
+            account = AccountPublic(
+                provider=acc.provider,
+                email=acc.email,
+                preferred_rank=acc.preferred_ai_rank,
+            )
     return SessionPublic(id=sess.id, nickname=sess.nickname, account=account)
 
 

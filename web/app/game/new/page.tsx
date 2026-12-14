@@ -67,7 +67,15 @@ export default function NewGamePage() {
   useEffect(() => {
     (async () => {
       try {
-        await api("/api/session");
+        const me = await api<{
+          account?: { preferred_rank?: string | null } | null;
+        }>("/api/session");
+        // 구글 계정 사용자는 마지막으로 고른 급수를 기본값으로 채운다.
+        // 비로그인(닉네임) 세션은 account가 없어 기존 기본값 그대로다.
+        const remembered = me.account?.preferred_rank;
+        if (remembered && (RANKS as readonly string[]).includes(remembered)) {
+          setRank(remembered as Rank);
+        }
         setAuthed(true);
       } catch {
         setAuthed(false);
