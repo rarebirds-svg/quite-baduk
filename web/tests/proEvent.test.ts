@@ -78,3 +78,16 @@ describe("formatProEvent — 일반 base", () => {
     expect(formatProEvent("All Japan #1", null, "ko")).toBe("All Japan #1");
   });
 });
+
+describe("formatProEvent — 홈 추천에 뜨는 일본 기전", () => {
+  it("테이케이배 계열을 한글로", () => {
+    expect(formatProEvent("5th Teikei Legend Cup", "Final", "ko")).toBe("제5회 테이케이 레전드배");
+    expect(formatProEvent("5th Teikei Shunei Cup Final", null, "ko")).toBe(
+      "제5회 테이케이 슌에이배 결승",
+    );
+    expect(formatProEvent("5th Teikei Woman's Legend Cup", null, "ko")).toBe(
+      "제5회 테이케이 여자 레전드배",
+    );
+    expect(formatProEvent("5th Teikei Legend Cup", "Final", "en")).toBe("5th Teikei Legend Cup");
+  });
+});

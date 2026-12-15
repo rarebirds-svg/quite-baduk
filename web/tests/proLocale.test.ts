@@ -21,6 +21,14 @@ describe("localizeRank", () => {
     expect(localizeRank("9p, Kisei, Judan, Oza", "ko")).toBe("9단");
     expect(localizeRank("7d", "ko")).toBe("7단");
   });
+  it("ko: 단 없이 타이틀만 적힌 기록은 타이틀을 한글로", () => {
+    expect(localizeRank("Honinbo", "ko")).toBe("본인방");
+    expect(localizeRank("Meijin/Gosei", "ko")).toBe("명인·고세이");
+    expect(localizeRank("Kisei, Judan", "ko")).toBe("기성·십단");
+    // 낯선 표기가 섞이면 원문 그대로.
+    expect(localizeRank("Honinbo, insei", "ko")).toBe("Honinbo, insei");
+    expect(localizeRank("Honinbo", "en")).toBe("Honinbo");
+  });
   it("ko: 비표준/빈값", () => {
     expect(localizeRank("insei", "ko")).toBe("insei");
     expect(localizeRank(null, "ko")).toBe("");
