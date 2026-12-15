@@ -62,3 +62,30 @@ async def test_analyze_403_when_other_session(client: AsyncClient) -> None:
         assert r.status_code == 403
     finally:
         await other.aclose()
+
+
+@pytest.mark.asyncio
+async def test_analyze_survives_concurrent_cache_insert(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """같은 수 분석이 겹쳐 다른 요청이 캐시 행을 먼저 넣어도 500이 아니라 200이다 (#150)."""
+    from app import db as db_module
+    from app.core.katago.mock import MockKataGoAdapter
+    from app.models import AnalysisCache
+
+    gid = await _signup_and_create_game(client, "analyzer_race")
+    original = MockKataGoAdapter.analyze
+
+    async def analyze_then_lose_race(self, **kwargs):  # type: ignore[no-untyped-def]
+        result = await original(self, **kwargs)
+        # 분석이 도는 사이 겹친 요청이 먼저 캐시를 저장한 상황을 만든다.
+        async with db_module.AsyncSessionLocal() as other:
+            other.add(AnalysisCache(game_id=gid, move_number=0, payload="{}"))
+            await other.commit()
+        return result
+
+    monkeypatch.setattr(MockKataGoAdapter, "analyze", analyze_then_lose_race)
+
+    r = await client.post(f"/api/games/{gid}/analyze?moveNum=0")
+    assert r.status_code == 200
+    assert "winrate" in r.json()

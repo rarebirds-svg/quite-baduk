@@ -4,6 +4,7 @@ import json
 
 from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.katago.strength import rank_to_config
@@ -115,5 +116,10 @@ async def analyze_game(
         payload=json.dumps(response.model_dump()),
     )
     db.add(cache)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        # A concurrent request for the same move stored its row first (#150).
+        # Our result is equally valid — keep theirs cached and return ours.
+        await db.rollback()
     return response
