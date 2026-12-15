@@ -34,6 +34,7 @@ JOBS=(
   "analytics-weekly|analytics-weekly-runs.log|691200|analytics-weekly 종료"  # 8d
   "news-hook|news-hook-runs.log|691200|news-hook 종료"  # 8d (plist 주 1회 일 05:00, 7d 주기 + 1d 마진)
   "backup|backup.out.log|108000|backup 완료"                        # 30h
+  "approval-listener|approval-listener-runs.log|7200|approval-listener 종료"  # 2h (1분 주기, 승인 실행이 최장 1h 슬롯을 점유)
 )
 
 now=$(date +%s)

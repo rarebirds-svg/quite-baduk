@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 1분마다 승인 전용 텔레그램 봇의 답장을 확인해 승인 카드를 처리하는 launchd 작업 정의. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.inkbaduk.approval-listener</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>/Users/daegong/projects/baduk/ops/approval-listener.py</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>60</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/daegong/projects/baduk/docs/ops/state/log/approval-listener.err.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/daegong/projects/baduk/docs/ops/state/log/approval-listener.err.log</string>
+</dict>
+</plist>

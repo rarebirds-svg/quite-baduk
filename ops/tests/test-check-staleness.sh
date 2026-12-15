@@ -22,7 +22,7 @@ make_fixture() {
   local logdir="$root/docs/ops/state/log"
   local recent
   recent=$(ts_ago 600)
-  for job in orchestrator dev-cycle content-draft content-ingest analytics-weekly news-hook; do
+  for job in orchestrator dev-cycle content-draft content-ingest analytics-weekly news-hook approval-listener; do
     {
       echo "[$recent] $job 시작"
       echo "[$recent] $job 종료"
