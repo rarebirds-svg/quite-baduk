@@ -209,3 +209,22 @@ async def test_welcome_pass_is_granted_once_per_account(client: AsyncClient) -> 
     assert [(r.product, r.remaining, r.order_ref) for r in rows] == [
         ("welcome_50", 50, f"welcome:{acc}")
     ]
+
+
+@pytest.mark.asyncio
+async def test_wallet_shows_pass_balance(client: AsyncClient) -> None:
+    await _start(client, "chance_wallet")
+    w = (await client.get("/api/ai-chance")).json()
+    assert w["linked"] is False and w["pass_remaining"] == 0 and w["passes"] == []
+    assert w["free_per_game"] == settings.ai_chance_free_per_game
+    acc = await _link_account(client)
+    await _grant(acc, "pass_10")
+    await _grant(acc, "pass_unlimited")
+    w = (await client.get("/api/ai-chance")).json()
+    assert w["linked"] is True and w["unlimited"] is True and w["pass_remaining"] == 10
+    assert [p["product"] for p in w["passes"]] == ["pass_10", "pass_unlimited"]
+
+
+@pytest.mark.asyncio
+async def test_wallet_requires_session(client: AsyncClient) -> None:
+    assert (await client.get("/api/ai-chance")).status_code == 401

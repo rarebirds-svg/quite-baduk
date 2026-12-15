@@ -107,6 +107,7 @@ def create_app() -> FastAPI:
     from app.api import admin_pro as admin_pro_router
     from app.api import admin_search as admin_search_router
     from app.api import admin_spectate as admin_spectate_router
+    from app.api import ai_chance as ai_chance_router
     from app.api import analysis as analysis_router
     from app.api import analytics as analytics_router
     from app.api import auth_google as auth_google_router
@@ -122,6 +123,7 @@ def create_app() -> FastAPI:
     app.include_router(session_router.router)
     app.include_router(auth_google_router.router)
     app.include_router(games_router.router)
+    app.include_router(ai_chance_router.router)
     app.include_router(analysis_router.router)
     app.include_router(analytics_router.router)
     app.include_router(stats_router.router)
