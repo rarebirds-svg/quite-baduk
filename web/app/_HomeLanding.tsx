@@ -9,6 +9,7 @@ import type { NewsHookData } from "@/lib/newsHook";
 import { ClusterLinks } from "@/components/editorial/ClusterLinks";
 import QuickStartForm from "@/components/QuickStartForm";
 import { DailyPreviewCard } from "@/components/editorial/DailyPreviewCard";
+import { FreshProGames } from "@/components/editorial/FreshProGames";
 
 export default function HomeLanding({ newsHook }: { newsHook: NewsHookData | null }) {
   const t = useT();
@@ -86,6 +87,9 @@ export default function HomeLanding({ newsHook }: { newsHook: NewsHookData | nul
 
       {/* 오늘의 한 수 — 대국을 시작하지 않아도 매일 들러 한 문제 풀고 가는 루틴. */}
       <DailyPreviewCard className="mt-14 md:mt-16" />
+
+      {/* 새로 들어온 기보 — 매주 수집되는 프로 기보 중 볼 만한 3건을 골라 관전으로 잇는다. */}
+      <FreshProGames className="mt-14 md:mt-16" />
 
       {/* Value props — editorial 3-column lede */}
       <section className="mt-20 md:mt-24">
