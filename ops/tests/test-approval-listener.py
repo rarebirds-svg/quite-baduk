@@ -156,6 +156,9 @@ class HandleTest(unittest.TestCase):
         self.assertEqual("".join(self.said).count("가"), 8000)
         self.assertIn("끝", "".join(self.said))
         self.assertLess(max(map(len, self.said)), 4096)
+        self.go(msg("승인", date=al.offered()[A][1] + 5,
+                    reply_to_message={"text": self.said[-1], "from": {"is_bot": True}}))
+        self.assertEqual(self.ran, [(A, "승인")])
 
     def test_broken_offer_file_shows_again(self):
         al.OFFERED.write_text("{", encoding="utf-8")

@@ -205,7 +205,8 @@ def handle(updates: list[dict], owner: str, say, run=execute) -> None:
                 and not saw_offer(card_id, fingerprint, sent_at[card_id])):
             body = card.strip()
             parts = [body[i:i + 3500] for i in range(0, len(body), 3500)]  # 텔레그램 한도 4096자
-            parts[0] = f"🟡 {card_id}  내용 확인\n{parts[0]}"
+            # 어느 조각에 답장해도 카드를 알 수 있게 머리말을 모두 붙인다.
+            parts = [f"🟡 {card_id}  내용 확인 {n}/{len(parts)}\n{part}" for n, part in enumerate(parts, 1)]
             parts[-1] += f'\n↳ 이 내용으로 진행하려면 1시간 안에 이 메시지에 "{decision}"(으)로 답장해 주세요.'
             if all(say(part) for part in parts):  # 전부 전달돼야 본 것으로 친다.
                 save_offer(card_id, fingerprint)
