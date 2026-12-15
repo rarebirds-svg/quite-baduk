@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime
@@ -28,6 +29,8 @@ PROMPT = ROOT / "docs/ops/approval-execute-prompt.md"
 LOG_DIR = ROOT / "docs/ops/state/log"
 HEARTBEAT = LOG_DIR / "approval-listener-runs.log"
 EXEC_LOG = LOG_DIR / "approval-execute-runs.log"
+OFFERED = LOG_DIR / "approval-offered.json"  # 이 봇이 내용을 다시 보여 준 카드의 지문과 시각
+OFFER_SECS = 3600
 
 AP_ID = r"AP-\d{8}-\d{2}"
 COMMAND = re.compile(rf'["“”\']?(승인|반려)\s+({AP_ID})["“”\']?[.!]?')
@@ -131,23 +134,59 @@ def execute(card_id: str, decision: str, card: str) -> int:
     return rc
 
 
+def offered() -> dict[str, list]:
+    try:
+        return json.loads(OFFERED.read_text(encoding="utf-8"))
+    except (OSError, ValueError):  # 없거나 깨졌으면 내용을 다시 보여 주면 된다.
+        return {}
+
+
+def save_offer(card_id: str, fingerprint: str | None) -> None:
+    """보여 준 카드를 기록한다. 지문이 None이면 지워서 한 번 보여 준 내용이 한 번만 실행되게 한다."""
+    offers = {k: v for k, v in offered().items() if k != card_id}
+    if fingerprint:
+        offers[card_id] = [fingerprint, time.time()]
+    tmp = OFFERED.with_suffix(".tmp")
+    tmp.write_text(json.dumps(offers), encoding="utf-8")
+    os.replace(tmp, OFFERED)
+
+
+def saw_offer(card_id: str, fingerprint: str, sent: float) -> bool:
+    """1시간 안에 같은 내용을 다시 보여 줬고, 그 뒤에 쓴 메시지인지."""
+    shown, at = offered().get(card_id, ["", 0])
+    return shown == fingerprint and at < sent <= at + OFFER_SECS
+
+
 def handle(updates: list[dict], owner: str, say, run=execute) -> None:
     decisions: dict[str, set[str]] = {}
     seen: dict[str, str] = {}  # 카드 ID → 사용자가 답장한 카드의 지문
     sent_at: dict[str, float] = {}
+    guessed: set[str] = set()  # 번호 없이 쓴 "승인"·"반려"를 이 카드로 추정했다
     for update in updates:
         message = update.get("message") or {}
         if not is_owner(message, owner) or message.get("text", "").startswith("/start"):
             continue
         commands = parse(message)
+        text = message.get("text", "").strip()
+        if not commands and BARE.fullmatch(text) and "reply_to_message" not in message:
+            # 답장이 아니라 대화창에 그냥 쓴 "승인"·"반려". 대기 카드가 하나일 때만 그 카드로 본다.
+            waiting = list(pending_cards(QUEUE.read_text(encoding="utf-8")))
+            if len(waiting) == 1:
+                commands = [(waiting[0], text.rstrip(".!"))]
+                guessed.add(waiting[0])
+            else:
+                say("대기 중인 카드가 없습니다." if not waiting else
+                    f"대기 중인 카드가 {len(waiting)}건입니다. 처리할 카드에 답장하거나 번호를 함께 보내 주세요.\n"
+                    + "\n".join(waiting))
+                continue
         if not commands:
             say(HELP)
         for card_id, decision in commands:
             decisions.setdefault(card_id, set()).add(decision)
             sent_at[card_id] = message.get("date", 0)
-            replied_id, fingerprint = replied_card(message)
+            replied_id, shown = replied_card(message)
             if replied_id == card_id:
-                seen[card_id] = fingerprint
+                seen[card_id] = shown
 
     for card_id, wanted in decisions.items():
         if len(wanted) > 1:
@@ -161,10 +200,18 @@ def handle(updates: list[dict], owner: str, say, run=execute) -> None:
         if sent_at[card_id] <= last_run(card_id):
             say(f"{card_id} {decision}은 앞선 실행이 끝나기 전에 보낸 답장이라 다시 실행하지 않았습니다.")
             continue
-        if decision == "승인" and seen.get(card_id) != digest(card):
-            say(f"🟡 {card_id}  내용 확인 [{digest(card)}]\n{card.strip()[:3500]}\n"
-                '↳ 이 내용으로 진행하려면 이 메시지에 "승인"으로 답장해 주세요.')
+        fingerprint = digest(card)
+        if ((decision == "승인" or card_id in guessed) and seen.get(card_id) != fingerprint
+                and not saw_offer(card_id, fingerprint, sent_at[card_id])):
+            body = card.strip()
+            parts = [body[i:i + 3500] for i in range(0, len(body), 3500)]  # 텔레그램 한도 4096자
+            # 어느 조각에 답장해도 카드를 알 수 있게 머리말을 모두 붙인다.
+            parts = [f"🟡 {card_id}  내용 확인 {n}/{len(parts)}\n{part}" for n, part in enumerate(parts, 1)]
+            parts[-1] += f'\n↳ 이 내용으로 진행하려면 1시간 안에 이 메시지에 "{decision}"(으)로 답장해 주세요.'
+            if all(say(part) for part in parts):  # 전부 전달돼야 본 것으로 친다.
+                save_offer(card_id, fingerprint)
             continue
+        save_offer(card_id, None)
         say(f"{card_id} {decision}을 접수했습니다. 처리가 끝나면 다시 알려 드립니다.")
         rc = run(card_id, decision, card)
         left = pending_cards(QUEUE.read_text(encoding="utf-8")).get(card_id)
@@ -187,11 +234,13 @@ def main() -> int:
         print("approval-listener: 봇 토큰 또는 TELEGRAM_CHAT_ID 없음", file=sys.stderr)
         return 4
 
-    def say(text: str) -> None:
+    def say(text: str) -> bool:
         try:
             api(token, "sendMessage", {"chat_id": owner, "text": text})
+            return True
         except Exception as e:  # noqa: BLE001 — 회신 실패가 승인 처리를 막으면 안 된다.
             print(f"approval-listener: 회신 실패 — {type(e).__name__}", file=sys.stderr)
+            return False
 
     try:
         updates = api(token, "getUpdates", {"timeout": 0, "allowed_updates": '["message"]'})
