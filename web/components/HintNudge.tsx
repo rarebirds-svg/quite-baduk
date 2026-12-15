@@ -10,6 +10,8 @@ export interface HintNudgeProps {
   onAction?: () => void;
   /** onAction 대신 링크로 보낼 때(새 탭). */
   actionHref?: string;
+  /** 좁은 자리(조작부 아래)용 — 문구 아래에 동작 줄을 둔다. */
+  stacked?: boolean;
   onDismiss: () => void;
   dismissLabel: string;
 }
@@ -19,13 +21,14 @@ export function HintNudge({
   actionLabel,
   onAction,
   actionHref,
+  stacked = false,
   onDismiss,
   dismissLabel,
 }: HintNudgeProps) {
   return (
     <div
       role="status"
-      className="border border-accent bg-paper-deep px-3 py-2 flex items-baseline gap-2 font-sans text-sm"
+      className={`border border-accent bg-paper-deep px-3 py-2 flex items-baseline gap-2 font-sans text-sm ${stacked ? "flex-wrap" : ""}`}
       aria-live="polite"
     >
       <Lightbulb
@@ -34,8 +37,14 @@ export function HintNudge({
         className="text-accent shrink-0 translate-y-0.5"
         aria-hidden
       />
-      <span className="text-ink leading-relaxed">{message}</span>
-      <div className="ml-auto flex items-baseline gap-2 shrink-0">
+      <span className={`text-ink leading-relaxed ${stacked ? "min-w-0 flex-1" : ""}`}>{message}</span>
+      <div
+        className={
+          stacked
+            ? "flex w-full items-baseline justify-end gap-3 pl-5"
+            : "ml-auto flex items-baseline gap-2 shrink-0"
+        }
+      >
         {actionLabel && actionHref && (
           <a
             href={actionHref}

@@ -748,15 +748,6 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
             dismissLabel={t("game.hintNudgeDismiss")}
           />
         )}
-        {showChanceLinkNudge && !g.gameOver && (
-          <HintNudge
-            message={t("game.chanceLinkNudge")}
-            actionLabel={t("game.chanceLinkAction")}
-            actionHref={`${GOOGLE_START}?next=/settings`}
-            onDismiss={() => setChanceLinkDismissed(true)}
-            dismissLabel={t("game.hintNudgeDismiss")}
-          />
-        )}
         {hintHesitation && !g.gameOver && !g.aiThinking && aiChance?.remaining !== 0 && (
           <HintNudge
             message={t("game.hintHesitation")}
@@ -867,6 +858,17 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
             disabled={g.gameOver || g.aiThinking || replaced}
             undosRemaining={Math.max(0, UNDO_LIMIT - g.undoCount)}
             hintsRemaining={aiChance ? aiChance.remaining : undefined}
+            hintLinkNudge={
+              showChanceLinkNudge && !g.gameOver
+                ? {
+                    message: t("game.chanceLinkNudge"),
+                    actionLabel: t("game.chanceLinkAction"),
+                    href: `${GOOGLE_START}?next=/settings`,
+                    onDismiss: () => setChanceLinkDismissed(true),
+                    dismissLabel: t("game.hintNudgeDismiss"),
+                  }
+                : null
+            }
             hintBreakdown={
               aiChance
                 ? {

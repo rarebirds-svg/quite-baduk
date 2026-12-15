@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { HintNudge } from "@/components/HintNudge";
 import {
   IconPass,
   IconResign,
@@ -52,6 +53,14 @@ export interface GameControlsProps {
   hintsRemaining?: number | null;
   /** 무료·사용권 나눠 보기. 있으면 버튼은 "2+50", 넓은 화면엔 설명 한 줄을 붙인다. */
   hintBreakdown?: { free: number; pass: number; unlimited: boolean } | null;
+  /** 무료 AI 찬스를 다 쓴 미연동 사용자용 연동 안내. 버튼 바로 아래에 보인다. */
+  hintLinkNudge?: {
+    message: string;
+    actionLabel: string;
+    href: string;
+    onDismiss: () => void;
+    dismissLabel: string;
+  } | null;
   scoringAvailable?: boolean;
   /**
    * True while a hint request is in flight. The hint button shows a
@@ -76,6 +85,7 @@ export default function GameControls({
   undosRemaining,
   hintsRemaining,
   hintBreakdown,
+  hintLinkNudge,
   scoringAvailable,
   hintLoading,
   estimateLoading,
@@ -277,6 +287,18 @@ export default function GameControls({
           <Key k="R" />
         </Button>
     </div>
+    {hintLinkNudge && (
+      <div className="mt-2">
+        <HintNudge
+          message={hintLinkNudge.message}
+          actionLabel={hintLinkNudge.actionLabel}
+          actionHref={hintLinkNudge.href}
+          stacked
+          onDismiss={hintLinkNudge.onDismiss}
+          dismissLabel={hintLinkNudge.dismissLabel}
+        />
+      </div>
+    )}
     {breakdownLine && (
       <p className="mt-2 hidden font-sans text-xs tabular-nums text-ink-mute md:block">
         {t("game.hint")} · {breakdownLine}
