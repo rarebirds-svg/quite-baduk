@@ -382,3 +382,131 @@ async def test_list_pro_games_includes_round(
     row = next((x for x in rows if x["id"] == gid), None)
     assert row is not None
     assert row["round"] == "3"
+
+
+# ── 홈 "새로 들어온 기보"(/api/spectate/pro/fresh) ─────────────────────────────
+
+
+def _moves(n: int) -> str:
+    """겹치지 않는 n수짜리 수순(SGF 좌표 a~s, 19줄)."""
+    letters = "abcdefghijklmnopqrs"
+    out = []
+    for i in range(n):
+        color = "B" if i % 2 == 0 else "W"
+        out.append(f";{color}[{letters[i % 19]}{letters[i // 19]}]")
+    return "".join(out)
+
+
+async def _add_fresh(
+    db_session,
+    *,
+    black="Kim",
+    white="Lee",
+    event="1st Demo Cup",
+    game_date=date(2026, 11, 1),
+    created_at=None,
+    moves=120,
+    source_note=None,
+    round_=None,
+    tag="",
+):
+    ro = f"RO[{round_}]" if round_ else ""
+    sgf = (
+        f"(;GM[1]FF[4]SZ[19]KM[6.5]PB[{black}]PW[{white}]EV[{event}]{ro}"
+        f"GC[{tag}{black}{white}{event}{game_date}]{_moves(moves)})"
+    )
+    g = ProGame.from_parsed(parse_pro_sgf(sgf), collection="masterpiece", source_note=source_note)
+    g.game_date = game_date
+    if created_at is not None:
+        g.created_at = created_at
+    db_session.add(g)
+    await db_session.commit()
+    await db_session.refresh(g)
+    return g.id
+
+
+@pytest.mark.asyncio
+async def test_fresh_empty_db_returns_no_rows(client: AsyncClient) -> None:
+    r = await client.get("/api/spectate/pro/fresh")
+    assert r.status_code == 200
+    assert r.json() == {"rows": [], "updated_at": None}
+
+
+@pytest.mark.asyncio
+async def test_fresh_is_public_and_filters_unsuitable_games(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    from datetime import datetime
+
+    now = datetime(2026, 12, 12, 18, 11, 14)
+    good = await _add_fresh(db_session, event="21st Alpha Cup", created_at=now)
+    # 페어바둑 · 100수 미만 · 대국일 없음 · 2주보다 먼저 들어온 기보는 빠진다.
+    await _add_fresh(
+        db_session, black="A, 3p & B, 9p", white="C & D", event="Pair Cup", created_at=now
+    )
+    await _add_fresh(db_session, event="Short Cup", moves=40, created_at=now)
+    await _add_fresh(db_session, event="Undated Cup", game_date=None, created_at=now)
+    await _add_fresh(
+        db_session, event="Old Batch Cup", created_at=now - timedelta(days=30)
+    )
+
+    fresh = AsyncClient(transport=client._transport, base_url=client.base_url)
+    try:
+        r = await fresh.get("/api/spectate/pro/fresh")
+    finally:
+        await fresh.aclose()
+    assert r.status_code == 200
+    body = r.json()
+    assert [row["id"] for row in body["rows"]] == [good]
+    assert body["updated_at"] == "2026-12-12T18:11:14Z"
+    assert "sgf" not in body["rows"][0]
+
+
+@pytest.mark.asyncio
+async def test_fresh_orders_manual_then_recent_and_one_per_event(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    from datetime import datetime
+
+    now = datetime(2026, 12, 12, 18, 0, 0)
+    today = date.today()
+    recent_a = await _add_fresh(
+        db_session, event="51st Tengen Title", game_date=today - timedelta(days=20),
+        created_at=now, tag="a",
+    )
+    # 같은 기전의 다른 회차·다른 판 — 가장 최근 1건만 남는다.
+    await _add_fresh(
+        db_session, event="50th Tengen Title", game_date=today - timedelta(days=400),
+        created_at=now, tag="b",
+    )
+    recent_b = await _add_fresh(
+        db_session, event="5th Shunei Cup Final", game_date=today - timedelta(days=200),
+        created_at=now, tag="c",
+    )
+    manual = await _add_fresh(
+        db_session, event="LG Cup", round_="Final 1", game_date=today - timedelta(days=300),
+        created_at=now - timedelta(days=3), source_note="manual:inkbaduk", tag="d",
+    )
+    # 옛 대국 — 최근 대국이 모자랄 때만 채워진다. 타이틀전·결승이 먼저.
+    old_plain = await _add_fresh(
+        db_session, event="Some League", game_date=date(2001, 5, 5), created_at=now, tag="e",
+    )
+    old_final = await _add_fresh(
+        db_session, event="2nd Zhonghuan Cup", round_="Final", game_date=date(1999, 8, 20),
+        created_at=now, tag="f",
+    )
+
+    r = await client.get("/api/spectate/pro/fresh", params={"limit": 6})
+    assert r.status_code == 200
+    assert [row["id"] for row in r.json()["rows"]] == [
+        manual, recent_a, recent_b, old_final, old_plain,
+    ]
+
+    r3 = await client.get("/api/spectate/pro/fresh")
+    assert [row["id"] for row in r3.json()["rows"]] == [manual, recent_a, recent_b]
+
+
+@pytest.mark.asyncio
+async def test_fresh_limit_is_bounded(client: AsyncClient) -> None:
+    assert (await client.get("/api/spectate/pro/fresh", params={"limit": 0})).status_code == 422
+    assert (await client.get("/api/spectate/pro/fresh", params={"limit": 7})).status_code == 422

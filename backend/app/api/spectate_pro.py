@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from sqlalchemy import ColumnElement, UnaryExpression, func, or_, select, update
 from sqlalchemy.exc import OperationalError
 
+from app.core.pro.fresh_picks import pick_fresh
 from app.core.pro.monthly_pick import InvalidYearMonth, pick_for_month
 from app.core.pro.themes import THEMES, theme_by_slug, theme_query_clause
 from app.core.sgf.import_sgf import parse_pro_sgf
@@ -41,6 +42,12 @@ class ProGameRow(BaseModel):
 class ProGameList(BaseModel):
     rows: list[ProGameRow]
     total: int  # 필터 적용 후 전체 건수 — 페이지네이션용
+
+
+class FreshProGames(BaseModel):
+    rows: list[ProGameRow]
+    # 마지막 적재 시각(UTC ISO) — 기보가 하나도 없으면 None.
+    updated_at: str | None
 
 
 class ProMoveOut(BaseModel):
@@ -113,6 +120,22 @@ async def list_pro_games(
     return ProGameList(
         total=total,
         rows=[ProGameRow.model_validate(g, from_attributes=True) for g in games],
+    )
+
+
+@router.get("/fresh", response_model=FreshProGames)
+async def fresh_pro_games(
+    db: DbSession,
+    limit: int = Query(3, ge=1, le=6),
+) -> FreshProGames:
+    """홈 "새로 들어온 기보" — 최근 적재분에서 고른 추천 목록. 비로그인 공개.
+
+    고르는 기준은 app.core.pro.fresh_picks 참고(페어·100수 미만·대국일 없음 제외, 기전당 1건).
+    """
+    games, latest = await pick_fresh(db, limit=limit)
+    return FreshProGames(
+        rows=[ProGameRow.model_validate(g, from_attributes=True) for g in games],
+        updated_at=utc_iso(latest) if latest is not None else None,
     )
 
 
