@@ -62,12 +62,14 @@
 
    ```bash
    echo "$PAYLOAD" | python3 /Users/daegong/projects/scripts/ops-report/send.py \
+     --env-file=$HOME/.config/inkbaduk/approval-bot.env \
      --env-file=$HOME/.claude/channels/telegram/.env \
      --env-file=/Users/daegong/projects/baduk/ops/ops.env
    ```
 
-   `--env-file`은 반복 가능하다. 토큰은 첫 파일, `TELEGRAM_CHAT_ID`는 `ops/ops.env`에 있으므로
-   둘을 다 넘긴다 — 하나만 넘기면 종료 코드 `4`가 나고 성공 마커가 남지 않아 watchdog가 오경보한다.
+   `--env-file`은 반복 가능하고 먼저 준 파일이 이긴다. 승인 전용 봇이 카드를 보내야 사용자의 답장이
+   그 봇에 도착하므로 `approval-bot.env`를 맨 앞에 둔다. `TELEGRAM_CHAT_ID`는 `ops/ops.env`에 있다.
+   셋을 다 넘긴다 — 빠지면 종료 코드 `4`가 나고 성공 마커가 남지 않아 watchdog가 오경보한다.
 
    종료 코드가 `2`면 계약 위반이니 JSON을 고쳐 다시 보낸다. `3`·`4`는 발송 계층 문제이므로
    사유를 `state/log/`에 적고 넘어간다 — **알림 실패로 이 사이클을 실패로 판정하지 않는다.**
@@ -77,11 +79,8 @@
 
    **prod 이상(`fail`)이면 다이제스트와 별개로 즉시 경보(`kind: alert`)를 보낸다.**
 
-5. **승인 답신 처리** — 이 세션이 Telegram 답신으로 트리거된 것이면(인바운드 메시지가
-   있으면), 위 루프 대신 telegram-protocol.md의 "처리" 절차를 수행한다.
-
-   처리를 마치면 `kind: ack`로 결과를 회신한다 — `approval_id`·`result`와 상세 파일 경로를 넣는다.
-   승인은 양방향인데 닫는 메시지가 없으면 사람은 휴대폰에서 처리 여부를 알 수 없다.
+5. **승인 답신은 이 세션이 처리하지 않는다** — `ops/approval-listener.py`가 1분마다 답장을 읽어
+   별도 세션으로 실행한다. 카드 상태가 `처리 중`이면 그 카드를 고치거나 다시 올리지 않는다.
 
 ## 끝낼 때
 

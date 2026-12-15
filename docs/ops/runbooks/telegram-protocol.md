@@ -33,14 +33,19 @@ Telegram Bot API는 히스토리 조회가 불가능하다(도착 메시지만 �
    ```
 3. Telegram으로 같은 내용을 보낸다 (ID 포함). 끝에 안내:
    `승인하려면 "승인 AP-...", 반려는 "반려 AP-..."`
+   카드는 승인 전용 봇(`~/.config/inkbaduk/approval-bot.env`)으로 보낸다. 다른 봇으로 보내면 답장을 받을 곳이 없다.
 
-### 처리 (답신이 도착한 세션)
+### 처리 (`ops/approval-listener.py` → `approval-execute-prompt.md`)
 
-1. 답신에서 ID와 승인/반려를 파싱한다.
-2. `state/pending-approvals.md`에서 해당 ID 항목을 찾는다 — 없으면 사용자에게 알린다.
-3. 승인이면 "실행 절차"를 그대로 수행하고, 반려면 수행하지 않는다.
-4. 항목을 큐에서 제거하고 결과를 `state/log/YYYY-MM-DD.md`에 기록한다.
-5. Telegram으로 처리 결과를 회신한다.
+launchd `com.inkbaduk.approval-listener`가 1분마다 승인 전용 봇의 답장을 읽는다.
+
+1. 본인(`TELEGRAM_CHAT_ID`)이 1:1 대화방에 직접 쓴 메시지만 인정한다. 전달된 메시지는 무시한다.
+2. 카드에 "승인"·"반려"로 답장하거나 `승인 AP-...`만 적은 메시지를 명령으로 본다. 다른 말이 섞이면
+   실행하지 않고 형식을 안내한다.
+3. "대기 중"에 있는 카드면 접수를 알리고 헤드리스 세션으로 실행한다. 절차는 `approval-execute-prompt.md`다.
+4. 완료는 `kind: ack`로, 중단은 카드의 상태 줄과 함께 회신한다. 중단된 카드는 큐에 남는다.
+
+실행 기록은 `state/log/approval-execute-runs.log`, 수신 오류는 `state/log/approval-listener.err.log`에 있다.
 
 ### 미처리 리마인드
 

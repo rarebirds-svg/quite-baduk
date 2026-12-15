@@ -79,3 +79,4 @@ docs/ops/state/.watchdog-cooldown-*
 # e2e 일회성 캡처 스크립트 (임시 산출물)
 e2e/capture-end-ui.js
 e2e/visual-qa-*.js
+docs/ops/state/log/approval-listener*
