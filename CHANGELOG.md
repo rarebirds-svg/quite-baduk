@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- 어드민 구글 연동 회원 현황 (`/admin/members`, `GET /api/admin/members`) — 닉네임·이메일·연동일·최근 접속과 대국·승패·AI 찬스 사용권 잔여와 요약 수치. 전체 이메일은 `ADMIN_EMAILS`에 등록된 구글 계정으로 연동한 어드민에게만 보이고, 닉네임으로 들어온 어드민에게는 서버가 가린 값을 준다.
 - 개인정보처리방침 개정 사전 공지 — 시행일 2026-12-13(12-17에서 앞당김). 상단 공지 띠(`components/PolicyNotice.tsx`, 닫으면 다시 안 뜸, 12/31까지)와 방침 페이지 상단 "개정 안내" 상자, 시행일 표기.
 - 구글 연동 시작 시각 `GOOGLE_ENABLED_FROM`(그 전엔 키가 있어도 꺼짐, 재시작 없이 켜짐) · 여러 호스트 지원 — `GOOGLE_HOSTS`(쉼표 목록)에 든 호스트로 들어오면 콜백·복귀를 그 호스트로 한다. inkbaduk.com·www·baduk.poporyfamily.com이 각각 서비스돼 쿠키가 호스트별이라, 고정 콜백이면 state 불일치로 연동이 실패했다.
 - 구글 계정 연동 노출 — 대국이 끝난 직후와 전적 화면에 "이 대국, 계속 보관할까요?" 카드(`components/SaveGamesNudge.tsx`)를 띄워 닉네임 세션 이용자에게 연동을 권한다. 연동 후엔 원래 보던 화면으로 돌아와 결과를 알린다. 기능 켜짐 여부 조회는 `lib/hooks/useGoogleLink.ts`로 한 번만 한다. 개인정보처리방침에 선택 연동 시 받는 항목(Google ID·이메일·이름), 보관, Google OAuth 이동, 필수 쿠키 목록을 반영했다.

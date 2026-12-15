@@ -98,13 +98,13 @@ async def get_optional_session(
 ADMIN_NICKNAME_KEYS: frozenset[str] = frozenset({"대공", "레어버드"})
 
 
-async def is_admin(db: AsyncSession, sess: Session) -> bool:
-    """예약 닉네임 키이거나, ``ADMIN_EMAILS``에 있는 구글 계정과 연동된 세션이면 어드민.
+async def is_email_admin(db: AsyncSession, sess: Session) -> bool:
+    """``ADMIN_EMAILS``에 있는 구글 계정과 연동된 세션인지.
 
+    예약 닉네임은 비어 있으면 누구나 선점할 수 있으므로, 회원 이메일 같은
+    개인정보는 이 판정을 통과한 어드민에게만 준다.
     계정 이메일은 구글이 검증한(email_verified) 값만 저장되므로 그대로 비교한다.
     """
-    if sess.nickname_key in ADMIN_NICKNAME_KEYS:
-        return True
     emails = settings.admin_email_set
     if not emails or sess.account_id is None:
         return False
@@ -112,6 +112,13 @@ async def is_admin(db: AsyncSession, sess: Session) -> bool:
         await db.execute(select(Account.email).where(Account.id == sess.account_id))
     ).scalar_one_or_none()
     return email is not None and email.strip().lower() in emails
+
+
+async def is_admin(db: AsyncSession, sess: Session) -> bool:
+    """예약 닉네임 키이거나, ``ADMIN_EMAILS``에 있는 구글 계정과 연동된 세션이면 어드민."""
+    if sess.nickname_key in ADMIN_NICKNAME_KEYS:
+        return True
+    return await is_email_admin(db, sess)
 
 
 CurrentSession = Annotated[Session, Depends(get_current_session)]
