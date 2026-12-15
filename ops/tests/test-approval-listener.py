@@ -69,11 +69,11 @@ class HandleTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        for name in ("QUEUE", "EXEC_LOG", "HEARTBEAT", "TOKEN_FILE", "CHAT_FILE"):
+        for name in ("QUEUE", "EXEC_LOG", "OFFERED", "HEARTBEAT", "TOKEN_FILE", "CHAT_FILE"):
             self.addCleanup(setattr, al, name, getattr(al, name))
             setattr(al, name, Path(tmp.name) / name)
         al.QUEUE.write_text(QUEUE, encoding="utf-8")
-        self.said, self.ran = [], []
+        self.said, self.ran, self.delivered = [], [], True
 
     def go(self, *messages, finish=True):
         def run(card_id, decision, card):
@@ -81,7 +81,11 @@ class HandleTest(unittest.TestCase):
             if finish:
                 al.QUEUE.write_text(QUEUE.replace(f"### {card_id}\n", "### 완료\n"), encoding="utf-8")
             return 0 if finish else 1
-        al.handle([{"update_id": i, "message": m} for i, m in enumerate(messages)], OWNER, self.said.append, run)
+        al.handle([{"update_id": i, "message": m} for i, m in enumerate(messages)], OWNER, self.say, run)
+
+    def say(self, text):
+        self.said.append(text)
+        return self.delivered
 
     def approve(self, card_id, text="승인", date=100, body=None):
         body = body or al.pending_cards(QUEUE)[card_id]
@@ -119,6 +123,38 @@ class HandleTest(unittest.TestCase):
         # 다시 보여 준 카드에 답장하면 실행된다.
         self.go(msg("승인", date=100, reply_to_message={"text": self.said[0], "from": {"is_bot": True}}))
         self.assertEqual(self.ran, [(A, "승인")])
+
+    def test_plain_approval_shows_the_only_card_then_runs_on_second(self):
+        al.QUEUE.write_text(QUEUE.replace(f"### {B}\n", ""), encoding="utf-8")
+        self.go(msg("승인", date=100), msg("승인", date=101))
+        self.assertEqual(self.ran, [])
+        self.assertIn("내용 확인", self.said[0])
+        shown_at = al.offered()[A][1]
+        self.go(msg("승인", date=shown_at - 1))  # 보여 주기 전에 쓴 메시지
+        self.assertEqual(self.ran, [])
+        self.go(msg("승인", date=al.offered()[A][1] + 5))
+        self.assertEqual(self.ran, [(A, "승인")])
+
+    def test_undelivered_offer_does_not_count_as_seen(self):
+        self.delivered = False
+        self.go(msg(f"승인 {A}", date=100))
+        self.assertEqual(al.offered(), {})
+
+    def test_offer_expires_and_is_bound_to_content(self):
+        self.go(msg(f"승인 {A}", date=100))
+        fingerprint, at = al.offered()[A]
+        self.assertTrue(al.saw_offer(A, fingerprint, at + 5))
+        self.assertFalse(al.saw_offer(A, fingerprint, at + al.OFFER_SECS + 1))
+        self.assertFalse(al.saw_offer(A, "00000000", at + 5))
+
+    def test_plain_approval_with_several_or_no_cards_asks(self):
+        self.go(msg("승인", date=100))
+        self.assertIn(A, self.said[0])
+        self.assertIn(B, self.said[0])
+        al.QUEUE.write_text("## 대기 중\n\n(없음)\n", encoding="utf-8")
+        self.go(msg("승인", date=100))
+        self.assertIn("없습니다", self.said[1])
+        self.assertEqual(self.ran, [])
 
     def test_status_line_does_not_change_digest(self):
         card = al.pending_cards(QUEUE)[A]
