@@ -6,6 +6,7 @@ import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location(
     "approval_listener", Path(__file__).resolve().parent.parent / "approval-listener.py")
@@ -68,28 +69,33 @@ class HandleTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        original = al.QUEUE
-        self.addCleanup(lambda: setattr(al, "QUEUE", original))
-        al.QUEUE = Path(tmp.name) / "q.md"
+        for name in ("QUEUE", "EXEC_LOG", "HEARTBEAT", "TOKEN_FILE", "CHAT_FILE"):
+            self.addCleanup(setattr, al, name, getattr(al, name))
+            setattr(al, name, Path(tmp.name) / name)
         al.QUEUE.write_text(QUEUE, encoding="utf-8")
         self.said, self.ran = [], []
 
     def go(self, *messages, finish=True):
-        def run(card_id, decision):
+        def run(card_id, decision, card):
             self.ran.append((card_id, decision))
             if finish:
                 al.QUEUE.write_text(QUEUE.replace(f"### {card_id}\n", "### 완료\n"), encoding="utf-8")
             return 0 if finish else 1
         al.handle([{"update_id": i, "message": m} for i, m in enumerate(messages)], OWNER, self.said.append, run)
 
+    def approve(self, card_id, text="승인", date=100, body=None):
+        body = body or al.pending_cards(QUEUE)[card_id]
+        card = {"text": f"🟡 {card_id}  제목 [{al.digest(body)}]\n무엇  x", "from": {"is_bot": True}}
+        return msg(text, date=date, reply_to_message=card)
+
     def test_runs_approved_card_and_stays_quiet_after_success(self):
-        self.go(msg(f"승인 {A}"))
+        self.go(self.approve(A))
         self.assertEqual(self.ran, [(A, "승인")])
         self.assertEqual(len(self.said), 1)
         self.assertIn("접수", self.said[0])
 
     def test_reports_unfinished_card_with_its_status(self):
-        self.go(msg(f"승인 {B}"), finish=False)
+        self.go(self.approve(B), finish=False)
         self.assertIn("끝나지 않았습니다", self.said[-1])
         self.assertIn("착수가 이어짐", self.said[-1])
 
@@ -103,8 +109,61 @@ class HandleTest(unittest.TestCase):
         self.assertEqual(len(self.said), 3)
 
     def test_duplicate_approval_runs_once(self):
-        self.go(msg(f"승인 {A}"), msg(f"승인 {A}"))
+        self.go(self.approve(A), self.approve(A, f"승인 {A}"))
         self.assertEqual(self.ran, [(A, "승인")])
+
+    def test_changed_or_unseen_card_is_shown_again_instead_of_run(self):
+        self.go(self.approve(A, body="\n- 액션: 예전 내용\n"), msg(f"승인 {B}", date=100))
+        self.assertEqual(self.ran, [])
+        self.assertEqual(len(self.said), 2)
+        # 다시 보여 준 카드에 답장하면 실행된다.
+        self.go(msg("승인", date=100, reply_to_message={"text": self.said[0], "from": {"is_bot": True}}))
+        self.assertEqual(self.ran, [(A, "승인")])
+
+    def test_status_line_does_not_change_digest(self):
+        card = al.pending_cards(QUEUE)[A]
+        self.assertEqual(al.digest(card), al.digest(card.replace("대기", "대기 (24시간째)")))
+        self.assertNotEqual(al.digest(card), al.digest(card.replace("머지", "삭제")))
+
+    def test_rejection_needs_no_fingerprint(self):
+        self.go(msg(f"반려 {A}", date=100))
+        self.assertEqual(self.ran, [(A, "반려")])
+
+    def test_reply_sent_before_last_run_ended_is_not_rerun(self):
+        al.EXEC_LOG.write_text(f"[2026-12-15 22:00:00] 승인 {A} 종료 rc=0\n", encoding="utf-8")
+        ended = al.last_run(A)
+        self.go(self.approve(A, date=ended - 60))
+        self.assertEqual(self.ran, [])
+        self.go(self.approve(A, date=ended + 60))
+        self.assertEqual(self.ran, [(A, "승인")])
+
+    def main(self, api):
+        al.TOKEN_FILE.write_text("TELEGRAM_BOT_TOKEN=t\n")
+        al.TOKEN_FILE.chmod(0o600)
+        al.CHAT_FILE.write_text("TELEGRAM_CHAT_ID=42\n")
+        with mock.patch.object(al, "api", api), mock.patch.object(al.sys, "argv", ["x"]), \
+                mock.patch.object(al, "handle", lambda *a: self.ran.append("handle")):
+            return al.main()
+
+    def test_main_confirms_before_handling(self):
+        calls = []
+
+        def api(token, method, params):
+            calls.append(params.get("offset"))
+            self.assertEqual(self.ran, [])
+            return [{"update_id": 7}]
+        self.assertEqual(self.main(api), 0)
+        self.assertEqual((calls, self.ran), ([None, 8], ["handle"]))
+        self.assertTrue(al.HEARTBEAT.exists())
+
+    def test_main_does_not_handle_when_confirm_fails(self):
+        def api(token, method, params):
+            if "offset" in params:
+                raise OSError
+            return [{"update_id": 7}]
+        self.assertEqual(self.main(api), 3)
+        self.assertEqual(self.ran, [])
+        self.assertFalse(al.HEARTBEAT.exists())
 
 
 if __name__ == "__main__":

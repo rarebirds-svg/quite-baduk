@@ -59,6 +59,9 @@
    대기 중 승인이 있으면 `approvals` 배열에 안건마다 `id`·`title`·`what`·`risk`·`steps`·`age`를
    채운다. `age`는 정체 기간이다 — `신규` 또는 `72시간째 · 7회 재확인`처럼 적는다.
    이 값이 사람의 판단을 가르므로 비우지 않는다.
+   `title` 끝에는 카드 본문 지문을 `[a1b2c3d4]` 꼴로 붙인다. 값은 큐 파일을 다 고친 뒤
+   `/usr/bin/python3 ops/approval-listener.py --digest <ID>`로 얻는다. 지문이 없거나 다르면 승인 답장 때
+   카드 내용을 한 번 더 확인받는다.
 
    ```bash
    echo "$PAYLOAD" | python3 /Users/daegong/projects/scripts/ops-report/send.py \

@@ -39,12 +39,17 @@ if [ ! -f "$PROMPT_FILE" ]; then
   exit 2
 fi
 
+# CLAUDE_CHANNELS=off면 텔레그램 채널 없이 띄운다 — 배포 권한을 쥔 승인 실행 세션에
+# 기존 봇의 자유 문장이 지시로 들어오지 않게 한다.
+channel_args=(--channels plugin:telegram@claude-plugins-official)
+[ "${CLAUDE_CHANNELS:-on}" = off ] && channel_args=()
+
 # set -m: 백그라운드 claude가 독립 프로세스 그룹(PGID=PID)을 갖게 해
 # 타임아웃 시 그룹째 kill 할 수 있게 한다.
 set -m
 "$CLAUDE_BIN" -p "$(cat "$PROMPT_FILE")" \
   --dangerously-skip-permissions \
-  --channels plugin:telegram@claude-plugins-official &
+  ${channel_args[@]+"${channel_args[@]}"} &
 claude_pid=$!
 set +m
 
