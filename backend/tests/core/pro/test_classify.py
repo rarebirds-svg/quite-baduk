@@ -6,6 +6,8 @@ def test_world_events():
     assert classify_collection("10th Chunlan Cup Final") == "world"
     assert classify_collection("30th LG Cup Final") == "world"
     assert classify_collection("Samsung Cup") == "world"
+    assert classify_collection("28th Nongshim Cup") == "world"
+    assert classify_collection("3rd Lanke Cup Final") == "world"
 
 
 def test_masterpiece_default():
