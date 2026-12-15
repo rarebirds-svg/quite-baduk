@@ -164,6 +164,9 @@ export const TOURNAMENT_KO: Record<string, string> = {
   "Aizu Cup": "아이즈배",
   "Hiroshima-Aluminum Cup": "히로시마 알루미늄배",
   "Shinjin-O": "일본 신인왕전",
+  "Teikei Legend Cup": "테이케이 레전드배",
+  "Teikei Shunei Cup": "테이케이 슌에이배",
+  "Teikei Woman's Legend Cup": "테이케이 여자 레전드배",
   "Tengen": "일본 천원전",
   "Castle Game": "어성기",
   "Teaching game": "지도기",
@@ -203,9 +206,24 @@ export function localizePlayer(name: string, locale: Locale): string {
   return COLOR_PLACEHOLDER_EN[fixed] ?? fixed;
 }
 
+// 단 대신 보유 타이틀만 적힌 기록("Honinbo", "Meijin/Gosei")용 — 일본 7대 타이틀.
+const TITLE_KO: Record<string, string> = {
+  Gosei: "고세이",
+  Honinbo: "본인방",
+  Judan: "십단",
+  Kisei: "기성",
+  Meijin: "명인",
+  Oza: "왕좌",
+  Tengen: "천원",
+};
+
 export function localizeRank(rank: string | null, locale: Locale): string {
   if (!rank) return "";
   if (locale !== "ko") return rank;
   const m = /^\s*(\d+)\s*[pdPD]\b/.exec(rank);
-  return m ? `${m[1]}단` : rank;
+  if (m) return `${m[1]}단`;
+  // 전부 아는 타이틀일 때만 바꾼다 — 하나라도 낯설면 원문 그대로 둔다.
+  const titles = rank.trim().split(/\s*[/,]\s*/);
+  if (titles.every((t) => t in TITLE_KO)) return titles.map((t) => TITLE_KO[t]).join("·");
+  return rank;
 }
