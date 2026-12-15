@@ -12,7 +12,7 @@ import {
   type EstimateResultMsg,
 } from "@/lib/ws";
 import { useGameStore, UNDO_LIMIT, emaWinrate } from "@/store/gameStore";
-import { useAuthStore } from "@/store/authStore";
+import { useAuthStore, type Session } from "@/store/authStore";
 import { api, errorMessageKey } from "@/lib/api";
 import { setSessionToken } from "@/lib/sessionToken";
 import { applyMoveWithCaptures, gtpToXy, xyToGtp } from "@/lib/board";
@@ -27,6 +27,8 @@ import { PersonaIntro } from "@/components/PersonaIntro";
 import SoundToggle from "@/components/SoundToggle";
 import { ResultShare } from "@/components/ResultShare";
 import SaveGamesNudge from "@/components/SaveGamesNudge";
+import { GOOGLE_START } from "@/components/AccountLink";
+import { useGoogleLinkEnabled } from "@/lib/hooks/useGoogleLink";
 import { useMovePref, resolveMoveConfirm } from "@/store/movePrefStore";
 import { usePersonaPref } from "@/store/personaPrefStore";
 import {
@@ -114,6 +116,10 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
   const [hintLoading, setHintLoading] = useState(false);
   // AI 찬스 상태(서버가 센다). null = 아직 모름.
   const [aiChance, setAiChance] = useState<AiChanceInfo | null>(null);
+  // 무료 AI 찬스를 다 쓴 미연동 사용자에게 구글 연동 혜택(50회 사용권)을 알린다.
+  const googleLinkEnabled = useGoogleLinkEnabled();
+  const linkedAccount = useAuthStore((s) => Boolean(s.session?.account));
+  const [chanceLinkDismissed, setChanceLinkDismissed] = useState(false);
   // 힌트 발견 유도 — A: 첫 대국 1회 코치마크, B: 같은 자리 장고 시 프롬프트.
   const [hintCoachmark, setHintCoachmark] = useState(false);
   const [hintHesitation, setHintHesitation] = useState(false);
@@ -192,6 +198,29 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
       setAiChance(detail.ai_chance ?? null);
     });
   }, [gameId, resetGame]);
+
+  const showChanceLinkNudge =
+    googleLinkEnabled &&
+    !IS_APP_SHELL &&
+    !linkedAccount &&
+    !chanceLinkDismissed &&
+    aiChance !== null &&
+    !aiChance.unlimited &&
+    aiChance.remaining === 0;
+
+  // 연동은 새 탭에서 한다. 이 탭으로 돌아오면 세션·남은 횟수를 다시 읽어
+  // 받은 사용권이 바로 버튼에 반영되게 한다.
+  useEffect(() => {
+    if (!showChanceLinkNudge) return;
+    const onFocus = () => {
+      api<Session>("/api/session").then(setSession).catch(() => undefined);
+      api<GameMeta>(`/api/games/${gameId}`)
+        .then((d) => setAiChance(d.ai_chance ?? null))
+        .catch(() => undefined);
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [showChanceLinkNudge, gameId, setSession]);
 
   // A — 첫 대국 1회 힌트 코치마크. localStorage에 본 기록이 없으면 표시.
   useEffect(() => {
@@ -719,7 +748,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
             dismissLabel={t("game.hintNudgeDismiss")}
           />
         )}
-        {hintHesitation && !g.gameOver && !g.aiThinking && (
+        {hintHesitation && !g.gameOver && !g.aiThinking && aiChance?.remaining !== 0 && (
           <HintNudge
             message={t("game.hintHesitation")}
             actionLabel={t("game.hint")}
@@ -829,6 +858,17 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
             disabled={g.gameOver || g.aiThinking || replaced}
             undosRemaining={Math.max(0, UNDO_LIMIT - g.undoCount)}
             hintsRemaining={aiChance ? aiChance.remaining : undefined}
+            hintLinkNudge={
+              showChanceLinkNudge && !g.gameOver
+                ? {
+                    message: t("game.chanceLinkNudge"),
+                    actionLabel: t("game.chanceLinkAction"),
+                    href: `${GOOGLE_START}?next=/settings`,
+                    onDismiss: () => setChanceLinkDismissed(true),
+                    dismissLabel: t("game.hintNudgeDismiss"),
+                  }
+                : null
+            }
             hintBreakdown={
               aiChance
                 ? {
