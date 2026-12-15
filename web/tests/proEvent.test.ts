@@ -16,6 +16,22 @@ describe("formatProEvent (ko)", () => {
       "제10회 응씨배 결승 제2국",
     );
   });
+  it("준결승·8강·N강은 결승으로 잘못 읽지 않는다", () => {
+    expect(formatProEvent("31st Samsung Cup Semifinal", "2", "ko")).toBe(
+      "제31회 삼성화재배 준결승 제2국",
+    );
+    expect(formatProEvent("16th Chunlan Cup Quarterfinal", null, "ko")).toBe(
+      "제16회 춘란배 8강",
+    );
+    expect(formatProEvent("31st LG Cup Round of 16", null, "ko")).toBe(
+      "제31회 LG배 16강",
+    );
+  });
+  it("연승전(농심배)은 판 번호가 있어도 결승이 아니다", () => {
+    expect(formatProEvent("28th Nongshim Cup", "8", "ko")).toBe(
+      "제28회 농심신라면배 제8국",
+    );
+  });
   it("예선", () => {
     expect(formatProEvent("Ing Cup, Korean preliminary", null, "ko")).toBe(
       "응씨배 예선",

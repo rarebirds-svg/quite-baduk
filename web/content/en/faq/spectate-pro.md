@@ -13,4 +13,4 @@ Inkbaduk adds KataGo analysis for every move. Check the win-rate change and the 
 
 Games are organized into themed collections and monthly picks, so you can gather games around an opening or style that interests you.
 
-We only use public-domain game records with no copyright issues, and never material from commercial game databases.
+The games come from two sources: records released into the public domain, and games whose moves our operator records by hand from public broadcasts after the game has ended. We do not copy files or commentary from other game-record sites.

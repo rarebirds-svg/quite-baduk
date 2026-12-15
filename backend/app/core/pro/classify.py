@@ -2,7 +2,19 @@
 from __future__ import annotations
 
 # 국제기전 키워드(소문자). 포함되면 'world', 아니면 'masterpiece'.
-WORLD_EVENT_KEYS = ("chunlan", "fujitsu", "ing cup", "lg cup", "samsung", "toyota")
+WORLD_EVENT_KEYS = (
+    "bailing",
+    "chunlan",
+    "fujitsu",
+    "ing cup",
+    "lanke",
+    "lg cup",
+    "mlily",
+    "nanyang",
+    "nongshim",
+    "samsung",
+    "toyota",
+)
 
 
 def classify_collection(event: str | None) -> str:

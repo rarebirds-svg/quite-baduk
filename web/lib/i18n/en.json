@@ -28,6 +28,9 @@
     "proGameNo": "Game {n}",
     "proStage": {
       "final": "Final",
+      "semifinal": "Semifinal",
+      "quarterfinal": "Quarterfinal",
+      "roundOf": "Round of {n}",
       "prelim": "Preliminary"
     },
     "proRecent": "Recent",
