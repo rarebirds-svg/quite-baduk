@@ -8,6 +8,8 @@ export interface HintNudgeProps {
   /** 액션 버튼 라벨. 없으면 버튼 미표시 (코치마크처럼 안내만). */
   actionLabel?: string;
   onAction?: () => void;
+  /** onAction 대신 링크로 보낼 때(새 탭). */
+  actionHref?: string;
   onDismiss: () => void;
   dismissLabel: string;
 }
@@ -16,6 +18,7 @@ export function HintNudge({
   message,
   actionLabel,
   onAction,
+  actionHref,
   onDismiss,
   dismissLabel,
 }: HintNudgeProps) {
@@ -33,7 +36,17 @@ export function HintNudge({
       />
       <span className="text-ink leading-relaxed">{message}</span>
       <div className="ml-auto flex items-baseline gap-2 shrink-0">
-        {actionLabel && onAction && (
+        {actionLabel && actionHref && (
+          <a
+            href={actionHref}
+            target="_blank"
+            rel="noopener"
+            className="font-sans text-xs font-semibold tracking-label text-accent hover:underline"
+          >
+            {actionLabel}
+          </a>
+        )}
+        {actionLabel && onAction && !actionHref && (
           <button
             type="button"
             onClick={onAction}
