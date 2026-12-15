@@ -121,7 +121,8 @@ class HandleTest(unittest.TestCase):
         self.assertEqual(self.ran, [])
         self.assertEqual(len(self.said), 2)
         # 다시 보여 준 카드에 답장하면 실행된다.
-        self.go(msg("승인", date=100, reply_to_message={"text": self.said[0], "from": {"is_bot": True}}))
+        self.go(msg("승인", date=al.offered()[A][1] + 5,
+                    reply_to_message={"text": self.said[0], "from": {"is_bot": True}}))
         self.assertEqual(self.ran, [(A, "승인")])
 
     def test_plain_approval_shows_the_only_card_then_runs_on_second(self):
@@ -134,6 +135,32 @@ class HandleTest(unittest.TestCase):
         self.assertEqual(self.ran, [])
         self.go(msg("승인", date=al.offered()[A][1] + 5))
         self.assertEqual(self.ran, [(A, "승인")])
+
+    def test_offer_is_used_once(self):
+        self.go(msg(f"승인 {A}", date=100))
+        at = al.offered()[A][1]
+        self.go(msg(f"승인 {A}", date=at + 5), finish=False)
+        self.go(msg(f"승인 {A}", date=at + 60), finish=False)
+        self.assertEqual(len(self.ran), 1)
+
+    def test_plain_rejection_is_confirmed_too(self):
+        al.QUEUE.write_text(QUEUE.replace(f"### {B}\n", ""), encoding="utf-8")
+        self.go(msg("반려", date=100))
+        self.assertEqual(self.ran, [])
+        self.go(msg("반려", date=al.offered()[A][1] + 5))
+        self.assertEqual(self.ran, [(A, "반려")])
+
+    def test_long_card_is_shown_in_full(self):
+        al.QUEUE.write_text(QUEUE.replace("- 액션: 머지", "- 액션: " + "가" * 8000 + "끝"), encoding="utf-8")
+        self.go(msg(f"승인 {A}", date=100))
+        self.assertEqual("".join(self.said).count("가"), 8000)
+        self.assertIn("끝", "".join(self.said))
+        self.assertLess(max(map(len, self.said)), 4096)
+
+    def test_broken_offer_file_shows_again(self):
+        al.OFFERED.write_text("{", encoding="utf-8")
+        self.go(msg(f"승인 {A}", date=100))
+        self.assertIn(A, al.offered())
 
     def test_undelivered_offer_does_not_count_as_seen(self):
         self.delivered = False
