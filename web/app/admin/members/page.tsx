@@ -122,7 +122,7 @@ export default function AdminMembersPage() {
 
       {data?.emails_masked && (
         <p className="mb-3 font-sans text-sm text-ink-mute">
-          이메일 일부를 가렸습니다. 전체 이메일은 어드민 이메일로 등록된 구글 계정을 연동하면 보입니다.
+          이메일 일부와 구글 정보로 만들어진 닉네임을 가렸습니다. 전체 내용은 어드민 이메일로 등록된 구글 계정을 연동하면 보입니다.
         </p>
       )}
 
@@ -160,7 +160,7 @@ export default function AdminMembersPage() {
                     <td className="p-2 font-sans text-ink">
                       {m.session_id ? (
                         <Link href={`/admin/sessions/${m.session_id}`} className="text-accent hover:underline">
-                          {m.nickname}
+                          {m.nickname ?? "(가림)"}
                         </Link>
                       ) : (
                         m.nickname ?? "—"

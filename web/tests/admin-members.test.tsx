@@ -32,13 +32,13 @@ describe("AdminMembersPage", () => {
     expect(screen.getByText("31")).toBeInTheDocument();
     expect(screen.getByText("42 / 50")).toBeInTheDocument();
     expect(screen.getByText("무제한")).toBeInTheDocument();
-    expect(screen.queryByText(/이메일 일부를 가렸습니다/)).toBeNull();
+    expect(screen.queryByText(/이메일 일부와/)).toBeNull();
   });
 
   it("가린 이메일이면 안내를 띄운다", async () => {
     api.mockResolvedValue({ summary, emails_masked: true, rows: [] });
     render(<AdminMembersPage />);
-    expect(await screen.findByText(/이메일 일부를 가렸습니다/)).toBeInTheDocument();
+    expect(await screen.findByText(/이메일 일부와/)).toBeInTheDocument();
     expect(screen.getByText("아직 구글 계정을 연동한 회원이 없습니다.")).toBeInTheDocument();
   });
 

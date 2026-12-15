@@ -86,6 +86,7 @@ async def test_rows_and_summary(client: AsyncClient, db_session: AsyncSession) -
 
     assert bob["nickname"] == "밥"  # 가장 최근 세션
     assert bob["session_id"] is not None
+    assert bob["last_seen_at"] > bob["joined_at"]  # 로그인보다 늦은 세션 활동
     assert bob["pass_unlimited"] is True
     assert (bob["games"], bob["last_game_at"]) == (0, None)
 
@@ -114,6 +115,28 @@ async def test_nickname_admin_gets_masked_email_only(
     assert [m["email"] for m in r.json()["rows"]] == ["bo***@x.io", "al***@x.io"]
     assert "alice@x.io" not in r.text
     assert "실명" not in r.text
+    assert r.headers["cache-control"] == "no-store"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("nickname", ["실명", "Carol"])
+async def test_masked_view_hides_nickname_derived_from_google(
+    client: AsyncClient, db_session: AsyncSession, nickname: str
+) -> None:
+    carol = _account("c", "carol@x.io", now_utc_naive())
+    db_session.add(carol)
+    await db_session.flush()
+    db_session.add(
+        Session(
+            token="t3", nickname=nickname, nickname_key=nickname.lower(),  # noqa: S106
+            account_id=carol.id,
+        )
+    )
+    await db_session.commit()
+    await client.post("/api/session", json={"nickname": "대공"})
+    r = await client.get(URL)
+    assert r.json()["rows"][0]["nickname"] is None
+    assert nickname not in r.text
 
 
 @pytest.mark.asyncio

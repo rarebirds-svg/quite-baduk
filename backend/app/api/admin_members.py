@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import datetime as dt
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from pydantic import BaseModel
 from sqlalchemy import case, func, or_, select
 
+from app.config import settings
+from app.core.nickname import normalize, to_key
 from app.deps import AdminSession, DbSession, is_email_admin
 from app.entitlements import now_utc_naive
 from app.models import Account, AiChancePass, Game, Session
@@ -19,7 +21,7 @@ RECENT_DAYS = 7
 
 class AdminMemberRow(BaseModel):
     id: int
-    nickname: str | None
+    nickname: str | None  # 없거나, emails_masked일 때 구글 이름·이메일에서 온 값이면 None
     email: str | None  # AdminMembers.emails_masked면 가린 값
     session_id: int | None  # 가장 최근 연동 세션(만료·해제됐으면 None)
     joined_at: UtcDatetime
@@ -54,8 +56,20 @@ def mask_email(email: str) -> str:
     return f"{local[:2] if len(local) > 2 else ''}***@{domain}"
 
 
+def _from_google(nickname: str, acc: Account) -> bool:
+    """구글로 바로 시작한 세션의 닉네임은 구글 이름이나 이메일 앞부분에서 만들어진다."""
+    local = (acc.email or "").partition("@")[0]
+    sources = {
+        to_key(normalize(v[: settings.nickname_max_len])) for v in (acc.display_name, local) if v
+    }
+    return to_key(nickname) in sources
+
+
 @router.get("/members", response_model=AdminMembers)
-async def list_members(admin: AdminSession, db: DbSession) -> AdminMembers:
+async def list_members(
+    admin: AdminSession, db: DbSession, response: Response
+) -> AdminMembers:
+    response.headers["Cache-Control"] = "no-store"  # 개인정보라 어디에도 캐시하지 않는다.
     now = now_utc_naive()
     show_email = await is_email_admin(db, admin)
     accounts = (
@@ -138,13 +152,17 @@ async def list_members(admin: AdminSession, db: DbSession) -> AdminMembers:
             seen.append(sess.last_seen_at)
         if game is not None:
             seen.append(game.last_at)
+        nickname = sess.nickname if sess is not None else game_nicknames.get(acc.id)
         email = acc.email
-        if email is not None and not show_email:
-            email = mask_email(email)
+        if not show_email:
+            if email is not None:
+                email = mask_email(email)
+            if nickname is not None and _from_google(nickname, acc):
+                nickname = None
         rows.append(
             AdminMemberRow(
                 id=acc.id,
-                nickname=sess.nickname if sess is not None else game_nicknames.get(acc.id),
+                nickname=nickname,
                 email=email,
                 session_id=sess.id if sess is not None else None,
                 joined_at=acc.created_at,
@@ -167,7 +185,7 @@ async def list_members(admin: AdminSession, db: DbSession) -> AdminMembers:
             new_recent=sum(r.joined_at >= since for r in rows),
             active_recent=sum(r.last_seen_at >= since for r in rows),
             with_games=sum(r.games > 0 for r in rows),
-            passes_used=sum(p.used for p in passes.values()),
+            passes_used=sum(passes[a.id].used for a in accounts if a.id in passes),
             recent_days=RECENT_DAYS,
         ),
         emails_masked=not show_email,
