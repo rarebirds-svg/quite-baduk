@@ -36,7 +36,7 @@ from app.client_ip import client_ip as _client_key
 from app.config import settings
 from app.core.analytics.funnel import request_locale
 from app.core.nickname import InvalidNickname
-from app.deps import COOKIE_SESSION, CurrentSession, DbSession
+from app.deps import ADMIN_NICKNAME_KEYS, COOKIE_SESSION, CurrentSession, DbSession
 from app.entitlements import grant_welcome_pass
 from app.models import Account, Game, Session, SessionHistory
 from app.rate_limit import rate_limiter
@@ -202,9 +202,12 @@ def _nickname_for(acc: Account) -> tuple[str, str]:
         if not cand:
             continue
         try:
-            return _parse_nickname(cand[: settings.nickname_max_len])
+            display, key = _parse_nickname(cand[: settings.nickname_max_len])
         except InvalidNickname:
             continue
+        # 구글 이름은 누구나 바꿀 수 있다 — 어드민 예약 닉네임을 얻는 통로가 되면 안 된다.
+        if key not in ADMIN_NICKNAME_KEYS:
+            return display, key
     return _parse_nickname("Player")
 
 

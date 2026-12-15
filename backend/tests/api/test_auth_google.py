@@ -19,7 +19,10 @@ def google_on(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _mock_google(
-    monkeypatch: pytest.MonkeyPatch, sub: str = "g-123", email: str = "u@x.io"
+    monkeypatch: pytest.MonkeyPatch,
+    sub: str = "g-123",
+    email: str = "u@x.io",
+    name: str = "GoFan",
 ) -> None:
     async def exchange(code: str, redirect_uri: str) -> dict[str, Any]:
         assert code == "the-code"
@@ -28,7 +31,7 @@ def _mock_google(
 
     async def userinfo(token: str) -> dict[str, Any]:
         assert token == "at"  # noqa: S105 (fixture value)
-        return {"sub": sub, "email": email, "email_verified": True, "name": "GoFan"}
+        return {"sub": sub, "email": email, "email_verified": True, "name": name}
 
     monkeypatch.setattr(mod, "exchange_code", exchange)
     monkeypatch.setattr(mod, "fetch_userinfo", userinfo)
@@ -283,3 +286,15 @@ async def test_guest_session_has_no_remembered_rank(client: AsyncClient) -> None
         "/api/games", json={"ai_rank": "2d", "handicap": 0, "user_color": "black"}
     )
     assert (await client.get("/api/session")).json()["account"] is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("name", ["대공", "레어버드"])
+async def test_google_name_cannot_claim_admin_nickname(
+    client: AsyncClient, google_on: None, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    _mock_google(monkeypatch, email="visitor@x.io", name=name)
+    r = await _start_and_callback(client)
+    assert r.status_code == 302
+    assert (await client.get("/api/session")).json()["nickname"] == "visitor"
+    assert (await client.get("/api/admin/me")).json() == {"is_admin": False}
