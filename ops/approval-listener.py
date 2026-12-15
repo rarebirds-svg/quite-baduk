@@ -126,7 +126,8 @@ def execute(card_id: str, decision: str, card: str) -> int:
                 [str(ROOT / "ops/claude-headless.sh"), prompt.name],
                 cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
             ).returncode
-            log.write(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {decision} {card_id} 종료 rc={rc}\n")
+            # 자식 출력이 개행 없이 끝나도 last_run()이 줄 머리에서 찾을 수 있게 줄을 바꾼다.
+            log.write(f"\n[{datetime.now():%Y-%m-%d %H:%M:%S}] {decision} {card_id} 종료 rc={rc}\n")
     return rc
 
 
