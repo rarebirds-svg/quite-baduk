@@ -173,13 +173,16 @@ async def get_game(
         for m in res.scalars().all()
     ]
     base = GameSummary.model_validate(game, from_attributes=True)
-    chance = (
-        _chance_info(await ai_chance_status(db, sess, game)) if owns(game, sess) else None
+    chance = estimate = None
+    if owns(game, sess):
+        chance = chance_info(await ai_chance_status(db, sess, game))
+        estimate = chance_info(await ai_chance_status(db, sess, game, "estimate"))
+    return GameDetail(
+        **base.model_dump(), moves=moves, ai_chance=chance, estimate_chance=estimate
     )
-    return GameDetail(**base.model_dump(), moves=moves, ai_chance=chance)
 
 
-def _chance_info(st: AiChanceStatus) -> AiChanceInfo:
+def chance_info(st: AiChanceStatus) -> AiChanceInfo:
     return AiChanceInfo(
         unlimited=st.unlimited,
         free_per_game=st.free_per_game,
@@ -262,5 +265,5 @@ async def hint_endpoint(
         status = await ai_chance_status(db, sess, game)
     return HintResponse(
         hints=[HintMove(move=m.move, winrate=m.winrate, visits=m.visits) for m in moves],
-        ai_chance=_chance_info(status),
+        ai_chance=chance_info(status),
     )

@@ -24,6 +24,10 @@ class AiChancePass(Base):
     )
     # 상품 코드(entitlements.PASS_PRODUCTS의 키). 예: pass_10, pass_unlimited
     product: Mapped[str] = mapped_column(String(32), nullable=False)
+    # 어느 기능에 쓰는 사용권인지: hint(AI 찬스) / estimate(예상 형세). 마이그레이션 0024.
+    kind: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="hint", server_default="hint"
+    )
     # 지급 횟수와 남은 횟수. 무제한 사용권은 둘 다 NULL.
     granted: Mapped[int | None] = mapped_column(Integer, nullable=True)
     remaining: Mapped[int | None] = mapped_column(Integer, nullable=True)

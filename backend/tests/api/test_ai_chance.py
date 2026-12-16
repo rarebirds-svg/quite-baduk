@@ -156,8 +156,21 @@ def test_pass_catalog() -> None:
         "pass_100": 100,
         "pass_unlimited": None,
         "welcome_50": 50,
+        "estimate_pass_5": 5,
+        "estimate_pass_10": 10,
+        "estimate_pass_30": 30,
+        "estimate_pass_100": 100,
+        "estimate_pass_unlimited": None,
+        "estimate_welcome_50": 50,
     }
     assert PASS_PRODUCTS["welcome_50"].sellable is False
+    assert PASS_PRODUCTS["estimate_welcome_50"].sellable is False
+    assert {p.kind for k, p in PASS_PRODUCTS.items() if k.startswith("estimate_")} == {
+        "estimate"
+    }
+    assert {p.kind for k, p in PASS_PRODUCTS.items() if not k.startswith("estimate_")} == {
+        "hint"
+    }
 
 
 @pytest.mark.asyncio
@@ -206,8 +219,9 @@ async def test_welcome_pass_is_granted_once_per_account(client: AsyncClient) -> 
         await db.commit()
     async with db_module.AsyncSessionLocal() as db:
         rows = (await db.execute(select(AiChancePass))).scalars().all()
-    assert [(r.product, r.remaining, r.order_ref) for r in rows] == [
-        ("welcome_50", 50, f"welcome:{acc}")
+    assert [(r.product, r.kind, r.remaining, r.order_ref) for r in rows] == [
+        ("welcome_50", "hint", 50, f"welcome:{acc}"),
+        ("estimate_welcome_50", "estimate", 50, f"estimate_welcome:{acc}"),
     ]
 
 
@@ -223,6 +237,12 @@ async def test_wallet_shows_pass_balance(client: AsyncClient) -> None:
     w = (await client.get("/api/ai-chance")).json()
     assert w["linked"] is True and w["unlimited"] is True and w["pass_remaining"] == 10
     assert [p["product"] for p in w["passes"]] == ["pass_10", "pass_unlimited"]
+    # 형세 판단 사용권은 따로 센다.
+    assert w["estimate_unlimited"] is False and w["estimate_pass_remaining"] == 0
+    await _grant(acc, "estimate_pass_5")
+    w = (await client.get("/api/ai-chance")).json()
+    assert w["pass_remaining"] == 10 and w["estimate_pass_remaining"] == 5
+    assert w["estimate_free_per_game"] == settings.estimate_free_per_game
 
 
 @pytest.mark.asyncio

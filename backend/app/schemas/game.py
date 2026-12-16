@@ -46,6 +46,7 @@ class GameSummary(BaseModel):
     move_count: int
     undo_count: int = 0
     hint_count: int = 0
+    estimate_count: int = 0
     user_nickname: str | None = None
     user_rank: str | None = None
     user_country: str | None = None
@@ -74,6 +75,8 @@ class GameDetail(GameSummary):
     moves: list[MoveEntry]
     # 요청한 세션 기준 AI 찬스(힌트) 상태. 대국 당사자가 아니면 None.
     ai_chance: AiChanceInfo | None = None
+    # 같은 기준의 예상 형세 상태(무료 횟수는 따로, 사용권은 AI 찬스와 공유).
+    estimate_chance: AiChanceInfo | None = None
 
 
 class HintMove(BaseModel):

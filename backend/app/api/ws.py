@@ -8,8 +8,16 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import last_seen_cache
+from app.api.games import chance_info
 from app.core.rules.engine import GameState
 from app.deps import COOKIE_SESSION, DbSession
+from app.engine_pool import game_lock
+from app.entitlements import (
+    AiChanceLimitReached,
+    ai_chance_status,
+    consume_ai_chance,
+    used_column,
+)
 from app.models import Game, Session
 from app.ownership import owns
 from app.rate_limit import rate_limiter
@@ -329,12 +337,36 @@ async def ws_game(
                             {"type": "error", "code": "rate_limited"}
                         )
                         continue
-                    estimate = await estimate_score(db, game=game, session=sess)
+                    # 예상 형세도 AI 찬스처럼 대국당 무료 횟수 + 계정 사용권(어드민 무제한).
+                    # 남은 횟수가 없으면 엔진 계산 전에 막고, 차감은 계산이 성공한 뒤에 한다.
+                    async with game_lock(game.id):
+                        await db.refresh(game, [used_column("estimate")])
+                        chance = await ai_chance_status(db, sess, game, "estimate")
+                        if chance.remaining == 0:
+                            await websocket.send_json({
+                                "type": "error",
+                                "code": "estimate_limit_reached",
+                                "estimate_chance": chance_info(chance).model_dump(),
+                            })
+                            continue
+                        estimate = await estimate_score(db, game=game, session=sess)
+                        try:
+                            await consume_ai_chance(db, sess, game, "estimate")
+                        except AiChanceLimitReached:
+                            # 다른 대국이 같은 계정의 마지막 사용권을 먼저 쓴 드문 경우.
+                            await db.rollback()
+                            await websocket.send_json(
+                                {"type": "error", "code": "estimate_limit_reached"}
+                            )
+                            continue
+                        await db.commit()
+                        chance = await ai_chance_status(db, sess, game, "estimate")
                     await websocket.send_json({
                         "type": "estimate_result",
                         "winrate_black": estimate.winrate_black,
                         "score_lead_black": estimate.score_lead_black,
                         "ownership": list(estimate.ownership),
+                        "estimate_chance": chance_info(chance).model_dump(),
                     })
                 elif mtype == "undo":
                     if not await rate_limiter.check(

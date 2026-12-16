@@ -16,6 +16,7 @@ router = APIRouter(prefix="/api/ai-chance", tags=["ai-chance"])
 
 class PassEntry(BaseModel):
     product: str
+    kind: str  # hint(AI 찬스) | estimate(예상 형세)
     granted: int | None  # None = 무제한
     remaining: int | None
     expires_at: UtcDatetime | None
@@ -27,6 +28,10 @@ class AiChanceWallet(BaseModel):
     free_per_game: int
     unlimited: bool
     pass_remaining: int
+    # 예상 형세(형세 판단) 사용권 — AI 찬스와 따로 센다.
+    estimate_free_per_game: int
+    estimate_unlimited: bool
+    estimate_pass_remaining: int
     passes: list[PassEntry]
 
 
@@ -34,6 +39,7 @@ class AiChanceWallet(BaseModel):
 async def wallet(db: DbSession, sess: CurrentSession) -> AiChanceWallet:
     admin = await is_admin(db, sess)
     unlimited, remaining = await account_passes(db, sess.account_id)
+    est_unlimited, est_remaining = await account_passes(db, sess.account_id, "estimate")
     passes: list[PassEntry] = []
     if sess.account_id is not None:
         now = now_utc_naive()
@@ -51,6 +57,7 @@ async def wallet(db: DbSession, sess: CurrentSession) -> AiChanceWallet:
         passes = [
             PassEntry(
                 product=r.product,
+                kind=r.kind,
                 granted=r.granted,
                 remaining=r.remaining,
                 expires_at=r.expires_at,
@@ -63,5 +70,8 @@ async def wallet(db: DbSession, sess: CurrentSession) -> AiChanceWallet:
         free_per_game=settings.ai_chance_free_per_game,
         unlimited=admin or unlimited,
         pass_remaining=remaining,
+        estimate_free_per_game=settings.estimate_free_per_game,
+        estimate_unlimited=admin or est_unlimited,
+        estimate_pass_remaining=est_remaining,
         passes=passes,
     )

@@ -104,23 +104,38 @@ interface AiChanceWallet {
   free_per_game: number;
   unlimited: boolean;
   pass_remaining: number;
+  estimate_free_per_game: number;
+  estimate_unlimited: boolean;
+  estimate_pass_remaining: number;
 }
 
 function ChanceWallet({ wallet }: { wallet: AiChanceWallet }) {
   const t = useT();
-  const value = wallet.unlimited
-    ? t("settings.account.chanceUnlimited")
-    : wallet.pass_remaining > 0
-      ? t("settings.account.chanceRemaining", { n: wallet.pass_remaining })
-      : t("settings.account.chanceNone");
+  const balance = (unlimited: boolean, remaining: number) =>
+    unlimited
+      ? t("settings.account.chanceUnlimited")
+      : remaining > 0
+        ? t("settings.account.chanceRemaining", { n: remaining })
+        : t("settings.account.chanceNone");
   return (
     <div className="flex flex-col gap-1 border-t border-ink-faint pt-2">
       <p className="flex items-baseline justify-between gap-3 font-sans text-sm text-ink">
         <span>{t("settings.account.chanceHeading")}</span>
-        <span className="font-sans tabular-nums">{value}</span>
+        <span className="font-sans tabular-nums">
+          {balance(wallet.unlimited, wallet.pass_remaining)}
+        </span>
+      </p>
+      <p className="flex items-baseline justify-between gap-3 font-sans text-sm text-ink">
+        <span>{t("settings.account.estimateHeading")}</span>
+        <span className="font-sans tabular-nums">
+          {balance(wallet.estimate_unlimited, wallet.estimate_pass_remaining)}
+        </span>
       </p>
       <p className="font-sans text-xs text-ink-mute">
-        {t("settings.account.chanceFree", { n: wallet.free_per_game })}
+        {t("settings.account.chanceFree", {
+          n: wallet.free_per_game,
+          m: wallet.estimate_free_per_game,
+        })}
       </p>
     </div>
   );
