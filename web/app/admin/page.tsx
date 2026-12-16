@@ -411,6 +411,9 @@ export default function AdminPage() {
           <Link href="/admin/login-history" className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline">
             {t("admin.viewLoginHistory")}
           </Link>
+          <Link href="/admin/members" className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline">
+            구글 연동 회원
+          </Link>
           <Link href="/admin/stats" className="font-sans text-xs font-semibold uppercase tracking-label text-accent hover:underline">
             {t("admin.viewStats")}
           </Link>

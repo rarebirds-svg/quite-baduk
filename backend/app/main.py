@@ -104,6 +104,7 @@ def create_app() -> FastAPI:
     # Routers
     from app.api import admin as admin_router
     from app.api import admin_analytics as admin_analytics_router
+    from app.api import admin_members as admin_members_router
     from app.api import admin_pro as admin_pro_router
     from app.api import admin_search as admin_search_router
     from app.api import admin_spectate as admin_spectate_router
@@ -131,6 +132,7 @@ def create_app() -> FastAPI:
     app.include_router(ws_router.router)
     app.include_router(admin_router.router)
     app.include_router(admin_analytics_router.router)
+    app.include_router(admin_members_router.router)
     app.include_router(admin_pro_router.router)
     app.include_router(admin_search_router.router)
     app.include_router(admin_spectate_router.router)
