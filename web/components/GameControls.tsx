@@ -72,6 +72,10 @@ export interface GameControlsProps {
    * hintLoading — disable + label swap.
    */
   estimateLoading?: boolean;
+  /** 이 대국에서 더 쓸 수 있는 예상 형세 횟수. null 무제한, undefined 모름, 0이면 버튼을 끈다. */
+  estimatesRemaining?: number | null;
+  /** 무료·사용권 나눠 보기. 사용권이 있으면 버튼에 "2+50"으로 보인다. */
+  estimateBreakdown?: { free: number; pass: number } | null;
 }
 
 export default function GameControls({
@@ -89,6 +93,8 @@ export default function GameControls({
   scoringAvailable,
   hintLoading,
   estimateLoading,
+  estimatesRemaining,
+  estimateBreakdown,
 }: GameControlsProps) {
   const t = useT();
   const undoDisabled =
@@ -99,6 +105,10 @@ export default function GameControls({
     Boolean(disabled) ||
     Boolean(hintLoading) ||
     (typeof hintsRemaining === "number" && hintsRemaining <= 0);
+  const estimateDisabled =
+    Boolean(disabled) ||
+    Boolean(estimateLoading) ||
+    (typeof estimatesRemaining === "number" && estimatesRemaining <= 0);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -124,7 +134,7 @@ export default function GameControls({
       }
       if (k === "e" && onEstimate) {
         e.preventDefault();
-        if (!estimateLoading) onEstimate();
+        if (!estimateDisabled) onEstimate();
       }
       if (k === "s" && onScoreRequest && !scoreDisabled) {
         e.preventDefault();
@@ -145,6 +155,7 @@ export default function GameControls({
     scoreDisabled,
     hintDisabled,
     estimateLoading,
+    estimateDisabled,
   ]);
 
   const showScoreButton = Boolean(onScoreRequest);
@@ -227,7 +238,7 @@ export default function GameControls({
         {showEstimateButton && (
           <Button
             onClick={onEstimate}
-            disabled={disabled || estimateLoading}
+            disabled={estimateDisabled}
             variant="outline"
             className={`${BTN} text-gold border-gold`}
             aria-busy={estimateLoading || undefined}
@@ -236,6 +247,16 @@ export default function GameControls({
             <IconEstimate />
             <span className={LABEL}>
               {estimateLoading ? t("game.estimateLoading") : t("game.estimate")}
+              {!estimateLoading && typeof estimatesRemaining === "number" && (
+                <span
+                  className="ml-1 font-mono tabular-nums text-ink-mute"
+                  aria-label={t("game.estimateRemainingAria", { n: estimatesRemaining })}
+                >
+                  {estimateBreakdown && estimateBreakdown.pass > 0
+                    ? `${estimateBreakdown.free}+${estimateBreakdown.pass}`
+                    : estimatesRemaining}
+                </span>
+              )}
             </span>
             <Key k="E" />
           </Button>

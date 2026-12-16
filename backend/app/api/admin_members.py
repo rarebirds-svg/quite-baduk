@@ -137,7 +137,10 @@ async def list_members(
                     func.sum(case((valid, remaining), else_=0)).label("remaining"),
                     func.sum(case((valid, granted), else_=0)).label("granted"),
                     func.sum(granted - remaining).label("used"),
-                ).group_by(AiChancePass.account_id)
+                )
+                # 이 표는 AI 찬스 사용권 기준(형세 판단 사용권은 따로 센다).
+                .where(AiChancePass.kind == "hint")
+                .group_by(AiChancePass.account_id)
             )
         )
     }

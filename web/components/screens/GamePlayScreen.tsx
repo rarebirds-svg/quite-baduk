@@ -9,6 +9,7 @@ import {
   type WSMessage,
   type GameWS,
   type ScoreResultMsg,
+  type ChanceInfo,
   type EstimateResultMsg,
 } from "@/lib/ws";
 import { useGameStore, UNDO_LIMIT, emaWinrate } from "@/store/gameStore";
@@ -77,15 +78,10 @@ interface GameMeta {
   ai_player: string | null;
   handicap: number;
   ai_chance?: AiChanceInfo | null;
+  estimate_chance?: AiChanceInfo | null;
 }
 
-interface AiChanceInfo {
-  unlimited: boolean;
-  free_per_game: number;
-  free_remaining: number;
-  pass_remaining: number;
-  remaining: number | null;
-}
+type AiChanceInfo = ChanceInfo;
 
 export default function GamePlayScreen({ gameId }: { gameId: number }) {
   const t = useT();
@@ -116,6 +112,8 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
   const [hintLoading, setHintLoading] = useState(false);
   // AI 찬스 상태(서버가 센다). null = 아직 모름.
   const [aiChance, setAiChance] = useState<AiChanceInfo | null>(null);
+  // 예상 형세도 대국당 무료 횟수 + 형세 판단 사용권(AI 찬스와 따로 센다).
+  const [estimateChance, setEstimateChance] = useState<AiChanceInfo | null>(null);
   // 무료 AI 찬스를 다 쓴 미연동 사용자에게 구글 연동 혜택(50회 사용권)을 알린다.
   const googleLinkEnabled = useGoogleLinkEnabled();
   const linkedAccount = useAuthStore((s) => Boolean(s.session?.account));
@@ -196,6 +194,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
       resetGame(detail.board_size);
       setMeta(detail);
       setAiChance(detail.ai_chance ?? null);
+      setEstimateChance(detail.estimate_chance ?? null);
     });
   }, [gameId, resetGame]);
 
@@ -215,7 +214,10 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
     const onFocus = () => {
       api<Session>("/api/session").then(setSession).catch(() => undefined);
       api<GameMeta>(`/api/games/${gameId}`)
-        .then((d) => setAiChance(d.ai_chance ?? null))
+        .then((d) => {
+          setAiChance(d.ai_chance ?? null);
+          setEstimateChance(d.estimate_chance ?? null);
+        })
         .catch(() => undefined);
     };
     window.addEventListener("focus", onFocus);
@@ -353,6 +355,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
         setScoringDetail(msg);
       } else if (msg.type === "estimate_result") {
         setEstimate(msg);
+        if (msg.estimate_chance) setEstimateChance(msg.estimate_chance);
         // Auto-show the heatmap when the sheet opens — that's the whole
         // point of asking for an estimate, otherwise users see only the
         // numeric metrics and assume the heatmap is broken.
@@ -369,6 +372,17 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
           setReady(false);
           g.set({ aiThinking: false });
           toast.error(t("errors.SESSION_REPLACED"));
+          return;
+        }
+        if (msg.code === "estimate_limit_reached") {
+          // 판 상태와 무관한 거절 — 낙관적 착수 되돌리기 없이 안내만 한다.
+          setEstimateLoading(false);
+          setEstimateChance(
+            (c) =>
+              msg.estimate_chance ??
+              (c ? { ...c, free_remaining: 0, pass_remaining: 0, remaining: 0 } : c),
+          );
+          toast.error(t("errors.estimate_limit_reached"));
           return;
         }
         if (preOptimisticBoard.current !== null) {
@@ -502,6 +516,10 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
   };
   const requestEstimate = () => {
     if (estimateLoading || g.gameOver || g.aiThinking) return;
+    if (estimateChance?.remaining === 0) {
+      toast.error(t("errors.estimate_limit_reached"));
+      return;
+    }
     setEstimateLoading(true);
     wsRef.current?.send({ type: "estimate_request" });
   };
@@ -881,6 +899,12 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
             scoringAvailable={g.endgamePhase && !g.gameOver}
             hintLoading={hintLoading}
             estimateLoading={estimateLoading}
+            estimatesRemaining={estimateChance ? estimateChance.remaining : undefined}
+            estimateBreakdown={
+              estimateChance
+                ? { free: estimateChance.free_remaining, pass: estimateChance.pass_remaining }
+                : null
+            }
           />
       </div>
 

@@ -25,11 +25,21 @@ export interface ScoreResultMsg {
   ownership?: number[];
 }
 
+/** 대국당 무료 횟수 + 사용권 상태(AI 찬스·예상 형세 공통 모양). */
+export interface ChanceInfo {
+  unlimited: boolean;
+  free_per_game: number;
+  free_remaining: number;
+  pass_remaining: number;
+  remaining: number | null; // null = 무제한
+}
+
 export interface EstimateResultMsg {
   type: "estimate_result";
   winrate_black: number;        // [0, 1] Black's perspective
   score_lead_black: number;     // signed: positive = Black ahead
   ownership: number[];          // row-major board_size**2, [-1, 1]
+  estimate_chance?: ChanceInfo; // 이번 사용을 반영한 예상 형세 잔여
 }
 
 export type WSMessage =
@@ -50,7 +60,7 @@ export type WSMessage =
   | { type: "game_over"; result: string; winner: string; reason?: "ai_resigned" | "user_resigned" }
   | ScoreResultMsg
   | EstimateResultMsg
-  | { type: "error"; code: string; detail?: string };
+  | { type: "error"; code: string; detail?: string; estimate_chance?: ChanceInfo };
 
 export interface GameWS {
   send(msg: unknown): void;

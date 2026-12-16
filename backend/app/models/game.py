@@ -44,6 +44,10 @@ class Game(Base):
     hint_count: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
     )
+    # 예상 형세 사용 횟수(대국당 무료 한도 계산용, 마이그레이션 0024).
+    estimate_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
     # Consecutive post-AI plies where the deep (200-visit) analysis said
     # AI winrate < 0.1%. Auto-resign only fires when the streak hits 7,
     # protecting against single-read noise and reflecting the UX
