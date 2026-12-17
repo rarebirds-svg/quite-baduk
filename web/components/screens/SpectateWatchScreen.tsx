@@ -179,12 +179,10 @@ export default function SpectateWatchScreen({ gameId }: { gameId: number }) {
     : "";
   const aiLabel = game.ai_player
     ? t(`game.players.${game.ai_player}.name`)
-    : game.ai_rank
-    ? formatRank(game.ai_rank, locale)
-    : "AI";
-  // AI 쪽에는 급수와 기풍을 덧붙인다 — 기풍 기사 이름이 있으면 급수도 함께.
+    : "KataGo";
+  // AI 쪽에는 급수와 기풍을 덧붙인다 — 관전 목록·대국 화면과 같은 "이름 (급수 · 기풍)" 형식.
   const aiDetail = [
-    game.ai_player && game.ai_rank ? formatRank(game.ai_rank, locale) : null,
+    game.ai_rank ? formatRank(game.ai_rank, locale) : null,
     game.ai_style ? t(`game.aiStyleName.${game.ai_style}`) : null,
   ]
     .filter(Boolean)

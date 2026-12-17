@@ -202,12 +202,13 @@ function SpectateGrid({
           rank: userRank,
           country: r.user_country ?? "KR",
         };
-        // AI 쪽은 급수와 기풍을 함께 적는다 — 기풍 기사가 있으면 "이창호 (5급 · 실리형)", 없으면 "9급 (균형형)".
+        // AI 쪽은 "이름 (급수 · 기풍)" 한 형식으로 적는다 — 기풍 기사가 있으면 "이창호 (5급 · 실리형)",
+        // 없으면 대국 화면과 같이 "KataGo (3단 · 균형형)".
         const aiStyle = r.ai_style ? t(`game.aiStyleName.${r.ai_style}`) : null;
         const aiRank = formatRank(r.ai_rank, locale);
         const ai = {
-          name: r.ai_player ? t(`game.players.${r.ai_player}.name`) : aiRank,
-          rank: (r.ai_player ? [aiRank, aiStyle] : [aiStyle]).filter(Boolean).join(" · ") || null,
+          name: r.ai_player ? t(`game.players.${r.ai_player}.name`) : "KataGo",
+          rank: [aiRank, aiStyle].filter(Boolean).join(" · ") || null,
           country: r.ai_player ? PLAYER_COUNTRY[r.ai_player as PlayerId] : null,
         };
         // 흑을 앞에, 백을 뒤에 둔다. 색 정보가 없는 응답(구버전 API)이면 돌 표시 없이 사용자 먼저.
