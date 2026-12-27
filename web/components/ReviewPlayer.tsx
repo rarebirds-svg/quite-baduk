@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import Board from "@/components/Board";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { firstMoveDiff, FOLLOW_STEP_MS, useFollowLatest, useLiveGame } from "@/lib/hooks/useLiveGame";
 import { useT, useLocale } from "@/lib/i18n";
 import { formatRank } from "@/components/RankPicker";
@@ -76,6 +76,8 @@ function moveDrop(
 }
 
 const BLUNDER_THRESHOLD = 0.10;
+// 분석 API는 세션당 분당 60회로 제한된다. 429를 받으면 이만큼 쉬고 같은 국면을 다시 요청한다.
+export const RATE_LIMIT_RETRY_MS = 5000;
 
 function replay(
   size: number,
@@ -255,10 +257,21 @@ export default function ReviewPlayer({
       }
       inFlightRef.current += 1;
       try {
-        const r = await api<AnalyzeResponse>(
-          `/api/games/${gameId}/analyze?moveNum=${moveNum}`,
-          { method: "POST" },
-        );
+        let r: AnalyzeResponse;
+        for (;;) {
+          try {
+            r = await api<AnalyzeResponse>(
+              `/api/games/${gameId}/analyze?moveNum=${moveNum}`,
+              { method: "POST" },
+            );
+            break;
+          } catch (e) {
+            // 한도 초과는 일시적이다. 건너뛰면 그 뒤 국면이 전부 비므로 풀릴 때까지 기다린다.
+            if (!(e instanceof ApiError && e.status === 429)) throw e;
+            await new Promise((res) => setTimeout(res, RATE_LIMIT_RETRY_MS));
+            if (cancelled) return;
+          }
+        }
         if (cancelled) return;
         const wrBlack = blackWinrateAt(r.winrate, moveNum, handicap);
         analyzedRef.current.add(moveNum);
