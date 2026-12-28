@@ -23,16 +23,22 @@ export default function AnalysisOverlay({
         {topMoves.slice(0, 5).map((m, i) => (
           <li
             key={m.move}
-            className="grid grid-cols-[1.25rem_1fr_4rem_auto] items-baseline gap-2 border-b border-ink-faint/40 py-1.5"
+            className="grid grid-cols-[1.5rem_1fr_4rem_auto] items-center gap-2 border-b border-ink-faint/40 py-1.5"
           >
-            <span className="font-sans text-[11px] font-semibold tracking-label text-accent">
+            {/* 판 위 표시와 같은 모양 — 1순위는 강조색, 나머지는 회색 채움 */}
+            <span
+              className={cn(
+                "flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold tabular-nums text-paper",
+                i === 0 ? "bg-accent" : "bg-ink-mute",
+              )}
+            >
               {i + 1}
             </span>
             <span className="text-ink font-semibold">{m.move}</span>
             <span className="text-ink-mute tabular-nums text-right">
               {(m.winrate * 100).toFixed(1)}%
             </span>
-            <span className="text-ink-soft tabular-nums text-right">{m.visits}v</span>
+            <span className="text-ink-mute tabular-nums text-right">{m.visits}v</span>
           </li>
         ))}
       </ol>
