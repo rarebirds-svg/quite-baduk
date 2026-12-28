@@ -10,10 +10,12 @@ type OverlayColor = "primary" | "secondary" | "tertiary";
 type OverlayItem = { x: number; y: number; color: OverlayColor | string; label?: string };
 type Pt = [number, number];
 
+// 추천 수 표시의 바탕색. 판은 다크 모드에서도 밝은 나무색이라 화면 모드를 따라가는
+// CSS 변수 대신 라이트 토큰 값을 고정해 쓴다 — 흰 글자와의 대비가 항상 유지된다.
 const OVERLAY_TOKEN: Record<OverlayColor, string> = {
-  primary: "rgb(var(--accent))",
-  secondary: "rgb(var(--ink-mute))",
-  tertiary: "rgb(var(--ink-faint))",
+  primary: tokens.light.accent,
+  secondary: tokens.light["ink-mute"],
+  tertiary: tokens.light["ink-mute"],
 };
 const resolveOverlayColor = (c: OverlayColor | string): string =>
   c in OVERLAY_TOKEN ? OVERLAY_TOKEN[c as OverlayColor] : c;
@@ -381,26 +383,37 @@ export default function Board({
       })()}
 
       {overlay?.map((o, i) => {
-        const stroke = resolveOverlayColor(o.color);
+        const cx = pad + o.x * CELL;
+        const cy = pad + o.y * CELL;
+        // 이미 돌이 있는 자리(실제로 둔 수가 추천 수와 같을 때)는 돌 테두리가
+        // 보이도록 작게 그려 흑백을 가리지 않는다.
+        const stoneAt = board[o.y * size + o.x];
+        const r = CELL * (stoneAt === "B" || stoneAt === "W" ? 0.36 : 0.45);
+        // 글자 수(1 / 48% / D16)에 맞춰 원 안에 꽉 차는 크기로 키운다.
+        // 0.6은 고정폭 글꼴의 글자 폭 비율.
+        const fontSize = o.label
+          ? Math.min(r * (o.label.length === 1 ? 1.25 : 1.05), (r * 1.72) / (o.label.length * 0.6))
+          : 0;
         return (
-          <g key={`ov-${i}`}>
+          <g key={`ov-${i}`} data-overlay={o.label ?? ""} pointerEvents="none">
             <circle
-              cx={pad + o.x * CELL}
-              cy={pad + o.y * CELL}
-              r={CELL * 0.42}
-              fill="none"
-              stroke={stroke}
-              strokeDasharray="3 2"
-              strokeWidth={1.25}
+              cx={cx}
+              cy={cy}
+              r={r}
+              fill={resolveOverlayColor(o.color)}
+              stroke={tokens.light["stone-white"]}
+              strokeWidth={1.5}
             />
             {o.label && (
               <text
-                x={pad + o.x * CELL}
-                y={pad + o.y * CELL + 3}
+                x={cx}
+                y={cy}
                 textAnchor="middle"
+                dominantBaseline="central"
                 className="font-mono"
-                fontSize={9}
-                fill={stroke}
+                fontSize={fontSize}
+                fontWeight={700}
+                fill={tokens.light["stone-white"]}
               >
                 {o.label}
               </text>
