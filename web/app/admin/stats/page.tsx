@@ -226,6 +226,11 @@ function StatsBody({ stats }: { stats: AdminStats }) {
   const [locale] = useLocale();
   const n = stats.window_days_daily;
   const fmt = (v: number) => formatInt(v, locale);
+  const fmtAvg = (v: number) =>
+    v.toLocaleString(locale === "ko" ? "ko-KR" : "en-US", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
 
   const derived = useMemo(() => {
     const logins = stats.daily_logins.reduce((a, b) => a + b.count, 0);
@@ -318,7 +323,7 @@ function StatsBody({ stats }: { stats: AdminStats }) {
             label={t("admin.statsKpiFinished")}
             value={fmt(derived.finished)}
             delta={delta(derived.finished, stats.prev_games_finished)}
-            footnote={t("admin.statsKpiPerDay", { n: (derived.finished / n).toFixed(1) })}
+            footnote={t("admin.statsKpiPerDay", { n: fmtAvg(derived.finished / n) })}
           />
           <KpiCard
             label={t("admin.statsKpiCompletion")}
@@ -347,7 +352,7 @@ function StatsBody({ stats }: { stats: AdminStats }) {
             <ChartFacts
               facts={[
                 { label: t("admin.statsTotal"), value: fmt(derived.logins) },
-                { label: t("admin.statsAvgPerDay"), value: (derived.logins / n).toFixed(1) },
+                { label: t("admin.statsAvgPerDay"), value: fmtAvg(derived.logins / n) },
                 {
                   label: t("admin.statsPeakDay"),
                   value: derived.peakLogin

@@ -8,6 +8,7 @@ import { useAuthStore } from "@/store/authStore";
 import { Hero } from "@/components/editorial/Hero";
 import { Button } from "@/components/ui/button";
 import { ProGameRecorder } from "@/components/admin/ProGameRecorder";
+import { formatInt } from "@/components/admin/stats/StatsWidgets";
 
 interface AdminProRow {
   id: number;
@@ -123,9 +124,9 @@ export default function AdminProGamesPage() {
         {result && (
           <span className="font-mono text-xs text-ink-mute tabular-nums">
             {t("adminPro.uploadResult")
-              .replace("{inserted}", String(result.inserted))
-              .replace("{skipped}", String(result.skipped))
-              .replace("{failed}", String(result.failed.length))}
+              .replace("{inserted}", formatInt(result.inserted))
+              .replace("{skipped}", formatInt(result.skipped))
+              .replace("{failed}", formatInt(result.failed.length))}
           </span>
         )}
       </div>

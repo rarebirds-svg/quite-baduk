@@ -1,6 +1,6 @@
 // 어드민 콘솔 화면의 개수 표기에 천 단위 콤마가 붙는지 검증.
-import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { api, session, router } = vi.hoisted(() => ({
   api: vi.fn(),
@@ -16,17 +16,21 @@ vi.mock("@/store/authStore", () => ({
 }));
 vi.mock("@/lib/api", () => ({ api, ApiError: class extends Error {}, authFailure: () => null }));
 vi.mock("@/components/ReviewPlayer", () => ({ default: () => null }));
+vi.mock("@/components/admin/ProGameRecorder", () => ({ ProGameRecorder: () => null }));
 
 import AdminPage from "@/app/admin/page";
 import AnalyticsPage from "@/app/admin/analytics/page";
 import AdminMembersPage from "@/app/admin/members/page";
+import AdminProGamesPage from "@/app/admin/pro-games/page";
 import AdminSessionDetailPage from "@/app/admin/sessions/[id]/page";
+import AdminStatsPage from "@/app/admin/stats/page";
 import { BarChart } from "@/components/admin/stats/StatsWidgets";
 
 const at = "2026-12-14T01:00:00Z";
 
 describe("어드민 숫자 천 단위 콤마", () => {
   beforeEach(() => { api.mockReset(); });
+  afterEach(() => { vi.unstubAllGlobals(); });
 
   it("콘솔 요약·필터·세션 표·쪽 번호에 붙고 대국 번호에는 붙지 않는다", async () => {
     const game = {
@@ -114,6 +118,33 @@ describe("어드민 숫자 천 단위 콤마", () => {
     render(<AdminSessionDetailPage />);
     expect(await screen.findByText("1,500")).toBeInTheDocument();
     expect(screen.getByText("98,765")).toBeInTheDocument();
+  });
+
+  it("통계 화면의 하루 평균에 소수 첫째 자리를 유지한 채 붙는다", async () => {
+    api.mockResolvedValue({
+      daily_logins: [{ date: "2026-12-13", count: 2469 }, { date: "2026-12-14", count: 0 }],
+      daily_games: [{ date: "2026-12-13", started: 5000, finished: 4000 }, { date: "2026-12-14", started: 0, finished: 0 }],
+      hourly_activity: [], rank_distribution: [], ai_player_picks: [], ai_style_picks: [],
+      board_size_picks: [], handicap_picks: [], nickname_summary: [],
+      window_days_daily: 2, window_days_hourly: 30,
+    });
+    render(<AdminStatsPage />);
+    expect(await screen.findByText("1,234.5")).toBeInTheDocument();
+    expect(screen.getByText(/2,000\.0/)).toBeInTheDocument();
+  });
+
+  it("기보 업로드 결과 건수에 붙는다", async () => {
+    api.mockResolvedValue({ rows: [] });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ inserted: 1200, skipped: 3400, failed: Array(1001).fill("x.sgf") }),
+    }));
+    const { container } = render(<AdminProGamesPage />);
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File(["(;)"], "a.sgf")] },
+    });
+    fireEvent.click(screen.getByRole("button"));
+    expect(await screen.findByText(/1,200.*3,400.*1,001/)).toBeInTheDocument();
   });
 
   it("통계 차트의 눈금·막대 값·툴팁에 붙는다", () => {
