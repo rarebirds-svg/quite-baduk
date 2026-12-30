@@ -1,5 +1,6 @@
 "use client";
 // 어드민 입문 퍼널 표 — 방문 → 세션 시작 → 첫 착수 → 완주 → 재방문. 관리자 전용이라 한국어 고정.
+import { formatInt } from "@/components/admin/stats/StatsWidgets";
 
 export interface FunnelRow {
   key: string;
@@ -45,7 +46,7 @@ function Overall({ row }: { row: FunnelRow }) {
         return (
           <li key={s.key} className="border border-ink-faint p-3" title={s.hint}>
             <div className="font-mono text-[11px] uppercase tracking-label text-ink-soft">{s.label}</div>
-            <div className="font-mono text-2xl tabular-nums text-ink">{row[s.key]}</div>
+            <div className="font-mono text-2xl tabular-nums text-ink">{formatInt(row[s.key])}</div>
             <div className="font-mono text-xs tabular-nums text-ink-mute">
               {prev === null ? " " : `직전 대비 ${pct(row[s.key], prev)}`}
             </div>
@@ -76,7 +77,7 @@ function Breakdown({ title, rows, labelOf }: { title: string; rows: FunnelRow[];
               <td className="py-1.5 pr-2">{labelOf(r.key)}</td>
               {STAGES.map((s, i) => (
                 <td key={s.key} className="py-1.5 pr-2 text-right font-mono tabular-nums">
-                  {r[s.key]}
+                  {formatInt(r[s.key])}
                   {i >= 2 && (
                     <span className="ml-1 text-xs text-ink-soft">{pct(r[s.key], r.sessions)}</span>
                   )}
