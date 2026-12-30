@@ -63,7 +63,7 @@ async def test_funnel_counts_each_stage(client):
                             created_at=now - timedelta(days=3),
                             last_active_at=now - timedelta(days=1))
         h2 = SessionHistory(nickname="b", nickname_key="b", country="GB", locale="en",
-                            created_at=now - timedelta(hours=2), last_active_at=now)
+                            created_at=now, last_active_at=now)
         h3 = SessionHistory(nickname="c", nickname_key="c", country="KR", locale="ko",
                             created_at=now - timedelta(days=2))
         old = SessionHistory(nickname="d", nickname_key="d", country="US", locale="en",
