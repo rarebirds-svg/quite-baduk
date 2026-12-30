@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { api, authFailure, type AuthFailure } from "@/lib/api";
 import { AdminAuthNotice } from "@/components/admin/AdminAuthNotice";
 import { FunnelTable, type FunnelOverview } from "@/components/admin/FunnelTable";
+import { formatInt } from "@/components/admin/stats/StatsWidgets";
 import { useAuthStore } from "@/store/authStore";
 
 interface Overview {
@@ -76,7 +77,7 @@ export default function AnalyticsPage() {
       const result = (await res.json()) as { imported?: number };
       const rows = await api<SearchRow[]>("/api/admin/search-queries?source=all&days=90&top=50");
       setQueries(Array.isArray(rows) ? rows : []);
-      setUploadMsg(`${result.imported ?? 0}건 반영됨`);
+      setUploadMsg(`${formatInt(result.imported ?? 0)}건 반영됨`);
     } catch {
       setUploadMsg("업로드 실패");
     } finally {
@@ -105,11 +106,11 @@ export default function AnalyticsPage() {
       <div className="mb-8 grid grid-cols-2 gap-4">
         <div className="border border-ink-faint p-4">
           <div className="font-mono text-xs uppercase tracking-label text-ink-soft">방문수(PV)</div>
-          <div className="font-mono text-3xl tabular-nums text-ink">{data?.totals.pageviews ?? "–"}</div>
+          <div className="font-mono text-3xl tabular-nums text-ink">{data ? formatInt(data.totals.pageviews) : "–"}</div>
         </div>
         <div className="border border-ink-faint p-4">
           <div className="font-mono text-xs uppercase tracking-label text-ink-soft">순방문자</div>
-          <div className="font-mono text-3xl tabular-nums text-ink">{data?.totals.unique_visitors ?? "–"}</div>
+          <div className="font-mono text-3xl tabular-nums text-ink">{data ? formatInt(data.totals.unique_visitors) : "–"}</div>
           <div className="mt-1 font-sans text-xs text-ink-soft">일 단위 익명 해시 기준</div>
         </div>
       </div>
@@ -146,7 +147,7 @@ export default function AnalyticsPage() {
         {queries.map((q, i) => (
           <li key={i} className="flex items-center justify-between py-2 font-sans text-sm text-ink">
             <span className="truncate">{q.query} <span className="font-mono text-xs text-ink-soft">· {q.source}</span></span>
-            <span className="font-mono tabular-nums text-ink-mute">{q.clicks}↑ / {q.impressions}노출</span>
+            <span className="font-mono tabular-nums text-ink-mute">{`${formatInt(q.clicks)}↑ / ${formatInt(q.impressions)}노출`}</span>
           </li>
         ))}
       </Section>
@@ -167,7 +168,7 @@ function DailyTrend({ daily }: { daily: Overview["daily"] }) {
             key={d.date}
             className="flex-1 bg-ink-mute transition-base hover:bg-accent"
             style={{ height: `${Math.round((d.pageviews / max) * 100)}%` }}
-            title={`${d.date} · ${d.pageviews}회`}
+            title={`${d.date} · ${formatInt(d.pageviews)}회`}
           />
         ))}
       </div>
@@ -188,7 +189,7 @@ function Row({ label, value }: { label: string; value: number }) {
   return (
     <li className="flex items-center justify-between py-2 font-sans text-sm text-ink">
       <span className="truncate">{label}</span>
-      <span className="font-mono tabular-nums text-ink-mute">{value}</span>
+      <span className="font-mono tabular-nums text-ink-mute">{formatInt(value)}</span>
     </li>
   );
 }

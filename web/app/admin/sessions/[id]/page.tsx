@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { api, authFailure, type AuthFailure } from "@/lib/api";
 import { useT, useLocale } from "@/lib/i18n";
 import { AdminAuthNotice } from "@/components/admin/AdminAuthNotice";
+import { formatInt } from "@/components/admin/stats/StatsWidgets";
 import { formatRank } from "@/components/RankPicker";
 import { CountryFlag } from "@/components/CountryFlag";
 import { useAuthStore } from "@/store/authStore";
@@ -170,17 +171,17 @@ export default function AdminSessionDetailPage() {
           <section>
             <h2 className="font-serif text-lg mb-3">{t("admin.sessionSummary")}</h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <StatFigure value={detail.total_games} label={t("admin.statTotalGames")} />
-              <StatFigure value={detail.active_games} label={t("admin.statActive")} />
-              <StatFigure value={detail.wins} label={t("admin.win")} />
-              <StatFigure value={detail.losses} label={t("admin.loss")} />
+              <StatFigure value={formatInt(detail.total_games)} label={t("admin.statTotalGames")} />
+              <StatFigure value={formatInt(detail.active_games)} label={t("admin.statActive")} />
+              <StatFigure value={formatInt(detail.wins)} label={t("admin.win")} />
+              <StatFigure value={formatInt(detail.losses)} label={t("admin.loss")} />
             </div>
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <StatFigure value={detail.total_moves} label={t("admin.statTotalMoves")} />
-              <StatFigure value={detail.total_undos} label={t("admin.colUndos")} />
-              <StatFigure value={detail.total_hints} label={t("admin.colHints")} />
+              <StatFigure value={formatInt(detail.total_moves)} label={t("admin.statTotalMoves")} />
+              <StatFigure value={formatInt(detail.total_undos)} label={t("admin.colUndos")} />
+              <StatFigure value={formatInt(detail.total_hints)} label={t("admin.colHints")} />
               <StatFigure
-                value={detail.history.length}
+                value={formatInt(detail.history.length)}
                 label={t("admin.historySection")}
               />
             </div>

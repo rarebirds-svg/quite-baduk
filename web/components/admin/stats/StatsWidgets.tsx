@@ -38,7 +38,7 @@ const TONE_TEXT: Record<SeriesTone, string> = {
 
 // ── 숫자 도우미 ───────────────────────────────────────────────────────────
 
-export function formatInt(n: number, locale: string): string {
+export function formatInt(n: number, locale = "ko"): string {
   return n.toLocaleString(locale === "ko" ? "ko-KR" : "en-US");
 }
 
@@ -236,7 +236,7 @@ export function BarChart({
         >
           {ticks.map((v, i) => (
             <span key={i}>
-              {Number.isInteger(v) ? v : v.toFixed(1)}
+              {Number.isInteger(v) ? formatInt(v) : v.toFixed(1)}
             </span>
           ))}
         </div>
@@ -259,7 +259,7 @@ export function BarChart({
               const isPartial = p.key === partialKey;
               const title = [
                 xLabel(p.key, i),
-                ...series.map((s) => `${s.label} ${p.values[s.key] ?? 0}`),
+                ...series.map((s) => `${s.label} ${formatInt(p.values[s.key] ?? 0)}`),
               ].join(" · ");
               return (
                 <div
@@ -282,7 +282,7 @@ export function BarChart({
                               series.length > 1 ? TONE_TEXT[s.tone] : "text-ink-mute",
                             )}
                           >
-                            {v}
+                            {formatInt(v)}
                           </span>
                         )}
                         <div
@@ -367,7 +367,7 @@ function ChartDataTable({
           <tr key={p.key}>
             <th scope="row">{xLabel(p.key, i)}</th>
             {series.map((s) => (
-              <td key={s.key}>{p.values[s.key] ?? 0}</td>
+              <td key={s.key}>{formatInt(p.values[s.key] ?? 0)}</td>
             ))}
           </tr>
         ))}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api, ApiError, authFailure, type AuthFailure } from "@/lib/api";
 import { useT, useLocale } from "@/lib/i18n";
 import { AdminAuthNotice } from "@/components/admin/AdminAuthNotice";
+import { formatInt } from "@/components/admin/stats/StatsWidgets";
 import { formatRank } from "@/components/RankPicker";
 import { CountryFlag } from "@/components/CountryFlag";
 import { useAuthStore } from "@/store/authStore";
@@ -243,7 +244,7 @@ export default function AdminPage() {
       <div className="mt-2 flex flex-wrap items-center gap-3 font-mono text-xs text-ink-mute">
         <span className="inline-flex items-center gap-1">
           <span className="w-2 h-2 rounded-full bg-moss" aria-hidden />
-          {liveCount} {t("admin.liveBadge")}
+          {formatInt(liveCount)} {t("admin.liveBadge")}
         </span>
         <span className="text-ink-soft">·</span>
         <span>{t("admin.refreshed").replace("{sec}", String(REFRESH_SEC))}</span>
@@ -266,19 +267,19 @@ export default function AdminPage() {
         <h2 className="font-serif text-xl mb-3">{t("admin.sectionSummary")}</h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <StatFigure
-            value={summary?.total_games ?? "—"}
+            value={summary ? formatInt(summary.total_games) : "—"}
             label={t("admin.statTotalGames")}
           />
           <StatFigure
-            value={summary?.active_games ?? "—"}
+            value={summary ? formatInt(summary.active_games) : "—"}
             label={t("admin.statActive")}
           />
           <StatFigure
-            value={summary?.finished_games ?? "—"}
+            value={summary ? formatInt(summary.finished_games) : "—"}
             label={t("admin.statFinished")}
           />
           <StatFigure
-            value={summary?.resigned_games ?? "—"}
+            value={summary ? formatInt(summary.resigned_games) : "—"}
             label={t("admin.statResigned")}
           />
         </div>
@@ -292,19 +293,19 @@ export default function AdminPage() {
             label={t("admin.statUserWinRate")}
           />
           <StatFigure
-            value={summary?.ai_resigned_games ?? "—"}
+            value={summary ? formatInt(summary.ai_resigned_games) : "—"}
             label={t("admin.statAiResigned")}
           />
           <StatFigure
             value={
               summary
-                ? Math.round(summary.avg_moves_per_game)
+                ? formatInt(Math.round(summary.avg_moves_per_game))
                 : "—"
             }
             label={t("admin.statAvgMoves")}
           />
           <StatFigure
-            value={summary?.total_moves ?? "—"}
+            value={summary ? formatInt(summary.total_moves) : "—"}
             label={t("admin.statTotalMoves")}
           />
         </div>
@@ -389,8 +390,8 @@ export default function AdminPage() {
                       <div>{fmtDate(s.last_seen_at)}</div>
                       <div className="text-ink-soft">{fmtTime(s.last_seen_at)}</div>
                     </td>
-                    <td className="p-2 text-right tabular-nums">{s.active_game_count}</td>
-                    <td className="p-2 text-right tabular-nums">{s.game_count}</td>
+                    <td className="p-2 text-right tabular-nums">{formatInt(s.active_game_count)}</td>
+                    <td className="p-2 text-right tabular-nums">{formatInt(s.game_count)}</td>
                     <td className="p-2 text-right">
                       <button
                         type="button"
@@ -454,7 +455,7 @@ export default function AdminPage() {
                   <span>{t(`admin.filter${f.charAt(0).toUpperCase() + f.slice(1)}`)}</span>
                   {count !== null && (
                     <span className={filter === f ? "font-mono tabular-nums opacity-70" : "font-mono tabular-nums text-ink-soft"}>
-                      {count}
+                      {formatInt(count)}
                     </span>
                   )}
                 </button>
@@ -614,17 +615,17 @@ export default function AdminPage() {
           <div className="mt-3 flex items-baseline justify-between font-sans text-xs text-ink-mute">
             <span className="font-mono tabular-nums">
               {t("admin.pageRange")
-                .replace("{from}", String(gamesPage * GAMES_PAGE_SIZE + 1))
+                .replace("{from}", formatInt(gamesPage * GAMES_PAGE_SIZE + 1))
                 .replace(
                   "{to}",
-                  String(
+                  formatInt(
                     Math.min(
                       (gamesPage + 1) * GAMES_PAGE_SIZE,
                       gamesTotal,
                     ),
                   ),
                 )
-                .replace("{total}", String(gamesTotal))}
+                .replace("{total}", formatInt(gamesTotal))}
             </span>
             <div className="flex gap-2">
               <button
@@ -636,8 +637,8 @@ export default function AdminPage() {
                 {t("admin.prevPage")}
               </button>
               <span className="self-center font-mono tabular-nums">
-                {gamesPage + 1} /{" "}
-                {Math.max(1, Math.ceil(gamesTotal / GAMES_PAGE_SIZE))}
+                {formatInt(gamesPage + 1)} /{" "}
+                {formatInt(Math.max(1, Math.ceil(gamesTotal / GAMES_PAGE_SIZE)))}
               </span>
               <button
                 type="button"

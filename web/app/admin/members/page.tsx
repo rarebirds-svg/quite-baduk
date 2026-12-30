@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { api, authFailure, type AuthFailure } from "@/lib/api";
 import { useT, useLocale } from "@/lib/i18n";
 import { AdminAuthNotice } from "@/components/admin/AdminAuthNotice";
+import { formatInt } from "@/components/admin/stats/StatsWidgets";
 import { formatRank } from "@/components/RankPicker";
 import { useAuthStore } from "@/store/authStore";
 import { Hero } from "@/components/editorial/Hero";
@@ -65,7 +66,7 @@ function fmtTime(iso: string | null): string {
 function passLabel(m: AdminMemberRow): string {
   if (m.pass_unlimited) return "무제한";
   if (m.pass_granted === 0) return "—";
-  return `${m.pass_remaining} / ${m.pass_granted}`;
+  return `${formatInt(m.pass_remaining)} / ${formatInt(m.pass_granted)}`;
 }
 
 export default function AdminMembersPage() {
@@ -111,11 +112,11 @@ export default function AdminMembersPage() {
       <Hero title="구글 연동 회원" subtitle="구글 계정을 연동한 회원의 현황입니다." />
 
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
-        <StatFigure value={s?.total ?? "—"} label="전체 회원" />
-        <StatFigure value={s?.new_recent ?? "—"} label={`최근 ${days}일 신규`} />
-        <StatFigure value={s?.active_recent ?? "—"} label={`최근 ${days}일 접속`} />
-        <StatFigure value={s?.with_games ?? "—"} label="대국한 회원" />
-        <StatFigure value={s?.passes_used ?? "—"} label="AI 찬스 사용권 사용" />
+        <StatFigure value={s ? formatInt(s.total) : "—"} label="전체 회원" />
+        <StatFigure value={s ? formatInt(s.new_recent) : "—"} label={`최근 ${days}일 신규`} />
+        <StatFigure value={s ? formatInt(s.active_recent) : "—"} label={`최근 ${days}일 접속`} />
+        <StatFigure value={s ? formatInt(s.with_games) : "—"} label="대국한 회원" />
+        <StatFigure value={s ? formatInt(s.passes_used) : "—"} label="AI 찬스 사용권 사용" />
       </div>
 
       <RuleDivider weight="faint" className="my-6" />
@@ -170,8 +171,8 @@ export default function AdminMembersPage() {
                     <td className="p-2 tabular-nums text-ink-mute">{fmtTime(m.joined_at)}</td>
                     <td className="p-2 tabular-nums text-ink-mute">{fmtTime(m.last_seen_at)}</td>
                     <td className="p-2 tabular-nums text-ink-mute">{fmtTime(m.last_game_at)}</td>
-                    <td className="p-2 text-right tabular-nums">{m.games}</td>
-                    <td className="p-2 text-right tabular-nums">{m.wins}-{m.losses}</td>
+                    <td className="p-2 text-right tabular-nums">{formatInt(m.games)}</td>
+                    <td className="p-2 text-right tabular-nums">{`${formatInt(m.wins)}-${formatInt(m.losses)}`}</td>
                     <td className="p-2 font-sans text-ink-mute">
                       {m.preferred_ai_rank ? formatRank(m.preferred_ai_rank, locale) : "—"}
                     </td>
