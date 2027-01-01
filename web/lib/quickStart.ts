@@ -1,6 +1,7 @@
 // 닉네임 하나로 세션 확보부터 기본 대국 생성까지 처리하는 원클릭 시작 로직.
 import { api } from "@/lib/api";
 import type { BoardSize } from "@/lib/board";
+import { DEFAULT_TIME_CONTROL } from "@/lib/clock";
 import { setSessionToken } from "@/lib/sessionToken";
 import type { Rank } from "@/components/RankPicker";
 import { useAuthStore, type Session } from "@/store/authStore";
@@ -20,6 +21,7 @@ export const QUICK_START_GAME = {
   ai_rank: "9k",
   handicap: 0,
   user_color: "black",
+  time_control: DEFAULT_TIME_CONTROL,
 } as const;
 
 /** 세션이 없으면 닉네임으로 만들고, 이미 있으면 그대로 쓴다. */

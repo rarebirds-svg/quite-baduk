@@ -1,5 +1,6 @@
 import { API_BASE, authHeaders } from "./api";
 import { IS_APP_SHELL } from "./appShell";
+import type { ServerClock } from "./clock";
 import { getSessionToken } from "./sessionToken";
 
 export interface ScoreResultMsg {
@@ -54,13 +55,15 @@ export type WSMessage =
       undo_count?: number;
       score_lead_black?: number;
       endgame_phase?: boolean;
+      clock?: ServerClock | null;
     }
+  | { type: "clock"; clock: ServerClock | null }
   | { type: "ai_move"; coord: string; captures: number }
   | { type: "winrate"; winrate_black: number; score_lead_black?: number }
-  | { type: "game_over"; result: string; winner: string; reason?: "ai_resigned" | "user_resigned" }
+  | { type: "game_over"; result: string; winner: string; reason?: "ai_resigned" | "user_resigned" | "timeout" | "abandoned" }
   | ScoreResultMsg
   | EstimateResultMsg
-  | { type: "error"; code: string; detail?: string; estimate_chance?: ChanceInfo };
+  | { type: "error"; code: string; detail?: string; estimate_chance?: ChanceInfo; clock?: ServerClock | null };
 
 export interface GameWS {
   send(msg: unknown): void;

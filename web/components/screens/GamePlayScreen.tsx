@@ -23,6 +23,7 @@ import { formatGameResult } from "@/lib/formatResult";
 import { playStoneClick } from "@/lib/soundfx";
 import { IS_APP_SHELL } from "@/lib/appShell";
 import { PlayerCaption } from "@/components/editorial/PlayerCaption";
+import GameClock from "@/components/GameClock";
 import { HintNudge } from "@/components/HintNudge";
 import { PersonaIntro } from "@/components/PersonaIntro";
 import SoundToggle from "@/components/SoundToggle";
@@ -132,6 +133,9 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
   // Drives the heatmap overlay on Board for both estimate AND scoring sheets.
   const [showHeatmap, setShowHeatmap] = useState(false);
   const [aiResigned, setAiResigned] = useState(false);
+  // 시간패·중단으로 끝난 대국의 안내 창과 결과 표시.
+  const [endReason, setEndReason] = useState<"timeout" | "abandoned" | null>(null);
+  const [endNotice, setEndNotice] = useState(false);
   // 다른 탭이 같은 대국을 열어 서버가 이 소켓을 교체한 상태. 재연결은
   // 사용자가 "이 탭에서 이어두기"를 눌러 wsEpoch를 올릴 때만 한다.
   const [replaced, setReplaced] = useState(false);
@@ -189,9 +193,11 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
     onRequest: () => setPendingLeave(true),
   });
 
+  // WS 첫 상태가 대국 정보 응답보다 먼저 오면, 늦게 온 응답이 판·시계를 초기화하지 않게 한다.
+  const stateArrived = useRef(false);
   const loadMeta = useCallback(() => {
     api<GameMeta>(`/api/games/${gameId}`).then((detail) => {
-      resetGame(detail.board_size);
+      if (!stateArrived.current) resetGame(detail.board_size);
       setMeta(detail);
       setAiChance(detail.ai_chance ?? null);
       setEstimateChance(detail.estimate_chance ?? null);
@@ -257,7 +263,12 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
     loadMeta();
 
     const ws = openGameWS(gameId, (msg: WSMessage) => {
+      // 시계는 판 상태가 낡았다고 버려지는 메시지에서도 항상 최신이므로 먼저 반영한다.
+      if ("clock" in msg && msg.clock !== undefined) {
+        g.set({ clock: msg.clock ? { server: msg.clock, at: Date.now() } : null });
+      }
       if (msg.type === "state") {
+        stateArrived.current = true;
         // An undo deliberately decreases move_count; a bumped undo_count
         // tells us the server accepted an undo so we drop the stale-move
         // filter for this payload.
@@ -364,6 +375,16 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
       } else if (msg.type === "game_over") {
         g.set({ gameOver: true, result: msg.result, aiThinking: false });
         if (msg.reason === "ai_resigned") setAiResigned(true);
+        if (msg.reason === "timeout" || msg.reason === "abandoned") {
+          // 시간을 넘긴 뒤 도착한 수는 기록되지 않는다 — 미리 그려 둔 돌을 되돌린다.
+          if (preOptimisticBoard.current !== null) {
+            g.set({ board: preOptimisticBoard.current });
+            preOptimisticBoard.current = null;
+            optimisticUserMove.current = null;
+          }
+          setEndReason(msg.reason);
+          setEndNotice(true);
+        }
       } else if (msg.type === "error") {
         if (msg.code === "SESSION_REPLACED") {
           // lib/ws.ts already stopped the retry loop. Freeze the board and
@@ -416,8 +437,11 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
     return () => {
       ws.close();
       g.reset();
+      stateArrived.current = false;
       setReady(false);
       setAiResigned(false);
+      setEndReason(null);
+      setEndNotice(false);
       setScoringDetail(null);
       setEstimate(null);
       setEstimateLoading(false);
@@ -727,18 +751,27 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
             </div>
           </div>
         )}
-        <PlayerCaption
-          color={meta?.user_color === "white" ? "white" : "black"}
-          name={nickname ?? t("game.you")}
-          rank={t("game.yourRank")}
-          subtitle={
-            (meta?.user_color === "white" ? g.toMove === "W" : g.toMove === "B") &&
-            !g.gameOver &&
-            !g.aiThinking
-              ? t("game.yourTurn")
-              : ""
-          }
-        />
+        <div className="flex items-center justify-between gap-3">
+          <PlayerCaption
+            color={meta?.user_color === "white" ? "white" : "black"}
+            name={nickname ?? t("game.you")}
+            rank={t("game.yourRank")}
+            subtitle={
+              (meta?.user_color === "white" ? g.toMove === "W" : g.toMove === "B") &&
+              !g.gameOver &&
+              !g.aiThinking
+                ? t("game.yourTurn")
+                : ""
+            }
+          />
+          {g.clock && !g.gameOver && (
+            <GameClock
+              clock={g.clock}
+              frozen={g.aiThinking}
+              onExpire={() => wsRef.current?.send({ type: "clock_check" })}
+            />
+          )}
+        </div>
 
         {replaced && (
           <div
@@ -779,7 +812,11 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
         {g.gameOver && (
           <>
             <div className="rounded-sm border border-ink-faint bg-paper-deep p-4 font-serif text-lg flex items-center">
-              <span>{t("game.result")}: {formatGameResult(g.result, locale)}</span>
+              <span>
+                {endReason === "abandoned"
+                  ? t("game.abandoned.title")
+                  : `${t("game.result")}: ${formatGameResult(g.result, locale)}`}
+              </span>
               <button
                 type="button"
                 className="ml-3 font-sans text-xs font-semibold tracking-label text-accent hover:underline"
@@ -788,7 +825,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
                 {t("game.viewKifu")}
               </button>
             </div>
-            <ResultShare
+            {endReason !== "abandoned" && <ResultShare
               gameId={gameId}
               size={g.boardSize}
               board={g.board}
@@ -806,7 +843,7 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
               }
               resultText={formatGameResult(g.result, locale)}
               lastMove={lastMoveXy ? { x: lastMoveXy[0], y: lastMoveXy[1] } : null}
-            />
+            />}
             <SaveGamesNudge variant="afterGame" />
           </>
         )}
@@ -959,7 +996,11 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
           <DialogHeader>
             <DialogTitle>{t("game.unloadGuardTitle")}</DialogTitle>
             <DialogDescription>
-              {t("game.unloadGuardBody")}
+              {t(
+                g.clock && !g.clock.server.unlimited
+                  ? "game.unloadGuardClock"
+                  : "game.unloadGuardBody",
+              )}
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-2">
@@ -981,6 +1022,18 @@ export default function GamePlayScreen({ gameId }: { gameId: number }) {
             >
               {t("game.unloadGuardConfirm")}
             </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={endNotice} onOpenChange={setEndNotice}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t(`game.${endReason ?? "timeout"}.title`)}</DialogTitle>
+            <DialogDescription>{t(`game.${endReason ?? "timeout"}.body`)}</DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end">
+            <Button onClick={() => setEndNotice(false)}>{t("game.confirm")}</Button>
           </div>
         </DialogContent>
       </Dialog>

@@ -56,6 +56,7 @@ describe("quickStart", () => {
       ai_rank: "9k",
       handicap: 0,
       user_color: "black",
+      time_control: "normal",
     });
     expect(setSessionTokenMock).toHaveBeenCalledWith("tok");
     expect(useAuthStore.getState().session).toEqual({
@@ -78,6 +79,7 @@ describe("quickStart", () => {
       ai_rank: "5d",
       handicap: 0,
       user_color: "black",
+      time_control: "normal",
     });
   });
 

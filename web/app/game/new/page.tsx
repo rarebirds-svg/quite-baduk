@@ -4,12 +4,15 @@ import { useT } from "@/lib/i18n";
 import { gamePlayHref } from "@/lib/routes";
 import { api, ApiError, errorMessageKey } from "@/lib/api";
 import type { BoardSize } from "@/lib/board";
+import { DEFAULT_TIME_CONTROL, type TimeControl } from "@/lib/clock";
+import { useAuthStore } from "@/store/authStore";
 import { Hero } from "@/components/editorial/Hero";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import RankPicker, { RANKS, type Rank } from "@/components/RankPicker";
 import RankAdvisor from "@/components/RankAdvisor";
 import BoardSizePicker from "@/components/BoardSizePicker";
+import TimeControlPicker, { TimeControlSummary } from "@/components/TimeControlPicker";
 import HandicapPicker from "@/components/HandicapPicker";
 import type { AiStyle } from "@/components/StylePicker";
 import {
@@ -38,6 +41,9 @@ export default function NewGamePage() {
   // freely via the PlayerPicker.
   const [aiPlayer, setAiPlayer] = useState<PlayerId | null>(null);
   const [handicap, setHandicap] = useState(0);
+  const [timeControl, setTimeControl] = useState<TimeControl>(DEFAULT_TIME_CONTROL);
+  // 어드민 대국은 서버가 무제한으로 만들므로 선택지를 숨긴다.
+  const isAdmin = useAuthStore((s) => s.isAdmin);
   // userColor is auto-seeded with nigiri (random) on mount alongside
   // aiPlayer; users can still re-roll via the picker to change it. Null is
   // only the initial SSR/first-render value to avoid a hydration mismatch
@@ -122,6 +128,7 @@ export default function NewGamePage() {
           user_color: handicap > 0 ? "black" : (userColor ?? "black"),
           board_size: boardSize,
           user_rank: userRank,
+          time_control: timeControl,
         }),
       });
       router.push(gamePlayHref(res.id));
@@ -168,6 +175,16 @@ export default function NewGamePage() {
             {t("game.boardSize")}
           </Label>
           <BoardSizePicker value={boardSize} onChange={setBoardSize} />
+        </section>
+
+        <section className="flex items-center justify-between gap-4 py-3">
+          <div className="flex flex-col gap-1">
+            <Label className="text-xs font-semibold tracking-label text-ink-mute">
+              {t("game.timeControl.label")}
+            </Label>
+            <TimeControlSummary size={boardSize} value={timeControl} />
+          </div>
+          {!isAdmin && <TimeControlPicker value={timeControl} onChange={setTimeControl} />}
         </section>
 
         <section className="flex items-center justify-between gap-4 py-3">
