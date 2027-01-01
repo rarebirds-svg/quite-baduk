@@ -1,6 +1,7 @@
 """Game lifecycle: create, move, undo, resign, finalize, replay."""
 from __future__ import annotations
 
+import datetime as dt
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -10,6 +11,7 @@ import structlog
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import clock
 from app.core.katago.strength import SUPPORTED_AI_RANKS, rank_to_config
 from app.core.rules.board import BLACK, EMPTY, WHITE, Board
 from app.core.rules.engine import (
@@ -25,6 +27,7 @@ from app.core.rules.engine import (
     score as score_engine,
 )
 from app.core.rules.handicap import HANDICAP_TABLES, apply_handicap
+from app.deps import is_admin
 from app.engine_pool import (
     adapter_owner,
     cache_state,
@@ -98,6 +101,134 @@ class EstimateResult:
     ownership: tuple[float, ...]  # row-major, length board_size**2, [-1, 1]
 
 
+def utcnow_naive() -> dt.datetime:
+    # DB 시각은 naive UTC로 저장된다.
+    return dt.datetime.now(dt.UTC).replace(tzinfo=None)
+
+
+def _has_clock(game: Game) -> bool:
+    return game.clock_main_ms is not None and game.clock_periods is not None
+
+
+def _start_clock(game: Game) -> None:
+    """사용자 차례 시작 — 지금부터 시계가 흐른다. 시계 없는 대국은 그대로 둔다."""
+    if _has_clock(game):
+        game.clock_started_at = utcnow_naive()
+
+
+def _stop_clock(game: Game, now: dt.datetime) -> None:
+    """사용자가 둔 시각까지 쓴 시간을 빼고 멈춘다."""
+    if game.clock_started_at is None or not _has_clock(game):
+        return
+    assert game.clock_main_ms is not None and game.clock_periods is not None
+    used = clock.elapsed_ms(game.clock_started_at, now)
+    game.clock_main_ms, game.clock_periods = clock.after_move(
+        game.clock_main_ms, game.clock_periods, used
+    )
+    game.clock_started_at = None
+
+
+def clock_overdue(game: Game, now: dt.datetime) -> bool:
+    if (
+        game.status != "active"
+        or game.clock_started_at is None
+        or game.clock_main_ms is None
+        or game.clock_periods is None
+    ):
+        return False
+    return clock.is_overdue(
+        game.clock_main_ms,
+        game.clock_periods,
+        clock.elapsed_ms(game.clock_started_at, now),
+    )
+
+
+def clock_payload(game: Game) -> dict[str, Any] | None:
+    """화면에 보낼 시계 상태(지금 기준 잔여). 시계 도입 전 대국이면 None."""
+    if game.time_control == clock.UNLIMITED:
+        return {"unlimited": True}
+    if game.clock_main_ms is None or game.clock_periods is None:
+        return None
+    running = game.status == "active" and game.clock_started_at is not None
+    used = (
+        clock.elapsed_ms(game.clock_started_at, utcnow_naive())
+        if running and game.clock_started_at is not None
+        else 0
+    )
+    r = clock.read_clock(game.clock_main_ms, game.clock_periods, used)
+    return {
+        "unlimited": False,
+        "running": running,
+        "main_ms": r.main_ms,
+        "period_ms": r.period_ms,
+        "periods": r.periods,
+        "byoyomi_ms": clock.BYOYOMI_MS,
+    }
+
+
+async def expire_if_overdue(db: AsyncSession, game: Game, now: dt.datetime) -> bool:
+    """시간을 넘긴 대국이면 끝내고 True. 대국 락을 잡고 행을 새로 읽은 뒤 부른다.
+
+    사용자가 한 수라도 뒀으면 시간패(W+T/B+T, 일반 패배처럼 통계에 포함),
+    한 수도 두지 않았으면 승패 없이 중단(abandoned)으로 끝낸다.
+    """
+    if not clock_overdue(game, now):
+        return False
+    user_side = BLACK if game.user_color == "black" else WHITE
+    # 무르기로 수를 모두 되돌린 대국도 '둔 적이 있는' 대국이다.
+    played = game.undo_count > 0 or (
+        await db.execute(
+            select(MoveRow.id)
+            .where(
+                MoveRow.game_id == game.id,
+                MoveRow.color == user_side,
+                MoveRow.is_undone.is_(False),
+            )
+            .limit(1)
+        )
+    ).scalar_one_or_none() is not None
+    if played:
+        state = get_cached_state(game.id) or await _replay_state(db, game)
+        game.status = "finished"
+        game.winner = "ai"
+        game.result = f"{_ai_side(game)}+T"
+        game.sgf_cache = build_sgf(state, result=game.result)
+    else:
+        game.status = "abandoned"
+    game.clock_main_ms = 0
+    game.clock_periods = 0
+    game.clock_started_at = None
+    game.finished_at = now
+    await db.commit()
+    await release_game(game.id)
+    return True
+
+
+@asynccontextmanager
+async def _clock_guard(db: AsyncSession, game: Game) -> AsyncIterator[None]:
+    """사용자 수를 받은 뒤 엔진 오류 등으로 라운드가 실패하면, 서버가 쓴 시간을
+    사용자에게 물리지 않도록 둔 시점의 잔여에서 시계를 다시 시작한다."""
+    try:
+        yield
+    except Exception:
+        if (
+            game.status == "active"
+            and _has_clock(game)
+            and game.clock_started_at is None
+        ):
+            main_ms, periods = game.clock_main_ms, game.clock_periods
+            try:
+                # 이번 라운드의 미저장 변경(move_count 등)은 버리고 시계만 저장한다.
+                await db.refresh(game)
+                if game.status == "active":
+                    game.clock_main_ms, game.clock_periods = main_ms, periods
+                    _start_clock(game)
+                    await db.commit()
+            except Exception:
+                log.exception("clock_restore_failed", game_id=game.id)
+        raise
+
+
 async def _user_side(game: Game) -> str:
     return BLACK if game.user_color == "black" else WHITE
 
@@ -117,6 +248,7 @@ async def create_game(
     ai_style: str = "balanced",
     ai_player: str | None = None,
     user_rank: str | None = None,
+    time_control: clock.TimeControl = "normal",
 ) -> Game:
     if board_size not in HANDICAP_TABLES:
         raise GameError("INVALID_BOARD_SIZE", str(board_size))
@@ -150,6 +282,9 @@ async def create_game(
         )
     ).scalar_one_or_none()
 
+    # 어드민은 시간 제한이 없다. 요청 값이 아니라 서버 판정으로만 정한다.
+    unlimited = await is_admin(db, session)
+
     game = Game(
         session_id=session.id,
         session_history_id=history_id,
@@ -165,6 +300,9 @@ async def create_game(
         komi=komi,
         user_color=user_color,
         status="active",
+        time_control=clock.UNLIMITED if unlimited else time_control,
+        clock_main_ms=None if unlimited else clock.main_time_ms(board_size, time_control),
+        clock_periods=None if unlimited else clock.BYOYOMI_PERIODS,
     )
     db.add(game)
     if session.account_id is not None:
@@ -231,6 +369,8 @@ async def create_game(
 
     cache_state(game.id, state)
     set_adapter_owner(game.id)
+    _start_clock(game)
+    await db.commit()
     return game
 
 
@@ -294,6 +434,8 @@ async def place_move(
     on_user_applied: Callable[[GameState, int], Awaitable[None]] | None = None,
     on_user_winrate: Callable[[float, float | None], Awaitable[None]] | None = None,
 ) -> MoveResult:
+    # 락을 기다리거나 엔진을 쓰는 시간은 빼고, 수가 도착한 시각으로 시간을 잰다.
+    received_at = utcnow_naive()
     if not owns(game, session):
         raise GameError("FORBIDDEN", "not owner (session/account)")
     if game.status != "active":
@@ -304,7 +446,11 @@ async def place_move(
     ai_side = WHITE if user_side == BLACK else BLACK
 
     # Lock per game
-    async with game_lock(game.id), _adapter_round(game.id) as adapter_round:
+    async with (
+        game_lock(game.id),
+        _clock_guard(db, game),
+        _adapter_round(game.id) as adapter_round,
+    ):
         # Re-read game + cached state INSIDE the lock. A concurrent place_move
         # from a replaced WS connection may commit moves while this one waits
         # on the lock; that connection's `game` row (loaded at WS accept, in a
@@ -315,6 +461,8 @@ async def place_move(
         await db.refresh(game)
         if game.status != "active":
             raise GameError("GAME_NOT_ACTIVE", game.status)
+        if await expire_if_overdue(db, game, received_at):
+            raise GameError("TIME_EXPIRED")
         state = get_cached_state(game.id)
         if state is None:
             state = await _replay_state(db, game)
@@ -338,6 +486,7 @@ async def place_move(
         # stays unflushed and does not acquire the write lock early via
         # autoflush. on_user_applied reads game.move_count, so set it here.
         game.move_count = user_move_no
+        _stop_clock(game, received_at)
 
         # Sync the shared KataGo adapter with the rules state (including the
         # user's latest move). The adapter is process-wide, so its internal
@@ -453,6 +602,8 @@ async def place_move(
                 ),
                 captures=ai_captures,
             )
+        if not game_over:
+            _start_clock(game)
         await db.commit()
         cache_state(game.id, new_state)
 
@@ -637,6 +788,10 @@ async def place_move(
         # that lands on this adapter won't have to fight for the slot.
         if game_over:
             await release_game(game.id)
+        elif _has_clock(game):
+            # 사용자는 위 형세 계산까지 끝나야 AI의 수를 본다. 그 시간은 빼고 다시 센다.
+            _start_clock(game)
+            await db.commit()
 
         return MoveResult(
             game_state=new_state,
@@ -660,6 +815,7 @@ async def undo_move(db: AsyncSession, *, game: Game, session: Session, steps: in
         raise GameError("FORBIDDEN")
     if game.status != "active":
         raise GameError("GAME_NOT_ACTIVE", game.status)
+    received_at = utcnow_naive()
     if steps < 1:
         raise GameError("INVALID_UNDO_STEPS")
     if game.undo_count >= UNDO_LIMIT:
@@ -676,6 +832,8 @@ async def undo_move(db: AsyncSession, *, game: Game, session: Session, steps: in
         await db.refresh(game)
         if game.status != "active":
             raise GameError("GAME_NOT_ACTIVE", game.status)
+        if await expire_if_overdue(db, game, received_at):
+            raise GameError("TIME_EXPIRED")
         if game.undo_count >= UNDO_LIMIT:
             raise GameError("UNDO_LIMIT_EXCEEDED", f"max {UNDO_LIMIT} undos per game")
 
@@ -714,6 +872,7 @@ async def score_by_request(
     """Finalize the game "계가 신청" style — auto dead-stone, Korean territory
     scoring, full per-side breakdown. Rejects if the position isn't in the
     yose/dame-fill phase yet, so a user can't short-circuit an unsettled game."""
+    received_at = utcnow_naive()
     if not owns(game, session):
         raise GameError("FORBIDDEN")
     if game.status != "active":
@@ -743,6 +902,8 @@ async def score_by_request(
         await db.refresh(game)
         if game.status != "active":
             raise GameError("GAME_NOT_ACTIVE", game.status)
+        if await expire_if_overdue(db, game, received_at):
+            raise GameError("TIME_EXPIRED")
 
         dead_stones = _dead_stones_from_ownership(state, analysis.ownership)
         result = score_engine(state, dead_stones=dead_stones)
@@ -828,6 +989,9 @@ async def resign_game(db: AsyncSession, *, game: Game, session: Session) -> Game
         raise GameError("FORBIDDEN")
     if game.status != "active":
         raise GameError("GAME_NOT_ACTIVE", game.status)
+    # 이미 시간을 넘긴 대국이면 기권이 아니라 시간패(또는 중단)로 끝난다.
+    if await expire_if_overdue(db, game, utcnow_naive()):
+        return game
     game.status = "resigned"
     game.winner = "ai"
     game.result = ("W+R" if game.user_color == "black" else "B+R")

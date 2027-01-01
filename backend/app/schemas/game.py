@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.core.clock import TimeControl
 from app.schemas.datetime_utc import UtcDatetime
 
 Rank = Literal[
@@ -29,6 +30,8 @@ class CreateGameRequest(BaseModel):
     user_color: Literal["black", "white"] = "black"
     board_size: Literal[9, 13, 19] = 19
     user_rank: Rank | None = None
+    # 기본시간 배속(빠르게 절반·보통·느긋하게 2배). 어드민 대국은 서버가 무제한으로 바꾼다.
+    time_control: TimeControl = "normal"
 
 
 class GameSummary(BaseModel):

@@ -7,6 +7,7 @@ are otherwise only reachable through a live WS.
 from __future__ import annotations
 
 import asyncio
+import datetime as dt
 import os
 import tempfile
 from collections.abc import Callable
@@ -346,5 +347,50 @@ def test_ws_eviction_on_second_connection(
                 ) as ws2:
                     init2 = ws2.receive_json()
                     assert init2["type"] == "state"
+    finally:
+        cleanup()
+
+
+def test_ws_clock_check_and_reconnect_report_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """화면 시계가 0이 되면 바로 시간패가 오고, 다시 접속해도 결과를 받는다."""
+    import app.services.game_service as gs
+
+    tc, cleanup = _wire_test_app(monkeypatch)
+    try:
+        with tc:
+            cookie = tc.post("/api/session", json={"nickname": "ws_clock"}).cookies["baduk_session"]
+            jar = {"baduk_session": cookie}
+            body = {"board_size": 9, "handicap": 0, "ai_rank": "5k", "user_color": "black"}
+            gid = tc.post("/api/games", json=body, cookies=jar).json()["id"]
+
+            def _until(ws, kind: str) -> dict:  # type: ignore[no-untyped-def,type-arg]
+                for _ in range(10):
+                    msg = ws.receive_json()
+                    if msg["type"] == kind:
+                        return msg
+                raise AssertionError(kind)
+
+            with tc.websocket_connect(f"/api/ws/games/{gid}", cookies=jar) as ws:
+                clock = _until(ws, "state")["clock"]
+                assert clock["running"] and 295_000 < clock["main_ms"] <= 300_000
+                ws.send_json({"type": "move", "coord": "E5"})
+                assert _until(ws, "state")["clock"]["running"] is False
+                _until(ws, "ai_move")
+                ws.send_json({"type": "clock_check"})
+                assert _until(ws, "clock")["clock"]["running"] is True
+
+                real = gs.utcnow_naive
+                late = dt.timedelta(minutes=10)
+                import app.api.ws as ws_mod
+                monkeypatch.setattr(ws_mod, "utcnow_naive", lambda: real() + late)
+                ws.send_json({"type": "clock_check"})
+                over = _until(ws, "game_over")
+                assert (over["result"], over["winner"], over["reason"]) == ("W+T", "ai", "timeout")
+
+            with tc.websocket_connect(f"/api/ws/games/{gid}", cookies=jar) as ws:
+                assert _until(ws, "state")["move_count"] == 2
+                assert _until(ws, "game_over")["reason"] == "timeout"
     finally:
         cleanup()

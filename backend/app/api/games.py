@@ -85,6 +85,7 @@ async def create(
         user_color=body.user_color,
         board_size=body.board_size,
         user_rank=body.user_rank,
+        time_control=body.time_control,
     )
     return GameSummary.model_validate(game, from_attributes=True)
 

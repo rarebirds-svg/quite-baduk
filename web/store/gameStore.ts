@@ -1,6 +1,7 @@
 "use client";
 import { create } from "zustand";
 import { totalCells } from "@/lib/board";
+import type { ClockState } from "@/lib/clock";
 
 interface GameStoreState {
   boardSize: number;
@@ -22,6 +23,8 @@ interface GameStoreState {
   scoreLeadBlack: number | null;
   endgamePhase: boolean;
   undoCount: number;
+  // 사용자 시계. null = 아직 모르거나 시계 도입 전 대국.
+  clock: ClockState | null;
   set(partial: Partial<GameStoreState>): void;
   reset(size?: number): void;
 }
@@ -43,6 +46,7 @@ function initial(size: number) {
     scoreLeadBlack: null as number | null,
     endgamePhase: false,
     undoCount: 0,
+    clock: null as ClockState | null,
   };
 }
 

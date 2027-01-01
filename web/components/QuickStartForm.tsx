@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import RankPicker, { type Rank } from "@/components/RankPicker";
 import BoardSizePicker from "@/components/BoardSizePicker";
+import { TimeControlSummary } from "@/components/TimeControlPicker";
 import { useLocaleRouter } from "@/lib/hooks/useLocaleRouter";
 
 // 랜딩의 다른 요소(보드 프리뷰 등)가 이 입력에 포커스를 줄 수 있도록 id를 공개한다.
@@ -85,6 +86,7 @@ export default function QuickStartForm({ autoFocus = true }: { autoFocus?: boole
             <RankPicker value={rank} onChange={setRank} triggerId="quickstart-rank" />
           </div>
         </div>
+        <TimeControlSummary size={boardSize} value={QUICK_START_GAME.time_control} />
       </div>
 
       <form onSubmit={onPlay} className="flex flex-col gap-3 md:flex-row md:items-start">

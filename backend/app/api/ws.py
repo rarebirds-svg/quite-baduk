@@ -23,10 +23,13 @@ from app.ownership import owns
 from app.rate_limit import rate_limiter
 from app.services.game_service import (
     GameError,
+    clock_payload,
     estimate_score,
+    expire_if_overdue,
     place_move,
     score_by_request,
     undo_move,
+    utcnow_naive,
 )
 
 router = APIRouter(tags=["ws"])
@@ -94,6 +97,7 @@ async def _state_payload(
     undo_count: int | None = None,
     score_lead_black: float | None = None,
     endgame_phase: bool | None = None,
+    clock: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "type": "state",
@@ -102,6 +106,7 @@ async def _state_payload(
         "to_move": state.to_move,
         "move_count": move_count,
         "captures": state.captures,
+        "clock": clock,
     }
     if winrate_black is not None:
         payload["winrate_black"] = winrate_black
@@ -114,6 +119,31 @@ async def _state_payload(
     return payload
 
 
+def _ended_payload(game: Game) -> dict[str, Any]:
+    """이미 끝난 대국(시간패·중단·다른 경로 종료)을 알리는 game_over."""
+    payload: dict[str, Any] = {
+        "type": "game_over",
+        "result": game.result or "",
+        "winner": game.winner or "",
+    }
+    if game.status == "abandoned":
+        payload["reason"] = "abandoned"
+    elif (game.result or "").endswith("+T"):
+        payload["reason"] = "timeout"
+    return payload
+
+
+async def notify_game_ended(game: Game) -> None:
+    """시간 초과 정리 루프가 끝낸 대국을 접속해 있는 화면에 알린다."""
+    ws = _connections.get(game.id)
+    if ws is None:
+        return
+    try:
+        await ws.send_json(_ended_payload(game))
+    except Exception:  # noqa: S110 (이미 끊긴 소켓 — 다시 접속하면 결과를 받는다)
+        pass
+
+
 async def _authenticate_ws(token: str | None, db: AsyncSession) -> Session | None:
     if not token:
         return None
@@ -124,6 +154,33 @@ async def _authenticate_ws(token: str | None, db: AsyncSession) -> Session | Non
     # last_seen_at은 디바운스 캐시(app.last_seen_cache)에 stamp만. DB 무접촉.
     last_seen_cache.stamp(sess.id)
     return sess
+
+
+async def _send_initial_winrate(
+    websocket: WebSocket, game: Game, state: GameState
+) -> None:
+    try:
+        from app.core.rules.board import BLACK as _BLACK
+        from app.engine_pool import get_adapter
+        from app.services.game_service import ensure_slot_owner
+
+        await ensure_slot_owner(game, state)
+        adapter = await get_adapter(game.id)
+        await adapter.start()
+        analysis = await adapter.analyze(side=state.to_move, max_visits=32)
+        wr = float(analysis.winrate)
+        sl = float(analysis.score_lead)
+        winrate_black_init = wr if state.to_move == _BLACK else 1.0 - wr
+        score_lead_black_init = sl if state.to_move == _BLACK else -sl
+        await websocket.send_json(
+            {
+                "type": "winrate",
+                "winrate_black": winrate_black_init,
+                "score_lead_black": score_lead_black_init,
+            }
+        )
+    except Exception:  # noqa: S110 (initial winrate is decorative; suppress engine errors)
+        pass
 
 
 @router.websocket("/api/ws/games/{game_id}")
@@ -165,36 +222,26 @@ async def ws_game(
         from app.engine_pool import get_cached_state
         from app.services.game_service import _replay_state
 
+        async with game_lock(game.id):
+            await db.refresh(game)
+            await expire_if_overdue(db, game, utcnow_naive())
         state = get_cached_state(game.id)
         if state is None:
             state = await _replay_state(db, game)
 
         await websocket.send_json(
-            await _state_payload(state, game.move_count, undo_count=game.undo_count)
-        )
-
-        try:
-            from app.core.rules.board import BLACK as _BLACK
-            from app.engine_pool import get_adapter
-            from app.services.game_service import ensure_slot_owner
-
-            await ensure_slot_owner(game, state)
-            adapter = await get_adapter(game.id)
-            await adapter.start()
-            analysis = await adapter.analyze(side=state.to_move, max_visits=32)
-            wr = float(analysis.winrate)
-            sl = float(analysis.score_lead)
-            winrate_black_init = wr if state.to_move == _BLACK else 1.0 - wr
-            score_lead_black_init = sl if state.to_move == _BLACK else -sl
-            await websocket.send_json(
-                {
-                    "type": "winrate",
-                    "winrate_black": winrate_black_init,
-                    "score_lead_black": score_lead_black_init,
-                }
+            await _state_payload(
+                state,
+                game.move_count,
+                undo_count=game.undo_count,
+                clock=clock_payload(game),
             )
-        except Exception:  # noqa: S110 (initial winrate is decorative; suppress engine errors)
-            pass
+        )
+        if game.status != "active":
+            # 자리를 비운 사이 시간패 등으로 끝난 대국 — 진행 중처럼 보이지 않게 알린다.
+            await websocket.send_json(_ended_payload(game))
+        else:
+            await _send_initial_winrate(websocket, game, state)
 
         while True:
             msg = await websocket.receive_json()
@@ -218,7 +265,10 @@ async def ws_game(
                     ) -> None:
                         await websocket.send_json(
                             await _state_payload(
-                                user_state, game.move_count, undo_count=game.undo_count
+                                user_state,
+                                game.move_count,
+                                undo_count=game.undo_count,
+                                clock=clock_payload(game),
                             )
                         )
 
@@ -251,6 +301,7 @@ async def ws_game(
                             undo_count=game.undo_count,
                             score_lead_black=result.score_lead_black,
                             endgame_phase=result.endgame_phase,
+                            clock=clock_payload(game),
                         )
                     )
                     if result.ai_move is not None:
@@ -380,13 +431,39 @@ async def ws_game(
                     new_state = await undo_move(db, game=game, session=sess, steps=steps)
                     await websocket.send_json(
                         await _state_payload(
-                            new_state, game.move_count, undo_count=game.undo_count
+                            new_state,
+                            game.move_count,
+                            undo_count=game.undo_count,
+                            clock=clock_payload(game),
                         )
+                    )
+                elif mtype == "clock_check":
+                    # 화면 시계가 0이 됐을 때 정리 루프를 기다리지 않고 바로 판정한다.
+                    # 판정은 서버 시각으로만 하므로 일찍 보내도 결과가 달라지지 않는다.
+                    if not await rate_limiter.check(
+                        f"ws_clock:{sess.id}", max_hits=60, window_sec=60
+                    ):
+                        continue
+                    async with game_lock(game.id):
+                        await db.refresh(game)
+                        await expire_if_overdue(db, game, utcnow_naive())
+                    await websocket.send_json(
+                        {"type": "clock", "clock": clock_payload(game)}
+                        if game.status == "active"
+                        else _ended_payload(game)
                     )
                 else:
                     await websocket.send_json({"type": "error", "code": "UNKNOWN_MESSAGE"})
             except GameError as e:
-                await websocket.send_json({"type": "error", "code": e.code, "detail": e.detail})
+                if e.code == "TIME_EXPIRED":
+                    await websocket.send_json(_ended_payload(game))
+                    continue
+                await websocket.send_json({
+                    "type": "error",
+                    "code": e.code,
+                    "detail": e.detail,
+                    "clock": clock_payload(game),
+                })
     except WebSocketDisconnect:
         pass
     except RuntimeError as e:

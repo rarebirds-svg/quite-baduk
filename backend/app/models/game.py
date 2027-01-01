@@ -55,6 +55,13 @@ class Game(Base):
     loss_streak: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
     )
+    # 시간 제한(마이그레이션 0025). time_control: fast|normal|slow|unlimited(어드민),
+    # NULL = 시계 도입 전 대국. clock_*는 사용자 차례가 시작된 시각과 그때의 잔여이며,
+    # clock_started_at이 NULL이면 시계가 멈춰 있다(계산은 app/core/clock.py).
+    time_control: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    clock_main_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    clock_periods: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    clock_started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     user_nickname: Mapped[str | None] = mapped_column(String(32), nullable=True)
     user_rank: Mapped[str | None] = mapped_column(String(8), nullable=True)
     # Snapshot of the session's country at game creation — survives session

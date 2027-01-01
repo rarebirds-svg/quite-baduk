@@ -63,6 +63,17 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 idle_sec=settings.stale_game_idle_sec,
             )
         )
+    clock_task: asyncio.Task[None] | None = None
+    if settings.clock_check_interval_sec > 0:
+        from app.api.ws import notify_game_ended
+        from app.clock_sweeper import run_clock_loop
+
+        clock_task = asyncio.create_task(
+            run_clock_loop(
+                interval_sec=settings.clock_check_interval_sec,
+                on_expired=notify_game_ended,
+            )
+        )
     from app import admin_analysis
 
     admin_engine_task = asyncio.create_task(
@@ -78,7 +89,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             await last_seen_cache.flush_all(AsyncSessionLocal)
         finally:
             await last_seen_cache.stop_flusher()
-        for task in (purge_task, stale_task, admin_engine_task):
+        for task in (purge_task, stale_task, clock_task, admin_engine_task):
             if task is None:
                 continue
             task.cancel()
