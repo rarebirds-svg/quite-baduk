@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import math
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -425,6 +426,33 @@ async def _adapter_round(game_id: int) -> AsyncIterator[_AdapterRound]:
         raise
 
 
+@dataclass(frozen=True)
+class _ResignPolicy:
+    min_moves: int  # plies played before a losing read counts
+    min_margin: float  # AI deficit in points before a losing read counts
+    streak: int  # consecutive confirmed AI turns before resigning
+
+
+def _resign_policy(board_size: int, handicap: int) -> _ResignPolicy:
+    """When the AI may concede.
+
+    Mirrors KataGo's own resign settings in ``katago/config.cfg``
+    (``resignMinMovesPerBoardArea`` 0.4, ``resignMinScoreDifference`` 40) —
+    this path used to be far looser (38 plies, 10 points on 19x19) and ended
+    games in the opening. 40 points is nearly half of a 9x9 board, so smaller
+    boards get a smaller margin. Handicap games start lopsided by design and
+    wait longer still.
+    """
+    return _ResignPolicy(
+        min_moves=max(
+            math.ceil(board_size * board_size * 0.4),
+            board_size * 2 + handicap * 15,
+        ),
+        min_margin={9: 15.0, 13: 25.0}.get(board_size, 40.0),
+        streak=12 if handicap > 0 else 7,
+    )
+
+
 async def place_move(
     db: AsyncSession,
     *,
@@ -626,50 +654,24 @@ async def place_move(
                     new_state, analysis.ownership
                 )
 
-                # AI auto-resign — four guards to prevent premature
-                # resigns from noisy 32-visit winrate reads (especially
-                # on 9x9 where a single capture can swing 20%+):
+                # AI auto-resign — a guardrail for hopeless positions only; the
+                # UX preference is "play to the end". All guards must hold:
                 #
-                #   1. Min-move gate: ≥ 2×board_size ply played. 9x9 = 20,
-                #      19x19 = 40. Below this, winrate reads are too
-                #      unstable to trust.
-                #   2. Two-stage eval: the 32-visit shallow read serves as
-                #      a *trigger* (< 0.3%), not a decision. A deeper
-                #      200-visit re-analysis must agree (< 0.1%).
-                #   3. Score-margin gate: even at sub-0.1% winrate, the
-                #      deep read's score lead against the AI must be
-                #      >= RESIGN_MIN_MARGIN points. A 2-point endgame loss
-                #      really is sub-0.1%, but humans play those out — the
-                #      user can still misplay the endgame. This confines
-                #      the resign to positions that are actually hopeless,
-                #      which is what guard 4 below already assumed.
-                #   4. Loss-streak: the deep-confirmed sub-0.1% condition
-                #      must hold for seven consecutive AI turns. The bar is
-                #      deliberately high — the UX preference is "play to
-                #      the end" rather than concede on a noisy read. The
-                #      gate exists only as a guardrail against truly
-                #      hopeless positions (>40 points down, no swing
-                #      potential). Persisted in games.loss_streak so it
-                #      survives reconnects.
-                # Handicap games are inherently lopsided at game-start (the
-                # whole point) — the AI is *supposed* to play from behind
-                # for many ply. Tighten every gate so a 9-stone game doesn't
-                # get bailed on at move 30 with a "well, I'm 100 points down"
-                # shrug. Each handicap stone widens the min-move window by
-                # ~15 ply and halves both confidence thresholds; the streak
-                # required to actually resign rises from 7 to 12.
+                #   1. Min-move gate and score-margin gate: see
+                #      `_resign_policy`.
+                #   2. Two-stage eval: the shallow read is a *trigger*, a
+                #      second read must agree at a stricter threshold.
+                #   3. Loss-streak: the confirmed condition must hold for
+                #      `policy.streak` consecutive AI turns. Persisted in
+                #      games.loss_streak so it survives reconnects.
+                #
+                # Winrate alone never justifies resigning: it sits under 0.1%
+                # from the opening on once the AI is ~30 points behind.
                 is_handicap = (game.handicap or 0) > 0
                 ai_winrate_shallow = 1.0 - wr
-                resign_min_moves = max(
-                    20,
-                    new_state.board.size * 2 + (game.handicap or 0) * 15,
-                )
+                policy = _resign_policy(new_state.board.size, game.handicap or 0)
                 shallow_resign_threshold = 0.0015 if is_handicap else 0.003
                 deep_resign_threshold = 0.0005 if is_handicap else 0.001
-                # Minimum deficit, in points, before a lost position counts
-                # toward the streak. Flat across handicaps — "don't resign a
-                # close game" holds regardless of how the game started.
-                RESIGN_MIN_MARGIN = 10.0
                 is_normal_ai_move = (
                     ai_move is not None
                     and ai_move.lower() not in ("pass", "resign")
@@ -677,7 +679,7 @@ async def place_move(
                 deep_confirms_loss = False
                 if (
                     is_normal_ai_move
-                    and len(new_state.move_history) >= resign_min_moves
+                    and len(new_state.move_history) >= policy.min_moves
                     and ai_winrate_shallow < shallow_resign_threshold
                 ):
                     try:
@@ -695,7 +697,7 @@ async def place_move(
                         ai_losing_margin = 0.0
                     deep_confirms_loss = (
                         deep_ai_wr < deep_resign_threshold
-                        and ai_losing_margin >= RESIGN_MIN_MARGIN
+                        and ai_losing_margin >= policy.min_margin
                     )
 
                 if deep_confirms_loss:
@@ -715,8 +717,7 @@ async def place_move(
                         game.loss_streak = 0
                         await db.commit()
 
-                RESIGN_STREAK_THRESHOLD = 12 if is_handicap else 7
-                if game.loss_streak >= RESIGN_STREAK_THRESHOLD:
+                if game.loss_streak >= policy.streak:
                     game.status = "resigned"
                     game.winner = "user"
                     game.result = f"{user_side}+R"
