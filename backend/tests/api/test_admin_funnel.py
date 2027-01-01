@@ -62,8 +62,10 @@ async def test_funnel_counts_each_stage(client):
         h1 = SessionHistory(nickname="a", nickname_key="a", country="US", locale="en",
                             created_at=now - timedelta(days=3),
                             last_active_at=now - timedelta(days=1))
+        # 같은 날 다시 활동 — 재방문 아님. 고정 시간차는 UTC 자정을 넘길 수 있어 0시로 둔다.
         h2 = SessionHistory(nickname="b", nickname_key="b", country="GB", locale="en",
-                            created_at=now, last_active_at=now)
+                            created_at=now.replace(hour=0, minute=0, second=0, microsecond=0),
+                            last_active_at=now)
         h3 = SessionHistory(nickname="c", nickname_key="c", country="KR", locale="ko",
                             created_at=now - timedelta(days=2))
         old = SessionHistory(nickname="d", nickname_key="d", country="US", locale="en",
